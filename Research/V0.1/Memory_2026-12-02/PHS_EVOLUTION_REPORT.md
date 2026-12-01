@@ -1,0 +1,5 @@
+# PHS-Evolution — Structural development
+
+Responsibility: preserve successful structures, investigate reproduction, combination and development of new capabilities. The memory experiment retained eight active route identities and zero archived routes and accepted generations across the measured conditions. Previously learned old-task output remained 128/128, but a genuinely new rightward objective scored only 66/128. Mixed right/up additions scored 64/128 on their separate evaluation. Exact evidence consolidation therefore preserves existing behavior but does not itself create new knowledge.
+
+The fixed validation set favors the original objective, and the route candidate set remains fixed. Context is stored but ignored by the route scorer. These are concrete blockers to functional development. The measured resource benefit is attributable to lossless run-length evidence storage and cached route evaluation, both ordinary techniques. A future structure must beat sequential composition and memoization controls on an independently specified new task before an evolution claim is warranted.

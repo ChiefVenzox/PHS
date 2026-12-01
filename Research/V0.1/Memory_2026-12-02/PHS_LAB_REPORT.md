@@ -1,0 +1,5 @@
+# PHS-Lab — Experimental research and validation
+
+The 42-suite ledger is preserved in `EXPERIMENT_RESULTS.json`; EXP-041 and EXP-042 carry new evidence and limitations without inflating the suite count. The 75-row matrix uses deterministic seeds, 100/1,000/10,000 occurrences in six conditions and three guarded 100,000-identical memory cases. Each row runs in an independent process. The CPU suite, rebuilt MLX/GPU suite, exact-score integrity checks and separate-process memory restart passed. Baseline checksum verification and recoverable snapshot preceded changes.
+
+Only one Release timing was taken per matrix cell; these are descriptive measurements, not medians or hardware-independent performance claims. `HISTORICAL_CORRECTIONS.md` records the prior 20-versus-21-run report discrepancy without editing the historical report. The historical root checksum manifest and prior research directories remain unchanged. Raw logs and PHSM restart files remain local; suitable CSV results and method descriptions can be published.

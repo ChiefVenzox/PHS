@@ -2,6 +2,32 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--validation-audit") {
+    do { print(try await validationIsolationProbe()) }
+    catch { fputs("Validation audit failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--memory-restart-write" {
+    do { try memoryRestartWrite(CommandLine.arguments[2]) }
+    catch { fputs("Memory restart writer failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--memory-restart-read" {
+    do { try memoryRestartRead(CommandLine.arguments[2]) }
+    catch { fputs("Memory restart reader failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 5, CommandLine.arguments[1] == "--memory-case" {
+    do { print(try await memoryCase(mode: CommandLine.arguments[2], condition: CommandLine.arguments[3],
+                                    count: Int(CommandLine.arguments[4]) ?? -1)) }
+    catch { fputs("Memory case failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--memory-checks") {
+    do { print(try await memoryIntegrityChecks()) }
+    catch { fputs("Memory checks failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if CommandLine.arguments.count >= 3, args.contains("--restart-writer") {
     do { try await restartChildWrite(CommandLine.arguments[2]) }
     catch { fputs("Restart writer failed: \(error)\n", stderr); exit(1) }

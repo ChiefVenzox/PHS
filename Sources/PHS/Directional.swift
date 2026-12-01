@@ -1,7 +1,7 @@
 import Foundation
 
 // Reversible experimental interpretation of PHS-Sync. It does not redefine Path.run.
-struct GridPosition: Equatable, Codable, Sendable { let x: Int; let y: Int }
+struct GridPosition: Hashable, Codable, Sendable { let x: Int; let y: Int }
 struct DirectionalOperatorDefinition: Codable, Equatable, Sendable {
     let operation: PHS
     let frame: Frame

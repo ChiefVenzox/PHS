@@ -1,0 +1,5 @@
+# PHS-T — Independent Tokenizer
+
+Responsibility: reversible input representation, composition records and logical temporal route addresses. The original byte-pair composition implementation and PHR1 direct-raw control remain unchanged. This iteration adds a separate reversible observation store: one exact payload plus occurrence runs. Packed score bits are temporary computational evidence, not token definitions or learned semantics.
+
+Measured complete experimental `PHSM` state is 12,816 bytes after 10,000 identical additions and 2,811,864 bytes after 10,000 distinct new patterns. These sizes exclude the tokenizer composition and temporal tables present in `PHFE`; they cannot be presented as a drop-in full-engine saving. The corresponding original PHFE run stored 213 composition definitions and 16 temporal routes. Full input reconstruction from payloads and runs passed; context and partition identities remain distinct. A future integrated full-engine format must measure tokenizer and temporal bytes together with consolidated evidence. Elapsed physical time is not a learning input.

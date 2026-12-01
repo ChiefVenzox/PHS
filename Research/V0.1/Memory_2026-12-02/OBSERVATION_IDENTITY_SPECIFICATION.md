@@ -1,0 +1,9 @@
+# Observation identity and structural memory
+
+An occurrence is one ordered arrival in one evidence partition. An observation payload is `(all grid fields, context)`; grid fields include cells, width, start, target and evaluator label. `M` is the exact `UInt64` occurrence count. A relationship is an input/context-to-label assertion; identical input with a different label is contradictory evidence, not an identical observation. A capability is a route that succeeds on independently evaluated relationships; retaining a route name alone does not prove a new capability.
+
+`MemoryPartition` stores one payload per distinct observation and a run sequence of `(payload ID, occurrence count)`. Runs preserve order and partition identity exactly. Hash lookup is only an accelerator: Swift's dictionary checks full equality, including context and label. Interleaved repeats remain separate runs and can be reconstructed in their original order. No elapsed physical time is stored; the owner states that elapsed time must not affect learning. This store does not replace PHS logical temporal-route assignments.
+
+The experimental `PHSM` state stores three partitions, candidate score counts and packed one-bit-per-route results for each unique payload, active route identities, archives, generation and revision. It does not yet persist PHS-T's composition dictionary or temporal-route table, so its byte size is not directly interchangeable with `PHFE`. The legacy `PHFE` snapshot is never changed; `migrateLegacy` reads it, builds a new independent memory state and leaves the original file intact.
+
+Counts are capped at 100,008 occurrences per partition in this V0.1 experiment to keep the existing `Score` arithmetic within a tested range. Larger counts fail explicitly. This is an implementation bound, not a mathematical learning rule.

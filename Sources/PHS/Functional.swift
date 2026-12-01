@@ -7,7 +7,7 @@ import Foundation
 // Component attribution: PHS-AI cycle; PHS-T encoding; PHS-O evidence scoring;
 // PHS-Sync experimental geometry; PHS-Evolution controls; PHS-Compute aggregation;
 // PHS-Lab deterministic experiments and reports.
-struct FunctionalGrid: Codable, Sendable {
+struct FunctionalGrid: Codable, Hashable, Sendable {
     let cells: [UInt8]
     let width: Int
     let start: GridPosition
@@ -172,6 +172,21 @@ actor FunctionalEngine {
         revision += 1
         return develop()
     }
+    // Read-only expanded-evidence oracle for the isolated memory experiment.
+    func scoringAudit() -> (train: [Score], validation: [Score], final: [Score], near: [String], thirdScored: Int) {
+        let routes = allRoutes()
+        let train = batchAccuracy(routes, rows: evidenceTrain)
+        let validation = batchAccuracy(routes, rows: evidenceValidation)
+        var final: [Score] = [], thirdScored = 0
+        for i in routes.indices {
+            if (train[i] - validation[i]).magnitude > thirdValidationThreshold {
+                final.append((train[i] + validation[i] + accuracy(routes[i], rows: evidenceThird)) / 3)
+                thirdScored += 1
+            } else { final.append((train[i] + validation[i]) / 2) }
+        }
+        let scores = Dictionary(uniqueKeysWithValues: zip(routes.map(\.identity), final))
+        return (train, validation, final, select(scores).near, thirdScored)
+    }
     func infer(_ input: FunctionalObservation, learnTokens: Bool = true) -> FunctionalCycleResult {
         guard input.valid else {
             return FunctionalCycleResult(output: nil, selected: nil, structuralValidity: false,
@@ -179,18 +194,21 @@ actor FunctionalEngine {
                 temporalRouteCount: 0, verifiedTokenFields: 0, thirdChecks: 0)
         }
         let text = input.encodedInput
-        let ids = tokenizer.encode(text, learn: learnTokens)
+        // A frozen inference uses an ephemeral tokenizer value. Address checks may
+        // assign logical routes locally, but no persistent learning state changes.
+        var inspectedTokenizer = tokenizer
+        let ids = inspectedTokenizer.encode(text, learn: learnTokens)
         var routed: [Route] = [], thirdChecks = 0
         for id in ids {
-            let key = tokenizer.routeKey(id)
-            let packed = tokenizer.conversion(id)
-            let result = tokenizer.verify(packed, expected: id)
+            let key = inspectedTokenizer.routeKey(id)
+            let packed = inspectedTokenizer.conversion(id)
+            let result = inspectedTokenizer.verify(packed, expected: id)
             precondition(UInt32(truncatingIfNeeded: result.value) == id)
             if result.third { thirdChecks += 1 }
             routed.append(key)
         }
-        lastRoutes = routed
-        let decoded = tokenizer.decode(routed.compactMap { tokenizer.resolve($0) })
+        if learnTokens { tokenizer = inspectedTokenizer; lastRoutes = routed }
+        let decoded = inspectedTokenizer.decode(routed.compactMap { inspectedTokenizer.resolve($0) })
         let structurallyValid = splitInput(decoded).count == 4 && input.valid
         guard structurallyValid, !candidates.isEmpty else {
             return FunctionalCycleResult(output: nil, selected: nil, structuralValidity: false,

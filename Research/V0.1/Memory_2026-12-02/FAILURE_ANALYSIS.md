@@ -1,0 +1,8 @@
+# Failure analysis
+
+1. **New-task acquisition failed.** After 10,000 labeled rightward-task observations, both the append-only and combined memory paths selected the old `diagonal.diagonal.up` route and scored 66/128 on independent rightward examples. Validation remained tied to the old objective. The sealed old objective stayed 128/128. Storage savings cannot be counted as capability acquisition.
+2. **Mixed relationships did not develop a general structure.** Alternating phases of right and up evidence scored 64/128 on a separate mixed objective. Active routes remained eight and accepted generations zero. This workload is two relationships, not 10,000 capabilities.
+3. **Context is representational only.** The store keeps contexts A/B separate, but route scoring does not condition on context. No context-sensitive learning claim follows.
+4. **Validation can teach the tokenizer.** The existing `develop()` learns compositions from validation text and some prior third evidence reuses validation rows. This statistical dependence must be removed in a future learning-protocol redesign.
+5. **Memory format is incomplete for engine replacement.** PHSM omits full tokenizer composition and temporal-route state. Its bytes cannot be compared as interchangeable complete-engine state with PHFE. Dynamic candidate invalidation and multi-writer recovery remain open.
+6. **Arithmetic and scope are bounded.** Experimental score arithmetic is tested only up to 100,008 occurrences per partition; larger requests fail explicitly. No 100,000-new-pattern condition was run after the 10,000-pattern resource measurement.
