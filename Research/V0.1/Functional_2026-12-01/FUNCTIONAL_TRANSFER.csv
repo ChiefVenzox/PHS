@@ -1,0 +1,4 @@
+condition,train_examples,validation_examples,sealed_examples,accuracy_percent,evaluated_routes,mode
+A_unseen_inputs,96,48,128,100,258,frozen_state
+B_changed_dimensions_start,96,48,128,100,258,frozen_state
+C_new_displacement_task,96,48,128,47,258,no_retraining

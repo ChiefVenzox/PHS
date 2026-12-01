@@ -1,0 +1,9 @@
+case,raw_train_bytes,raw_holdout_bytes,cold_token_units,cold_dictionary_records,cold_route_records,cold_file_bytes,cold_ratio,warm_train_token_units,warm_train_file_bytes,train_ratio,warm_holdout_token_units,warm_dictionary_records,warm_holdout_route_records,warm_holdout_file_bytes,warm_ratio,roundtrip_verified
+repetitive,16384,16384,16384,0,1,131174,8.006226,4,278,0.016968,4,12,1,278,0.016968,true
+periodic,22528,22528,22528,0,5,180374,8.006658,44,1714,0.076083,44,95,11,1714,0.076083,true
+turkish_synthetic,17408,17408,17408,0,25,139654,8.022403,68,2650,0.152229,68,151,17,2650,0.152229,true
+english_synthetic,18432,18432,18432,0,21,147798,8.018555,36,1842,0.099935,36,113,9,1842,0.099935,true
+multilingual_synthetic,16128,16128,16128,0,40,129594,8.035342,252,7374,0.457217,252,376,63,7374,0.457217,true
+source_code_synthetic,16896,16896,16896,0,28,135594,8.025213,132,4254,0.251776,132,226,33,4254,0.251776,true
+high_variation_ascii,16384,16384,16384,0,95,132302,8.075073,512,11026,0.672974,512,475,95,11026,0.672974,true
+seeded_random_bytes,16384,16384,16384,0,256,134234,8.192993,16384,134234,8.192993,16384,0,256,134234,8.192993,true

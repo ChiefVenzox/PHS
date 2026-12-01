@@ -1,0 +1,5 @@
+mode,prior_candidates,final_candidates,final_candidate_primitive_attempts,median_discovery_ms,sealed_correct,sealed_total,selected_route
+cold_exhaustive,0,42,11232,0.358,128,128,diagonal.right
+prior_structures,12,2,576,0.020833,128,128,diagonal.right
+evolution_disabled,12,2,288,0.017209,67,128,diagonal
+ordinary_sequential,12,2,576,0.020833,128,128,diagonal.right

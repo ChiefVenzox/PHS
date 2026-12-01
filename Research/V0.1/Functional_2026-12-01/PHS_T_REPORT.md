@@ -1,0 +1,13 @@
+# PHS-T — Functional Integration
+
+PHS-T remained the existing independent UTF-8 byte tokenizer. The integrated experiment tokenizes each grid observation, composes the original token IDs in order, assigns logical temporal routes, packs token/time into the existing 64-bit record, and validates the low and high 32-bit fields. Evaluation targets are not included in inference input.
+
+The prior iteration’s actual PHR1 measurements remain in `../Fundamental_2026-12-01/PHS_T_ACTUAL_STORAGE_V3.csv`; they include dictionary, temporal route, frame, header, stream, direct-raw fallback, and actual filesystem sizes for eight independent training/holdout pairs. Composition admission requires observed stream savings greater than the 24-byte dictionary-plus-route record, with at most 32 rounds. Each file adds 90 bytes of metadata, including directional frames and integrity. Cold-start selected direct representation in all cases at 1.005–1.007× raw size. The periodic ABCD-trained dictionary represented BCDA holdout in a 542-byte file (0.033×), and the separately decodable train+holdout pair totaled 832/32,768 bytes (0.0254×). Repeated A did not transfer to B (two-file ratio 0.511×). Synthetic Turkish/English/multilingual/code repetitions composed during training but distinct holdouts mostly chose direct; high-variation and seeded random bytes used direct mode at 1.005× combined. Actual serialized files round-tripped and filesystem sizes matched byte counts. These are synthetic fixtures, not representative natural corpora.
+
+The prior temporal ablation used 256 examples: temporal route, token identity only, and raw input each achieved 256/256; timestamping contributed addressing/integrity only in that test. This iteration’s PHFE state was 78,643 bytes on disk; Process B’s continuing evidence increased its file to 97,194 bytes. PHR1 and PHFE serve different experimental purposes and are not claimed to be an improved common format.
+
+The integrated engine admits route records only when their train/validation score is within the owner’s eight point margin of Bmax. Timestamp assignment was not an accuracy-bearing input; current evidence still supports addressing/integrity use only. No elapsed physical time enters learning. Owner equations remain unchanged and unresolved.
+
+## Limits
+
+PHFE has a checked decoder/reconstructor for the experimental actor. Byte-identical in-process restore and independent writer/reader process restart passed; Process B continued with additional evidence. The original Engine/PHSE restart was also tested separately. Operator meanings and temporal arithmetic remain unresolved.

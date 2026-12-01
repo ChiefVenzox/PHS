@@ -1,0 +1,4 @@
+experiment,training_percent,validation_percent,heldout_percent,notes
+EXP032_confidence,100.0,100.0,0.0,heldout_label_never_used_for_candidate_selection
+EXP035_context,100,100,100,context_tag_dispatch_from_training_only
+EXP035_missing_context,50,50,50,identical_symbolic_input_has_two_conflicting_labels

@@ -1,0 +1,9 @@
+case,raw_bytes,token_units,admitted_representations,composition_bytes,temporal_bytes,frame_metadata_bytes,total_bytes,ratio,admission_rule
+repetitive,32768,4,13,156,156,58,402,0.012268,observed_savings_gt_24_bytes
+periodic,45056,44,106,1272,1272,58,2954,0.065563,observed_savings_gt_24_bytes
+turkish_synthetic,34816,68,168,2016,2016,58,4634,0.133100,observed_savings_gt_24_bytes
+english_synthetic,36864,36,122,1464,1464,58,3274,0.088813,observed_savings_gt_24_bytes
+multilingual_synthetic,32256,252,439,5268,5268,58,12610,0.390935,observed_savings_gt_24_bytes
+source_code_synthetic,33792,132,259,3108,3108,58,7330,0.216915,observed_savings_gt_24_bytes
+high_variation_seeded,32768,512,570,6840,6840,58,17834,0.544250,observed_savings_gt_24_bytes
+seeded_byte_random,32768,32521,59,708,708,58,261642,7.984680,observed_savings_gt_24_bytes

@@ -1,0 +1,4 @@
+mode,examples,correct,accuracy_percent,median_ms,temporal_role
+temporal_route,256,256,100,0.838750,address_and_integrity
+token_identity_only,256,256,100,0.773750,none
+raw_input_no_tokenizer,256,256,100,0.313375,none

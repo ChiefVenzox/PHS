@@ -1,0 +1,5 @@
+Building for production...
+Build complete! (0,11 sn.)
+attempts,accepted_structural_updates,generation,active_routes,archived_routes,elapsed_seconds
+1000,1,1,1,1,0.027813
+10000,1,1,1,1,0.265909

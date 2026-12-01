@@ -1,0 +1,5 @@
+# Recursive route discovery — 2026-12-01
+
+Status: **PARTIALLY VERIFIED**. `IntrinsicRoute` in `Sources/PHS/Intrinsic.swift` is an explicitly provisional interpreter built from the six PHS symbols. It composes the previous output as the left operand and the current right operand as the next input. `EXP030_recursive_routes.csv` records depths 1, 2, 4, 8, 16, and 32; each produced a structurally distinct concatenation, with output lengths 2, 3, 5, 9, 17, and 33 bytes. No duplicate was found in this narrow sequence.
+
+This verifies execution and bounded depth for this constructed family only. It does not show automatic discovery of useful task behavior, behavior equivalence over a broad input domain, generalization, cycle detection for a graph search, or bounded runtime for arbitrary routes. Route identity is a canonical expression string for these trees; there is no shared-subgraph DAG or search procedure. The existing engine's primitive enumeration still discovers three one-operation programs and suppresses two duplicates. No final unseen task solution was manually injected into a discovery search because no such search exists yet.

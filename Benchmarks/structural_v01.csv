@@ -1,0 +1,10 @@
+workload,backend,mode,samples,median_ms,primitive_attempts,sealed_correct
+258_route_scoring,cpu,ordinary,21,2.492,98496,128
+258_route_scoring,cpu,shared_prefix,21,0.722667,31104,128
+258_route_scoring,gpu,ordinary,21,2.832791,98496,128
+258_route_scoring,gpu,shared_prefix,21,1.127417,31104,128
+adaptive_final,cpu,cold_42,21,0.358,11232,128
+adaptive_final,cpu,warm_2,21,0.020833,576,128
+adaptive_final,cpu,combination_disabled,21,0.017209,288,67
+policy_calibration,cpu,shared_prefix,21,0.819166,31104,128
+policy_calibration,gpu,shared_prefix,21,1.021084,31104,128

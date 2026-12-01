@@ -1,0 +1,9 @@
+workload,backend,samples,median_ms,routes,notes
+integrated_route_construction_train_validation_third,cpu,21,6.920458,258,route execution and tokenization CPU
+integrated_route_construction_train_validation_third,gpu,21,8.634166,258,MLX aggregation only; slower than CPU
+integrated_inference_batch_128,cpu,1,0.987916,0,route execution CPU; single batch sample
+integrated_inference_batch_128,gpu,1,1.008042,0,route execution CPU; single batch sample; not stable evidence
+previous_depth_1_full_candidate_scoring,cpu,21,0.240709,6,Fundamental iteration baseline
+previous_depth_1_full_candidate_scoring,gpu,21,1.002875,6,Fundamental iteration baseline
+previous_depth_3_full_candidate_scoring,cpu,21,5.668459,258,Fundamental iteration baseline
+previous_depth_3_full_candidate_scoring,gpu,21,7.060166,258,Fundamental iteration baseline

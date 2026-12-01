@@ -1,0 +1,3 @@
+component,backend,samples,median_ms,evaluated_routes,notes
+route_construction_and_train_validation_scoring,gpu,21,8.634166,258,includes tokenizer and train validation third scoring; fixed workload
+sealed_inference_batch_128,gpu,1,1.008042,0,128 complete integrated inference calls; single batch timing

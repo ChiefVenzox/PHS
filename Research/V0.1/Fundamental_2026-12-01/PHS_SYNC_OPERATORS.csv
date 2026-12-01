@@ -1,0 +1,7 @@
+operation,frame_length,frame_bits,dx,dy,inverse_operation,steps_to_neighbor,one_step_result,undo_restores_full_state
+up,1,1,0,-1,line,1,1,true
+right,2,1,1,0,back,1,1,true
+diagonal,3,2,1,1,double,1,0,true
+back,2,2,-1,0,right,1,1,true
+line,4,4,0,1,up,1,1,true
+double,4,10,-1,-1,diagonal,1,0,true

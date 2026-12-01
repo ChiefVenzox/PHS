@@ -1,0 +1,16 @@
+workload,backend,scope,input_or_candidates,rows,median_ms,samples,notes
+bitgrid_candidate_search,CPU,depth1 full scoring,6 candidates,96 train+48 validation,0.240709,21,route execution and candidate enumeration included
+bitgrid_candidate_search,MLX_GPU,depth1 full scoring,6 candidates,96 train+48 validation,1.002875,21,route operations CPU; GPU aggregates flags
+bitgrid_candidate_search,CPU,depth3 full scoring,258 candidates,96 train+48 validation,5.668459,21,route execution and candidate enumeration included
+bitgrid_candidate_search,MLX_GPU,depth3 full scoring,258 candidates,96 train+48 validation,7.060166,21,route operations CPU; GPU aggregates flags
+PHS_temporal_ablation,CPU,temporal address + check,256 rows,256,0.820375,7,100 percent same route outputs
+PHS_temporal_ablation,CPU,representation IDs only,256 rows,256,0.795209,7,100 percent same route outputs
+PHS_temporal_ablation,CPU,no tokenizer or temporal ID,256 rows,256,0.301541,7,100 percent same route outputs
+candidate_score_reduction,CPU,prebuilt match flags,1 KiB,8x32,0.000459,7,reduction only
+candidate_score_reduction,MLX_GPU,prebuilt match flags,1 KiB,8x32,0.365833,7,reduction only; allocation/sync included
+candidate_score_reduction,CPU,prebuilt match flags,64 KiB,64x256,0.033667,7,reduction only
+candidate_score_reduction,MLX_GPU,prebuilt match flags,64 KiB,64x256,0.393792,7,reduction only; allocation/sync included
+candidate_score_reduction,CPU,prebuilt match flags,1 MiB,256x1024,0.580500,7,reduction only
+candidate_score_reduction,MLX_GPU,prebuilt match flags,1 MiB,256x1024,0.288250,7,reduction only; allocation/sync included
+candidate_score_reduction,CPU,prebuilt match flags,16 MiB,1024x4096,6.590875,7,reduction only
+candidate_score_reduction,MLX_GPU,prebuilt match flags,16 MiB,1024x4096,1.245708,7,reduction only; allocation/sync included

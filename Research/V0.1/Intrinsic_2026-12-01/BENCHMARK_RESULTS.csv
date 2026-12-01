@@ -1,0 +1,9 @@
+workload,backend,rows,columns,input_bytes,median_ms,samples,scope
+candidate_score_reduction,CPU,8,32,1024,0.000459,7,prebuilt flags; reduction only
+candidate_score_reduction,MLX_GPU,8,32,1024,0.365833,7,allocation and synchronization included
+candidate_score_reduction,CPU,64,256,65536,0.033667,7,prebuilt flags; reduction only
+candidate_score_reduction,MLX_GPU,64,256,65536,0.393792,7,allocation and synchronization included
+candidate_score_reduction,CPU,256,1024,1048576,0.580500,7,prebuilt flags; reduction only
+candidate_score_reduction,MLX_GPU,256,1024,1048576,0.288250,7,allocation and synchronization included
+candidate_score_reduction,CPU,1024,4096,16777216,6.590875,7,prebuilt flags; reduction only
+candidate_score_reduction,MLX_GPU,1024,4096,16777216,1.245708,7,allocation and synchronization included

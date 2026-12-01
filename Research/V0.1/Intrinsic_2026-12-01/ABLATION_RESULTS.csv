@@ -1,0 +1,8 @@
+mechanism,ablation,observed_result,status,limitation
+pair_admission,existing greedy tokenizer vs cost-gated recursive pair experiment,seeded_ascii baseline 12.920349x expansion vs isolated high-variation fixture 0.544250x,PARTIALLY VERIFIED,different corpus and experimental serialization; not a controlled same-input paired ablation
+recursive_composition,depth 1 vs 32,output bytes 2 vs 33,PARTIALLY VERIFIED,behavior is concatenation only
+context_field,dispatch present vs absent,heldout 2/2 vs contradiction 50%,PARTIALLY VERIFIED,synthetic supplied context; not semantic extraction
+temporal_assignment,stable temporal route vs elapsed wait,identifier unchanged,PARTIALLY VERIFIED,no computation ablation proving functional contribution
+third_validation,conditional third-area trigger on/off,boundary tests passed,VERIFIED,reference checks do not prove semantic correctness
+MLX_score_reduction,CPU vs GPU,large arrays faster on GPU in one run,PARTIALLY VERIFIED,not end-to-end AI and only one paired run
+route_evolution,context branch vs copy-only vs relation union,NOT RUN,controlled equal-budget comparison absent

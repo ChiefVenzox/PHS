@@ -1,0 +1,3 @@
+backend,candidate_depth,candidates,train_examples,validation_examples,full_scoring_median_ms,route_ops_executed,aggregation_scope
+cpu,1,6,96,48,0.092542,CPU,MLX only reduces completed match flags
+cpu,3,258,96,48,5.795583,CPU,MLX only reduces completed match flags

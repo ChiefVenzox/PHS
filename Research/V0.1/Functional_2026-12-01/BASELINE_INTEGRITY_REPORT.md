@@ -1,0 +1,7 @@
+# Baseline Integrity and Provenance
+
+The original project manifest `Recovery/PHS_V0.1/SHA256SUMS.txt` was checked without modification. It reports exactly four failures, all under `Sources/PHS/`: `Compute.swift`, `Core.swift`, `Experiments.swift`, and `main.swift`. Baseline data, reports, `Package.swift`, `README.md`, and `ALGORITHM.md` validate. `Baseline/PHS_v01_original.swift` still hashes to its recorded value `64cd87342d35943505ada65f9a256489eeb95d7a6460659171485ebd47e99a31`.
+
+All four mismatches were already present before this iteration, as recorded in the prior Fundamental report. `Compute.swift`, `Core.swift`, and `Experiments.swift` were unchanged this turn. `main.swift` was already an active implementation file and received additional `--integrated` and subprocess restart dispatch in this turn, so its hash changed further. These are active implementation files, not the owner baseline artifact. Current hashes are in `HISTORICAL_MANIFEST_CHECK.txt` and the new iteration manifest. No historical manifest was rewritten, and no original artifact was deleted.
+
+Before implementation edits, the current source/research/package snapshot was archived as `Snapshots/pre_functional_2026-12-01.tar.gz`: 1.5 MB compressed. Its detached `.sha256` sidecar validates; the archive excludes only regenerable `.build` and `.mlx-build` products. CPU and MLX baseline suite and fundamental experiment logs were recorded before edits in `raw/PRE_FUNCTIONAL_*`.

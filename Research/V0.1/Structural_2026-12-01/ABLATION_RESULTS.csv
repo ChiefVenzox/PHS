@@ -1,0 +1,8 @@
+ablation,result,control_or_limitation
+directional_disabled,62/128,prior fixed-task no-movement baseline
+temporal_disabled,256/256,prior temporal ablation; same accuracy as temporal route
+structural_reproduction_disabled,128/128,cold exhaustive route search still solves fixed task
+structural_combination_disabled,67/128,adaptive final task using learned individuals only
+intermediate_reuse_disabled,98496_primitive_attempts,ordinary route-by-route scoring; shared=31104
+representation_admission_disabled,NOT_RUN,prior PHR1 direct-raw comparison remains available
+GPU_disabled,0.819166_ms_median,calibrated complete CPU scoring vs GPU 1.021084 ms

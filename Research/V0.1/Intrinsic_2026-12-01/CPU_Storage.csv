@@ -1,0 +1,7 @@
+Building for production...
+Build complete! (0,12 sn.)
+case,training_bytes,holdout_raw_bytes,tokens,unique_representations,composition_records,temporal_routes,encoded_id_bytes,packed_route_token_bytes,dictionary_bytes,route_map_bytes,symbol_frame_bytes,metadata_bytes,serialized_file_bytes,filesystem_file_bytes,training_encode_ms,holdout_encode_ms,compression_ratio
+unary,32768,32768,1,1,15,1,4,8,180,12,12,46,258,258,0.445,0.401,0.007874
+periodic,32768,32768,1,1,16,1,4,8,192,12,12,46,270,270,0.430,0.431,0.008240
+turkish_unicode,36864,36864,1,1,124,1,4,8,1488,12,12,46,1566,1566,0.503,0.496,0.042480
+seeded_ascii,32768,32768,16625,3900,20293,3900,66500,133000,243516,46800,12,46,423374,423374,1.880,0.830,12.920349

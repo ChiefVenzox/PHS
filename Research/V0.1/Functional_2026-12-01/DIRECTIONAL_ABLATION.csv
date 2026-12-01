@@ -1,0 +1,4 @@
+configuration,train_percent,validation_percent,sealed_correct,sealed_total,candidates,notes
+no_directional_route,NA,NA,62,128,0,returns current cell without movement
+depth_1_original_symbols,53.125,52.083333333333336,68,128,6,same seeded task and evidence
+depth_3_composition,100.0,100.0,128,128,258,ordered compositions with unchanged frames

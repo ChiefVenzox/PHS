@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.3",
+  "project": "PHS V0.1",
+  "environment": {
+    "machine": "MacBook Pro Apple M5, 10 CPU cores, 24 GB unified memory",
+    "macOS": "26.7.3 (25G342)",
+    "swift": "6.4.3",
+    "xcode": "27.2 (27B52)",
+    "metal": "4",
+    "mlx_swift": "0.29.1"
+  },
+  "summary": {
+    "FALSIFIED": 1,
+    "NOT IMPLEMENTED": 1,
+    "NOT RUN": 5,
+    "PARTIALLY VERIFIED": 28,
+    "VERIFIED": 7
+  },
+  "experiments": [
+    {
+      "id": "EXP-001",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Recovered drawings and ALGORITHM.md contain both equations and bit-width explanation; original arithmetic semantics remain undefined.",
+      "limitation": "No mathematical interpretation can be independently validated for unresolved + and ×."
+    },
+    {
+      "id": "EXP-002",
+      "status": "VERIFIED",
+      "evidence": "109 base strings and 1,000 seeded multilingual stress strings round-tripped; four serialized holdout files also restored in a fresh Tokenizer value."
+    },
+    {
+      "id": "EXP-003",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "AB and BA remain distinct; deterministic pair ordering/archive construction and duplicate primitive suppression passed.",
+      "limitation": "No exhaustive representation-ID collision/overflow campaign; UInt32 exhaustion currently traps."
+    },
+    {
+      "id": "EXP-004",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Complete PHS1 file sizes including dictionaries: 258/32,768 bytes unary, 270/32,768 periodic, 1,566/36,864 Turkish/Unicode, 423,374/32,768 seeded ASCII.",
+      "limitation": "Compression is corpus-dependent; seeded high-variation ASCII expands 12.920349×. Heap storage and broad corpora are not measured."
+    },
+    {
+      "id": "EXP-005",
+      "status": "VERIFIED",
+      "evidence": "A token route timestamp remained stable across a 10 ms wait; serializer restores route mappings."
+    },
+    {
+      "id": "EXP-006",
+      "status": "VERIFIED",
+      "evidence": "All six directional/line patterns decoded to their original PHS symbol; frame table serialized and restored."
+    },
+    {
+      "id": "EXP-007",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Two packed 32-bit fields are checked against trusted token/time references; third-area activation is tested on disagreement and off on agreement.",
+      "limitation": "Checks depend on trusted reference values and are not independent error correction or semantic validation."
+    },
+    {
+      "id": "EXP-008",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "64 single-bit, all 2,016 double-bit combinations, and six eight-bit burst locations were reconstructed from a trusted reference.",
+      "limitation": "This does not establish recovery without a correct reference or cover every burst/reference-corruption scenario."
+    },
+    {
+      "id": "EXP-009",
+      "status": "VERIFIED",
+      "evidence": "Winner N4 at 98%; retained N2 at 94% and N4; 8-point learning threshold is separately tested from third-validation threshold."
+    },
+    {
+      "id": "EXP-010",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Equal-score and zero-score cases were exercised; zero can win; invalid input returns no output.",
+      "limitation": "Empty score dictionaries trap at max()! and invalid-score filtering is not implemented."
+    },
+    {
+      "id": "EXP-011",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Successful parent paths are value-copied during structural evolution.",
+      "limitation": "Copying itself does not demonstrate knowledge acquisition."
+    },
+    {
+      "id": "EXP-012",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Two generations of contextual branch/fallback evolution activated and preserved old revisions in archive.",
+      "limitation": "Only a narrow synthetic operation family and two generations were exercised."
+    },
+    {
+      "id": "EXP-013",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Merged path is checked against all previously correct train/check/third examples; synthetic holdout reached 20/20 and then 40/40.",
+      "limitation": "No independent real-world capability or adversarial regression suite."
+    },
+    {
+      "id": "EXP-014",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "1,000 and 10,000 answer/learn invocations ran; one initial update was accepted in each run and state remained stable.",
+      "limitation": "Remaining calls were no-ops after saturation; these are not 1,000/10,000 successful learning generations."
+    },
+    {
+      "id": "EXP-015",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Held-out values and Unicode compositions unseen in the training examples were evaluated; tokenizer storage holdouts used learn=false.",
+      "limitation": "Operation families are predefined and compositional coverage is small."
+    },
+    {
+      "id": "EXP-016",
+      "status": "FALSIFIED",
+      "evidence": "The same input with two contradictory labels scores 50%; no contextual disambiguation exists for identical input."
+    },
+    {
+      "id": "EXP-017",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Finite primitive enumeration still finds three novel single-operation routes; the new separate bounded composition search evaluated 258 sequences and selected a depth-three route with 128/128 sealed accuracy.",
+      "limitation": "The new search uses a provisional bit-grid interpretation and is not wired into Engine route discovery."
+    },
+    {
+      "id": "EXP-018",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Actor-isolated state, detached proposal, concurrent inference/observation interleaving, and stale commit rejection were exercised.",
+      "limitation": "This is a focused schedule, not a sustained high-contention stress test."
+    },
+    {
+      "id": "EXP-019",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "PHSE engine state restored byte-identically in-process; tokenizer routes, paths, generations, evidence and evolution records were restored; corrupted/truncated snapshots rejected.",
+      "limitation": "Separate process termination/relaunch and crash-at-commit were not tested."
+    },
+    {
+      "id": "EXP-020",
+      "status": "NOT RUN",
+      "evidence": "No sustained growth campaign with repeated accepted generations or process-level long-duration memory tracking was run."
+    },
+    {
+      "id": "EXP-021",
+      "status": "VERIFIED",
+      "evidence": "CPU and explicitly selected MLX GPU row reductions produced exact integer-equal results in the Release M5 suite."
+    },
+    {
+      "id": "EXP-022",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Four sizes, seven samples per backend, synchronized output materialization. Latest paired medians: 1 KiB CPU/GPU 0.000375/0.217917 ms; 64 KiB 0.027542/0.221250 ms; 1 MiB 0.480958/0.332000 ms; 16 MiB 6.513208/1.039625 ms.",
+      "limitation": "Crossover near 1 MiB varied across runs; only four workloads and one machine."
+    },
+    {
+      "id": "EXP-023",
+      "status": "NOT IMPLEMENTED",
+      "evidence": "The benchmark measures match-flag reduction only; end-to-end tokenizer, inference, output, and learning throughput is not instrumented."
+    },
+    {
+      "id": "EXP-024",
+      "status": "NOT RUN",
+      "evidence": "No reliable energy-measurement run was performed."
+    },
+    {
+      "id": "EXP-025",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Integrated tokenizer, temporal assignment, validation, route execution, score selection, and two evolution generations pass in synthetic Release experiments.",
+      "limitation": "String Engine integration remains synthetic; the new bit-grid capability search is isolated from Engine and does not establish general learning."
+    },
+    {
+      "id": "EXP-026",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Intrinsic pair-admission implementation accounts for packed stream, composition records, temporal route records, frames, and fixed metadata on eight deterministic corpora.",
+      "limitation": "Provisional cost model; no transient-memory, heap, or natural-corpus measurements."
+    },
+    {
+      "id": "EXP-027",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Seeded byte-random input measured 7.984680x expansion, versus the prior tokenizer's seeded ASCII 12.920349x on a different fixture.",
+      "limitation": "Not a controlled same-input comparison; admission still creates 59 records and expands."
+    },
+    {
+      "id": "EXP-028",
+      "status": "VERIFIED",
+      "evidence": "Repeated identical observations accepted one initial structural update, then 999 or 9,999 no-op attempts.",
+      "limitation": "Only the existing synthetic Engine workload."
+    },
+    {
+      "id": "EXP-029",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Sequential labeled relation additions enabled a second generation and retained earlier tested relationships.",
+      "limitation": "Small synthetic relation families and bounded primitive vocabulary."
+    },
+    {
+      "id": "EXP-030",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Bounded PHS direction search evaluated 258 expressions up to depth 3; selected diagonal.diagonal.up reached 128/128 sealed examples versus 60/128 for best depth one.",
+      "limitation": "The grid geometry and target are controlled and provisional; the route learner remains isolated from the Engine."
+    },
+    {
+      "id": "EXP-031",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "On sealed 128-grid task examples, selected depth-three composition scored 128/128; best depth-one route scored 60/128.",
+      "limitation": "A single fixed geometric task family; not broad compositional generalization."
+    },
+    {
+      "id": "EXP-032",
+      "status": "VERIFIED",
+      "evidence": "A route scored 100% on train/validation and 0% on held-out labels; test labels were excluded from selection.",
+      "limitation": "Counterexample shows score limitation, not a calibrated success metric."
+    },
+    {
+      "id": "EXP-033",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Engine evolution copies selected routes and creates context dispatch; archive retains prior generations.",
+      "limitation": "No equal-budget copy-vs-combine controlled ablation."
+    },
+    {
+      "id": "EXP-034",
+      "status": "NOT RUN",
+      "evidence": "No controlled relation-union comparison was executed.",
+      "limitation": "Requires isolated candidate implementations and equivalent evidence sets."
+    },
+    {
+      "id": "EXP-035",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Training-derived context dispatch achieved 2/2 held-out examples; absent-context contradiction remained 50%.",
+      "limitation": "Supplied context labels and synthetic examples; no semantic context extraction."
+    },
+    {
+      "id": "EXP-036",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Earlier synthetic relations remained correct after sequential second-generation evolution.",
+      "limitation": "Limited to measured rows and does not establish retention under sustained growth."
+    },
+    {
+      "id": "EXP-037",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Ablation on 256 labeled rows measured 100% output accuracy with temporal route IDs, representation IDs alone, and raw input; 7-sample medians were 0.820375, 0.795209, and 0.301541 ms respectively.",
+      "limitation": "Temporal assignment added addressing/integrity work but no accuracy contribution in this task; one controlled family only."
+    },
+    {
+      "id": "EXP-038",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "PHSE whole-engine versioned snapshots include tokenizer records, active/archive paths, generation/revision, evidence, direction definitions, and accepted/rejected evolution records with score provenance; exact in-process restore, file size, corruption, and truncation checks passed.",
+      "limitation": "No separate-process restart, crash-consistency campaign, or large-scale storage run."
+    },
+    {
+      "id": "EXP-039",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Concurrent inference ran while a new observation revised state; the stale detached learning proposal was rejected and generation did not advance.",
+      "limitation": "Focused concurrency schedule only; no prolonged contention or multi-writer stress."
+    },
+    {
+      "id": "EXP-040",
+      "status": "PARTIALLY VERIFIED",
+      "evidence": "Full depth-1 candidate scoring median was 0.240709 ms CPU vs 1.002875 ms GPU; depth-3 median was 5.668459 ms CPU vs 7.060166 ms GPU across 21 samples. Exact selected-route and score parity passed.",
+      "limitation": "GPU accelerates match-flag aggregation only; directional route execution and flag construction are CPU. One small workload family; no stable acceleration demonstrated."
+    },
+    {
+      "id": "EXP-041",
+      "status": "NOT RUN",
+      "evidence": "No sustained process RSS, unified-memory, or prolonged growth measurements were added in this iteration.",
+      "limitation": "Resource sustainability remains unquantified."
+    },
+    {
+      "id": "EXP-042",
+      "status": "NOT RUN",
+      "evidence": "No independent integrated evaluation set or blinded evaluator was run.",
+      "limitation": "Current labeled toy tasks cannot support an architecture-level intelligence claim."
+    }
+  ],
+  "iteration": "fundamental priorities 2026-12-01"
+}

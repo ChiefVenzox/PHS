@@ -1,0 +1,3 @@
+engine,process_a_bytes,process_b_after_learning_bytes,growth_bytes,growth_percent,notes
+PHSE,4867,6759,1892,38.8740,original Engine; Process B observed 2 labeled examples per evidence set and inferred a new relation
+PHFE,70952,97194,26242,36.9856,integrated Engine; Process B added 48 labeled training observations and reevaluated routes

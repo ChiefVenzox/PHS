@@ -1,0 +1,7 @@
+target_depth,actual_depth,identity_expression_bytes,output_bytes,structural_duplicate,behavior_duplicate,elapsed_microseconds
+1,1,13,2,false,false,0.208
+2,2,25,3,false,false,0.083
+4,4,49,5,false,false,0.041
+8,8,97,9,false,false,0.084
+16,16,193,17,false,false,1.833
+32,32,385,33,false,false,1.250

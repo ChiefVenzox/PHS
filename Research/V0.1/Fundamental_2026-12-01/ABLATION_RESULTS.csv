@@ -1,0 +1,12 @@
+mechanism,condition,accuracy_or_storage,median_ms,interpretation,status
+directional_composition,best depth 1,60/128 sealed,0.240709 CPU; 1.002875 GPU,one-step route below composed task,PARTIALLY VERIFIED
+directional_composition,best depth 3,128/128 sealed,5.668459 CPU; 7.060166 GPU,composed sequence adds tested bit-grid behavior; GPU slower in final 21-sample workload,PARTIALLY VERIFIED
+temporal_assignment,temporal T64 route,256/256,0.820375,no accuracy gain measured,PARTIALLY VERIFIED
+temporal_assignment,representation ID only,256/256,0.795209,no temporal table lookup,PARTIALLY VERIFIED
+temporal_assignment,raw input no tokenizer,256/256,0.301541,route function alone has same output,PARTIALLY VERIFIED
+representation_admission,periodic trained then rotated holdout,832/32768 combined bytes,,observed dictionary reuse,PARTIALLY VERIFIED
+representation_admission,random-byte independent partitions,32948/32768 combined bytes,,direct fallback avoids 8x stream expansion but adds framing overhead,PARTIALLY VERIFIED
+third_validation,conditional trigger,prior boundary cases passed,,semantic correctness not established,VERIFIED
+structural_reproduction,Engine copies plus context dispatch,synthetic heldout relations preserved,,not a controlled copy-vs-development ablation,PARTIALLY VERIFIED
+GPU_acceleration,depth 1 candidate scoring,GPU slower than CPU,1.002875 vs 0.240709 ms,launch/allocation dominates small workload,PARTIALLY VERIFIED
+GPU_acceleration,depth 3 candidate scoring,GPU slower than CPU,7.060166 vs 5.668459 ms,only aggregation moved to MLX; route transitions remain CPU,PARTIALLY VERIFIED

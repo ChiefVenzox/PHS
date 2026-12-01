@@ -1,0 +1,111 @@
+import Foundation
+import Dispatch
+
+let args = Set(CommandLine.arguments.dropFirst())
+if CommandLine.arguments.count >= 3, args.contains("--restart-writer") {
+    do { try await restartChildWrite(CommandLine.arguments[2]) }
+    catch { fputs("Restart writer failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, args.contains("--restart-reader") {
+    do { try await restartChildRead(CommandLine.arguments[2]) }
+    catch { fputs("Restart reader failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, args.contains("--functional-restart-writer") {
+    do { try await functionalRestartChildWrite(CommandLine.arguments[2]) }
+    catch { fputs("Functional restart writer failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, args.contains("--functional-restart-reader") {
+    do { try await functionalRestartChildRead(CommandLine.arguments[2]) }
+    catch { fputs("Functional restart reader failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+let gpu = args.contains("--gpu")
+if gpu && !Compute.gpuAvailable {
+    print("MLX GPU NOT BUILT. CPU-only build; no fake GPU results.")
+    exit(2)
+}
+let backend: Compute = gpu ? .gpu : .cpu
+if args.contains("--storage") {
+    do { try storageAnalysis() } catch { fputs("Storage analysis failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--cycles") {
+    await postConvergenceCycleExperiment()
+    exit(0)
+}
+if args.contains("--intrinsic") {
+    do { try intrinsicExperiments() } catch { fputs("Intrinsic experiments failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--integrated") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Functional_2026-12-01", isDirectory: true)
+    do {
+        let report = try await integratedFunctionalExperiment(root: root, backend: backend)
+        print(report)
+    } catch { fputs("Integrated experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--structural") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Structural_2026-12-01", isDirectory: true)
+    do { print(try structuralReuseExperiment(root: root, backend: backend)) }
+    catch { fputs("Structural experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--adaptive") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Structural_2026-12-01", isDirectory: true)
+    do { print(try await adaptiveTaskExperiment(root: root)) }
+    catch { fputs("Adaptive task experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--sustained") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Structural_2026-12-01", isDirectory: true)
+    do { print(try await sustainedGrowthExperiment(root: root)) }
+    catch { fputs("Sustained experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--policy") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Structural_2026-12-01", isDirectory: true)
+    do { print(try backendPolicyExperiment(root: root)) }
+    catch { fputs("Backend policy failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--restart-test") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Functional_2026-12-01/restart", isDirectory: true)
+    do { print(try await independentRestartExperiment(root: root)) }
+    catch { fputs("Independent restart experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--fundamental") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Fundamental_2026-12-01", isDirectory: true)
+    do {
+        let directional = try directionalCapabilityExperiment(root: root, backend: backend)
+        let actualStorage = try actualAdmissionExperiment(root: root)
+        let temporal = try temporalRoutingAblation(root: root)
+        let persistence = try await wholeEnginePersistenceExperiment(root: root.appendingPathComponent("raw", isDirectory: true))
+        print("PHS-Sync provisional direction/search: \(directional)")
+        print("PHS-T actual storage: \(actualStorage)")
+        print("PHS temporal ablation: \(temporal)")
+        print("Whole-engine persistence: \(persistence.status); serialized_bytes=\(persistence.bytes); filesystem_bytes=\(persistence.filesystemBytes)")
+    } catch { fputs("Fundamental experiments failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+print("PHS V0.1 | backend: \(backend.rawValue) | experimental symbolic system")
+if args.contains("--bench") {
+    benchmark(gpu)
+} else {
+    await runTests(backend)
+    await extendedTests(backend)
+    if gpu { print("GPU path tested; benchmark separately with --gpu --bench") }
+    else { print("MLX GPU tests: NOT RUN in this CPU execution") }
+    print("ALL V0.1 EXECUTED TESTS PASSED")
+}

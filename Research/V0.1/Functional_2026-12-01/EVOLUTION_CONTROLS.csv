@@ -1,0 +1,8 @@
+control,route,sealed_correct,sealed_total,candidates_searched
+independent_N1,right,57,128,6
+independent_N2,diagonal,67,128,6
+copy_N1,right,57,128,0
+copy_N2,diagonal,67,128,0
+simple_relation_union,right,57,128,0
+sequential_without_evolution,right.diagonal,128,128,0
+E_N1_N2,right.diagonal,128,128,42

@@ -1,0 +1,3 @@
+candidate_limit,backend,samples,median_ms,selected_route,train_percent,validation_percent,heldout_percent,near_eight_count
+1,gpu,21,0.428416,line,48.958333333333336,52.083333333333336,46,5
+3,gpu,21,6.328583,diagonal.diagonal.up,100.0,100.0,100,8

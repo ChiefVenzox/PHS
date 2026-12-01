@@ -1,0 +1,5 @@
+# Sustained resources
+
+`--sustained` ran 100, 1,000 and 10,000 additional observations for identical repeats and new bit patterns. No observations were silently removed. The active route count remained 8, archives 0, accepted generations 0, and sealed accuracy 128/128 in all six cases. For 10,000 identical repeats, PHFE grew 12,860 → 1,655,211 bytes; for 10,000 new patterns, 12,860 → 3,691,140 bytes. This is unnecessary linear growth for identical observations. It is a negative sustainability result, not a reason to delete data without a defined observation weighting rule.
+
+The 10,000-observation learning passes took 457.308 and 477.434 ms respectively; single 128-call inference batches took 1.264 and 1.190 ms. `getrusage` process peak RSS reached 136,249,344 bytes by the final case. RSS is cumulative across cases in one process and cannot isolate per-case peak allocations. Exact on-disk PHFE byte sizes and all timings are in `SUSTAINED_GROWTH.csv`. Contradictions and repeated process termination/restart cycles were not measured in this sequence. PHSE/PHFE separate-process restart remains established by the previous iteration.

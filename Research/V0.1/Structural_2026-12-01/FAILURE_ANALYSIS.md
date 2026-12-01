@@ -1,0 +1,3 @@
+# Failure analysis
+
+Ordinary sequential composition matches the warm developed route on the new task at 128/128. The search narrowing from 42 to 2 final candidates depends on previously learned subtasks and their 12 candidate evaluations; it is not a new operator. Temporal addressing contributes no distinct benefit to the shared-prefix cache. Sustained repeated identical evidence grows PHFE to 1,655,211 bytes at 10,000 observations without adding a generation, revealing unnecessary storage growth. Contextual contradictions, unrelated tasks, allocation counts, energy and repeat-process persistence cycles remain untested. The geometric offset table remains unapproved.

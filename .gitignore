@@ -1,0 +1,11 @@
+.build/
+.mlx-build/
+DerivedData/
+.swiftpm/
+.DS_Store
+*.xcuserstate
+*.phfe
+*.phse
+*.log
+.env
+.env.*

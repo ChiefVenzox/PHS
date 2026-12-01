@@ -1,0 +1,12 @@
+ablation,train_percent,validation_percent,sealed_percent,interpretation
+full_directional_depth_3,100,100,100,258 candidates; route found exhaustively
+no_directional_route,NA,NA,48.4375,current-cell baseline 62/128
+depth_1_only,53.125,52.0833,53.125,best current seeded depth-1 route 68/128
+same_route_new_dimensions_start,100,100,100,route reuse without search across grid size/start
+new_displacement_no_retraining,100,100,47.65625,near balanced random-bit chance
+evolution_pairwise_concatenation,100,100,0_new_capabilities,independent-route composition equals direct sequential baseline; no evolution advantage
+evolution_copy_control,NA,NA,57_or_67_of_128,individual routes copied without development
+evolution_relation_union_control,NA,NA,57_of_128,best of individual routes selected on training evidence
+evolution_sequential_control,NA,NA,128_of_128,right.diagonal without structural evolution
+temporal_routing_prior_ablation,100,100,100,previous experiment: equal accuracy with and without temporal/token identity; routing overhead only
+PHS_T_admission_prior,NA,NA,NA,prior actual PHR1 admission and direct-raw results remain in Fundamental_2026-12-01/PHS_T_ACTUAL_STORAGE_V3.csv

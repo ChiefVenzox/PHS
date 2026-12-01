@@ -1,0 +1,7 @@
+# PHS-AI — Experimental Engine
+
+An opt-in `--integrated` configuration now runs the grid experiment through acquisition, ordered PHS tokenization, temporal route assignment, 32+32 checks, route search and scoring, output delivery, near-maximum learning retention, background route reproduction, route combination controls, validation, and PHFE state serialization. PHFE restores byte-identically in-process and in a separate writer/reader process; the reader continues from 48 new labeled observations. The original `Engine`, `Path.run`, and approved symbol frames are separate; the geometry exists behind an experimental actor.
+
+Across 258 candidate routes, training and validation selected `diagonal.diagonal.up` (both 100%). It delivered 128/128 outputs on the sealed fixed-objective set and 128/128 after changing grid dimensions and starting position while preserving the relative displacement. For a new displacement with no retraining, it reached 61/128. Sealed labels were held by the experiment harness until after each prediction.
+
+This is a complete experimental pipeline on a finite synthetic bit-grid task, not general-purpose intelligence. Background evolution runs as a separate task after output delivery; it reproduces existing route records and tests combinations but accepted no new capability. PHFE state was decoded and restored both in-process and in an independent reader process, which continued from additional observations.

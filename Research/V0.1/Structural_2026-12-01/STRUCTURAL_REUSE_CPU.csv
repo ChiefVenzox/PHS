@@ -1,0 +1,3 @@
+backend,mode,candidates,examples,samples,median_ms,min_ms,max_ms,primitive_attempts,logical_temporary_bytes,selected_route,sealed_correct,sealed_total
+cpu,ordinary,258,144,21,2.492,1.741417,3.686833,98496,99096,diagonal.diagonal.up,128,128
+cpu,shared_prefix,258,144,21,0.722667,0.686667,0.802541,31104,105264,diagonal.diagonal.up,128,128
