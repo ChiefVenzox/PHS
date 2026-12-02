@@ -1,8 +1,8 @@
 control,sealed_correct,sealed_total,selected_route,candidate_evaluations,primitive_operations,elapsed_ms,persistent_bytes,prior_acquisition_included,measurement_basis
-fixed_depth3,71,128,line.line.line,26544,75072,5.628375,NA,false,measured_new_task_only
-cold_bounded_1300,128,128,diagonal.up.diagonal.up.up.right.diagonal.up,158288,872176,37.34075,NA,false,measured_new_task_only
+fixed_depth3,71,128,line.line.line,26544,75072,5.733167,NA,false,measured_new_task_only
+cold_bounded_1300,128,128,diagonal.up.diagonal.up.up.right.diagonal.up,158288,872176,36.999209,NA,false,measured_new_task_only
 direct_episode_lookup,128,128,back.right.up.diagonal.right.up.diagonal.right.up,NA,NA,NA,NA,true,correctness_only_mapping_from_acquired_relation
-ordinary_sequential_composition,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,43.641958,NA,true,measured_new_task_plus_prior_acquisition
-ordinary_memoization,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,43.641958,NA,true,no_duplicate_rows_same_execution_as_sequence
-reuse_acquired_components,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,43.641958,NA,true,same_sequence_algorithm
-open_structural_development,128,128,back.right.up.diagonal.right.up.diagonal.right.up,157478,467319,60.6455,152504,true,measured_all_acquisition
+ordinary_sequential_composition,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,44.752291,NA,true,measured_new_task_plus_prior_acquisition
+ordinary_memoization,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,44.752291,NA,true,no_duplicate_rows_same_execution_as_sequence
+reuse_acquired_components,128,128,back.right.up.diagonal.right.up.diagonal.right.up,104032,310139,44.752291,NA,true,same_sequence_algorithm
+open_structural_development,128,128,back.right.up.diagonal.right.up.diagonal.right.up,157478,467319,61.834791,152504,true,measured_all_acquisition

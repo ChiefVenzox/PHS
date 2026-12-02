@@ -103,9 +103,9 @@ final class OpenEndedLearner {
                  validation: [AnonymousDemo], third: [AnonymousDemo]) throws -> AcquiredRelation? {
         guard !episode.isEmpty, state.train[episode] == nil, !train.isEmpty, !validation.isEmpty, !third.isEmpty,
               (train + validation + third).allSatisfy({ $0.input.valid && $0.output <= 1 }),
-              Set(train).isDisjoint(with: Set(validation)),
-              Set(train).isDisjoint(with: Set(third)),
-              Set(validation).isDisjoint(with: Set(third)) else { throw MemoryError.invalid }
+              Set(train.map(\.input)).isDisjoint(with: Set(validation.map(\.input))),
+              Set(train.map(\.input)).isDisjoint(with: Set(third.map(\.input))),
+              Set(validation.map(\.input)).isDisjoint(with: Set(third.map(\.input))) else { throw MemoryError.invalid }
         for row in train {
             let ids = tokenizer.encode((context ?? "") + "|" + row.input.encodedInput, learn: true)
             state.temporalRoutes = ids.map { tokenizer.routeKey($0) }

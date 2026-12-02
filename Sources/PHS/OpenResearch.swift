@@ -88,6 +88,13 @@ func openExperiment(root: URL) throws -> String {
         return AnonymousDemo(input: FunctionalObservation(cells: cells, width: 9,
                                                          start: GridPosition(x: 2, y: 3)), output: 0)
     }
+    let overlapRejected: Bool
+    do {
+        let conflicting = AnonymousDemo(input: sparse(62).input, output: 1)
+        _ = try OpenEndedLearner().acquire(episode: "overlap-probe", context: nil,
+                                          train: [sparse(62)], validation: [conflicting], third: [sparse(60)])
+        overlapRejected = false
+    } catch { overlapRejected = true }
     let insufficient = try learner.acquire(episode: "episode-ambiguous", context: "unknown movement",
                                            train: [sparse(62)], validation: [sparse(61)], third: [sparse(60)]) == nil
     let duration = clock.duration(to: .now).components
@@ -140,13 +147,13 @@ func openExperiment(root: URL) throws -> String {
         + "reuse_acquired_components,\(ordinary.hits),128,\(ordinary.winner),\(priorEvaluations + ordinary.evaluations),\(priorOperations + ordinary.operations),\(priorMS + ordinary.ms),NA,true,same_sequence_algorithm\n"
         + "open_structural_development,\(c.1),128,\(selected),\(learner.candidateEvaluations),\(learner.primitiveOperations),\(ms),\(frozen.count),true,measured_all_acquisition\n"
     try csv.write(to: root.appendingPathComponent("STRUCTURAL_DEVELOPMENT_CONTROLS.csv"), atomically: true, encoding: .utf8)
-    let result = "{\"prior_east\":\(a.1),\"prior_north\":\(b.1),\"retained_correct\":\(retained),\"new_correct\":\(c.1),\"fixed_correct\":\(fixed.hits),\"cold_correct\":\(cold.hits),\"ordinary_correct\":\(ordinary.hits),\"selected\":\"\(selected)\",\"generated_activations\":\(generation),\"candidate_evaluations\":\(learner.candidateEvaluations),\"primitive_operations\":\(learner.primitiveOperations),\"snapshot_bytes\":\(frozen.count),\"restored_correct\":\(restoreHits),\"ambiguous_abstained\":\(ambiguous),\"insufficient_demo_abstained\":\(insufficient),\"unknown_abstained\":\(unknown),\"frozen_unchanged\":\(immutable),\"ordered_bit_composition\":\(orderedDomain)}\n"
+    let result = "{\"prior_east\":\(a.1),\"prior_north\":\(b.1),\"retained_correct\":\(retained),\"new_correct\":\(c.1),\"fixed_correct\":\(fixed.hits),\"cold_correct\":\(cold.hits),\"ordinary_correct\":\(ordinary.hits),\"selected\":\"\(selected)\",\"generated_activations\":\(generation),\"candidate_evaluations\":\(learner.candidateEvaluations),\"primitive_operations\":\(learner.primitiveOperations),\"snapshot_bytes\":\(frozen.count),\"restored_correct\":\(restoreHits),\"ambiguous_abstained\":\(ambiguous),\"insufficient_demo_abstained\":\(insufficient),\"overlap_rejected\":\(overlapRejected),\"unknown_abstained\":\(unknown),\"frozen_unchanged\":\(immutable),\"ordered_bit_composition\":\(orderedDomain)}\n"
     try result.write(to: root.appendingPathComponent("EXPERIMENT_RESULTS.json"), atomically: true, encoding: .utf8)
     try frozen.write(to: root.appendingPathComponent("raw/open.phsx"))
     guard a.1 == 128, b.1 == 128, retained == 256, c.1 == 128, ordinary.hits == 128,
           noRepeatedEvidence,
           fixed.hits < 128, restoreHits == 128,
-          ambiguous, insufficient, unknown, immutable, orderedDomain, generation > 0 else { throw MemoryError.invalid }
+          ambiguous, insufficient, overlapRejected, unknown, immutable, orderedDomain, generation > 0 else { throw MemoryError.invalid }
     let continuing = learner
     let d = try openStage(continuing, name: "episode-88", cue: "four east", dx: 4, dy: 0,
                           seed: 0x4f50454e44000001)
