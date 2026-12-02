@@ -1,0 +1,15 @@
+# Original axiom traceability
+
+`IMG_0001` and `IMG_0002` below refer to the two unmodified files in `Baseline/`. Handwritten text is transcribed only where legible; `ALGORITHM.md` supplies the exact typed wording and marks its own prototype choices. Status **verified** means directly stated in owner material, **implemented provisionally** means executable but not derived, and **unresolved** means no owner mathematical rule exists.
+
+| Owner source | Established statement | Current implementation | Status and gap |
+| --- | --- | --- | --- |
+| `IMG_0001`, `ALGORITHM.md` §1 | `A₆₄ + g = C`; `A` instantaneous input time, `g` input, `C` transformation | `Core.swift` `Tokenizer.timestamp/conversion` assigns a logical route and packs two 32-bit words | Equation verified; packing provisional; `+`, `g` domain and `C` width unresolved. |
+| `IMG_0001`, `ALGORITHM.md` §1 | `C₃₂₊₃₂ + S × T₆₄ = E`; `S` transformed result, `T` output computation, `E` logical answer | `Core.swift` `verify` checks packed words using trusted reference; `Engine.answer` selects a path and runs it | Equation verified; the two areas, `×`, outer `+`, and final evaluation unresolved. |
+| `IMG_0001`, `ALGORITHM.md` §1 | Elapsed time difference does not affect learning; time assigned to a fixed value can be a route | `Tokenizer.timestamp` uses a logical counter and stable token map | Partial representation only; scope of `A` and its computational role unresolved. |
+| `IMG_0001`, `ALGORITHM.md` §2 | Up `1`, Right `01`, Diagonal `010`, Back `10`, Line `0100`, Double line `1010` | `Core.swift` `Frame/PHS` stores exact `(length,bits)`; `Path.run`, `Directional.swift`, and graph files assign distinct actions | Bit frames verified; executable actions provisional, mutually incompatible, not owner-derived. |
+| `IMG_0002`, `ALGORITHM.md` §1 | Ordered `AA, AB, BA, BB`, further composition and `AB − BA?` | `Tokenizer.pair` and `IntrinsicRoute` preserve ordered pairs; `FunctionalEngine` concatenates routes; graph `choose` passes intermediate bits | Representation and selected experimental execution exist; cognitive inference and owner composition law unresolved. |
+| `ALGORITHM.md` §1; owner brief §9 | `Bmax=max(B₁,...,Bₙ)`, `K={Nᵢ:Bmax−Bᵢ≤8}`; maximum valid result delivered, all K eligible to learn | `Core.swift` `Score`, `selectIfAvailable`, `Engine.answer` use exact rational comparison and eight-point eligibility | Threshold implemented; original score-generation and validity semantics unresolved. Strict 100% graph admission is separate. |
+| Owner brief §8; `IMG_0002` structural progression | Established G should be resolved and developed when related new input arrives | `GNetwork`, `RNetwork`, `CNetwork` retain identities and generations; proposal/commit use fixed read/choose grammar | Experimental reuse exists; original `resolve_PHS` and `Δ_PHS` do not. |
+
+The seven components remain PHS-T, PHS-O, PHS-AI, PHS-Sync, PHS-Compute, PHS-Evolution (containing PHS-G), and PHS-Lab. None is renamed or replaced by this audit. `Phi-0`, `Phi-R`, and `Phi-C` stay isolated experiments.
