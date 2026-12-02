@@ -19,7 +19,7 @@ struct FunctionalGrid: Codable, Hashable, Sendable {
     }
     var evaluatorAnswer: UInt8 { cells[target.y * width + target.x] }
 }
-struct FunctionalObservation: Sendable {
+struct FunctionalObservation: Codable, Hashable, Sendable {
     let cells: [UInt8]; let width: Int; let start: GridPosition
     var height: Int { width > 0 ? cells.count / width : 0 }
     var valid: Bool {

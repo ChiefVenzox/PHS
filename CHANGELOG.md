@@ -1,5 +1,14 @@
 # Changelog
 
+## V0.1 anonymous capability and dynamic inference experiments — 2026-12-02
+
+- Added anonymous demonstration-based relation acquisition without new task enum cases.
+- Added bounded construction of candidate routes from acquired structures to active evaluation and inference.
+- Preserved historical formats and added checksummed PHSX restoration with byte-identical independent-process continuation.
+- Measured a new task beyond the fixed depth-three population: generated route 128/128, fixed selection 71/128, cold search 128/128, ordinary sequence 128/128.
+- Kept accepted functional generations at zero because ordinary composition and cold search explain the result; autonomous context discovery and owner operator semantics remain open.
+- Retained prior V0.1 history, the 42-suite ledger, original artifacts, and negative results.
+
 ## V0.1 contextual learning experiments — 2026-12-02
 
 - Traced all 258 candidate scores and showed that old-task validation/third evidence, rather than a missing rightward route, caused the 66/128 new-task failure.

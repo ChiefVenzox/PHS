@@ -1,0 +1,7 @@
+# Dynamic inference
+
+`OpenEndedLearner.acquire` scores the fixed 258 routes and at most 64 constructed routes in the same candidate pool. The constructed route selected for episode 42 has nine operations and cannot belong to the fixed depth-three pool. `infer` executes that stored selected route; it does not reconstruct a fixed-route lookup. Candidate construction and activation are separate events. One combination activation occurred, while `generation` remains zero because ordinary concatenation explains it.
+
+Candidate scoring uses exact `Score` fractions and the unchanged `Bmax` / inclusive eight-point near set. The third partition is scored only when the train-validation gap exceeds the existing threshold. Cache mutation for the historical dynamic bank is unchanged. The new experiment does not yet implement incremental candidate-specific cached scores; its bounded pool is fully rescored on acquisition. This is a limitation, not a storage or speed gain.
+
+PHSX stores the new complete experimental state separately from historical PHFE, PHSM, and PHSC formats. The 152,504-byte snapshot includes tokenizer, temporal routes, observations, relations, candidate identities, semantic fingerprints, and events. Checksum validation, restoration in an independent process, byte-identical frozen inference, and 128/128 restored evaluation passed. A further anonymous objective was learned after restoration at 128/128; the continued snapshot matched the uninterrupted process byte for byte.

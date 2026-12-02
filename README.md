@@ -34,6 +34,8 @@ That global learning protocol did **not** acquire a new task: after 10,000 right
 
 With **supplied task cues**, a focused four-stage sequence selected routes for original, rightward, upward and composed grid objectives. Each scored 128/128 on separate sealed examples at training budgets 8–256; earlier objectives remained 384/384 after stage D. A direct task-ID-to-route lookup matched every output. Without a cue, the learner abstained on an identical grid input with incompatible requested answers. These results demonstrate controlled task-conditioned selection and retention, not autonomous context discovery or structural evolution beyond lookup and sequence. The complete experimental `PHSC` snapshot restored across processes but was larger than four independent complete `PHFE` controls at every measured budget. Original temporal and directional meanings, intrinsic truth without labels and the owner’s operator definitions remain unresolved.
 
+The latest isolated anonymous-episode experiment accepts demonstrations without adding task enum cases. It composes acquired routes and uses a generated nine-step route in inference: the new sealed grid objective scored 128/128, versus 71/128 for the fixed depth-three population. A cold bounded search with a comparable candidate-evaluation budget also scored 128/128, and an independently executed ordinary sequence control matched the generated route with fewer evaluations. This is functional dynamic inference, **not an independently measured evolutionary advantage**. Accepted functional generations remain zero. Exact supplied context cues still choose the relation. An insufficient-demonstration episode abstained; two earlier objectives retained 256/256; PHSX restored and continued across processes. See the [new technical report](Research/V0.1/OpenEnded_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [controls](Research/V0.1/OpenEnded_2026-12-02/STRUCTURAL_DEVELOPMENT_CONTROLS.csv), and [owner decisions](Research/V0.1/OpenEnded_2026-12-02/OWNER_DECISION_REGISTER.md).
+
 ## Build and reproduce
 
 macOS Swift 6, Release configuration:
@@ -51,6 +53,9 @@ swift run -c release PHS --memory-case original new_task 10000
 swift run -c release PHS --context-trace
 swift run -c release PHS --context-sequence
 swift run -c release PHS --dynamic-candidate
+swift run -c release PHS --open-experiment
+swift run -c release PHS --open-restart-read Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx
+swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
 ```
 
 MLX is optional. On macOS with Xcode and MLX Swift 0.29.1 available:

@@ -2,6 +2,23 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--open-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/OpenEnded_2026-12-02", isDirectory: true)
+    do { print(try openExperiment(root: root)) }
+    catch { fputs("Open experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--open-restart-read" {
+    do { print(try openRestartRead(CommandLine.arguments[2])) }
+    catch { fputs("Open restart failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--open-restart-continue" {
+    do { print(try openRestartContinue(CommandLine.arguments[2], expected: CommandLine.arguments[3])) }
+    catch { fputs("Open continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--dynamic-candidate") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/Contextual_2026-12-02", isDirectory: true)
