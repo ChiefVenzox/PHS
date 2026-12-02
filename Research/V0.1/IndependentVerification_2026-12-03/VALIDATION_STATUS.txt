@@ -1,0 +1,7 @@
+CPU_PASS — Swift 6 Release CPU build succeeded; opt-in NV01–NV15 finished 14 PASS and 1 PARTIAL.
+MLX_PASS — optional PHS_MLX=1 Release build succeeded; --gpu suite ended ALL V0.1 EXECUTED TESTS PASSED; NV experiment also passed under the MLX-enabled binary.
+DEFAULT_PASS — current no-argument CPU output was byte-identical to the protected pre-change output and ended ALL V0.1 EXECUTED TESTS PASSED.
+INDEPENDENT_BUILD_PASS — clean source copy without build caches built in Release; default output matched the protected baseline; NV experiment finished 14 PASS and 1 PARTIAL.
+ADAPTIVE_COMPAT_PASS — clean copy of prior --adaptive-experiment finished 13 PASS and 2 PARTIAL, with restored continuation PASS.
+SOURCE_PASS — protected SHA-256 audit found only additive opt-in main.swift registration changed among 40 local recovery artifacts and 39 public artifacts.
+SNAPSHOT_PASS — compressed prechange source snapshot SHA-256 and independent-process PHSV continuation verified.

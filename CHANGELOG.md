@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 independent verification and predictive success — 2026-12-03
+
+- Added opt-in support-counted success prediction, three separately implemented experimental calculation procedures, conditional majority consensus and bounded recursive reverification.
+- Measured seven seeded disjoint calibration partitions, independent versus correlated error controls, and six equal-candidate cost strategies; retained incorrect systematic consensus and prediction misses as negative results.
+- Preserved exact PHS-O maximum/eight-point selection and prior engines. The original Δ_PHS, physical area contents and general reliability benefit remain unresolved.
+
 ## V0.1 owner-directed adaptive G experiment — 2026-12-03
 
 - Added an opt-in relationship-based G registry, typed recursive inference, repeated-state escape, fresh verification, bounded development-only exploration and checksummed PHSA continuation.

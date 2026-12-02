@@ -1,0 +1,5 @@
+# Provisional predicted success
+
+`NVPrediction.from(correct:total:)` estimates B̂ as exact integer basis points from previously verified comparable training observations. Evidence count is recorded. No evidence yields nil for point and endpoints. `L=max(0,B̂−800)` and `U=min(10000,B̂+800)` encode the owner-approved ±8 **percentage points**, not a statistical confidence interval. The estimator itself is reversible research infrastructure, not owner mathematics. Training evidence is separate from validation scoring and sealed evaluation. `nvIntegrated` obtains PHS-T input representations, checks typed applicability, orders applicable candidates by B̂, then executes **all** candidates; low predictions never eliminate a candidate. The validation score, not prediction or vote count, feeds exact PHS-O selection.
+
+Prediction and sealed outcome differ across sampled inputs. The 35 disjoint evaluations in `PREDICTION_RESULTS.csv` yield empirical coverage 22/35 = 62.857143% and mean absolute error 6.786571 percentage points. These figures describe this finite synthetic bit task only. The sealed labels were used only after prediction and selection for reporting.

@@ -1,0 +1,8 @@
+scenario,first,second,third,status,calculations,semantic_correct
+first_wrong,0,1,1,majority,3,true
+second_wrong,1,0,1,majority,3,true
+third_wrong,1,0,0,majority,3,false
+all_different,0000000000000000000000000000000000000000000000000000000000000000,0000000000000000000000000000000000000000100000000000000000000000,101,unresolved,3,unresolved
+two_unavailable,invalid,invalid,1,unresolved,3,unresolved
+one_unavailable,invalid,1,1,majority,3,true
+systematic,0,0,invalid,agreement,2,false

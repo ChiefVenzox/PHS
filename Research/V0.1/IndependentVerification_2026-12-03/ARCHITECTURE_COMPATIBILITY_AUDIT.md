@@ -1,0 +1,3 @@
+# Architecture compatibility
+
+Protected prechange artifacts: 39, of which 38 remain byte-identical. The sole changed pre-existing source is additive opt-in CLI registration in `main.swift`; removing that block recreates the protected previous main exactly. Protection source: `PUBLIC_PROTECTED_SHA256_BEFORE.txt`. Historical default behavior, Release CPU build, optional MLX GPU suite and independent clean build: **PASS** per `VALIDATION_STATUS.txt`. All seven components and earlier Phi-0/R/C experiments remain intact. Neither original equation nor original diagram was edited. This gate does not certify that the original learning law is complete.

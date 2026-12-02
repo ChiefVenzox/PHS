@@ -14,6 +14,18 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--adaptive-res
     catch { fputs("Adaptive continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--nv-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/IndependentVerification_2026-12-03", isDirectory: true)
+    do { print(try await nvExperiment(root: root)) }
+    catch { fputs("Independent verification failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--nv-restore-continue" {
+    do { print(try await nvRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Independent continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--constraint-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ConstraintEvolution_2026-12-02", isDirectory: true)
