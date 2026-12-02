@@ -1,0 +1,6 @@
+condition,observations,delta,accepted_generation,unit_count,multiplicity,elapsed_ms
+identical_repeat,100,repeated,1,6,101,0.107292
+identical_repeat,1000,repeated,1,6,1001,1.052416
+identical_repeat,10000,repeated,1,6,10001,9.680208
+conflicting_label,1,contradiction,1,6,NA,NA
+one_demonstration,1,insufficient,1,6,NA,NA

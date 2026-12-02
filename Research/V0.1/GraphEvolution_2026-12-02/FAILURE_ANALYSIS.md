@@ -1,0 +1,7 @@
+# Failure analysis and boundaries
+
+The central originality and advantage gate fails. PHS-G's `read/choose` DAG and residual-ranked local edit are ordinary conditional graph learning. The independently rerun ordinary graph control achieved the same 128/128 sealed results, used the same 208 proposals and 40,320 candidate-row evaluations across two stages, and serialized to byte-identical state. The PHS-G and ordinary stage timings vary; no robust advantage is shown. The previous OpenEndedLearner and route sequence cannot express this conditional behavior, but an expressive graph control can.
+
+The current Φ requires a bit that perfectly separates old and new training evidence. Without such a bit, or if the relation needs an operation beyond `read/choose`, it does not acquire the capability. It does not infer arbitrary context or solve the owner's unresolved `+` and `×` operators. Old evidence is not reexecuted at commit because an exact summary proves it takes the prior branch, yet proposal ranking and contradiction checks still depend on evidence volume. This is conventional caching and indexing, not a mathematical discovery.
+
+The one-million-link benchmark concerns a synthetic dependency index. A highly connected change still inspects all one million links; the tested functional graph has eleven units. The index's very small local timing measurements approach clock resolution. Memory allocation totals, energy, and full graph learning at one million relationships remain unverified. No global scale or energy savings are claimed.

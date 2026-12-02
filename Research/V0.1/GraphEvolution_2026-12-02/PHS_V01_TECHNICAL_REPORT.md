@@ -1,0 +1,9 @@
+# PHS V0.1 technical report — PHS-G
+
+PHS-G is an experimental mechanism inside PHS-Evolution. It gives a graph a stable identity, immutable shareable units, accepted generation roots, exact evidence multiplicities, bounded local conditional proposals, actor-controlled commits, rollback and checksummed PHSG persistence. It does not replace the existing seven components or historical formats. The graph's bit-grid domain and directional port labels are provisional.
+
+One `G-001` network accepted two genuine structural edits: unit count 1→6→11, while initial and two new conditional relationships each scored 128/128 on independent sealed rows after generation 2. The initial fixed depth-three and bounded sequence controls scored 96/128 on the first conditional task. A fair ordinary graph control scored 128/128 on both, generated the same structure and produced byte-identical state. Thus the work demonstrates conditional internal graph modification and retention, **not a benefit beyond ordinary graph execution or a new mathematical learning law**. Gate G-G07 is FAIL.
+
+The complete graph snapshot was about 115 KB. A separate process restored generation 1 and continued to byte-identical generation 2. Frozen-root inference remained correct during an observed background proposal; stale and invalid commits were rejected. Repeated information changed multiplicity without unit growth. The one-million-link dependency index performed local invalidation without scanning the whole index when the affected tail was small, but a high-fanout origin inspected all one million links. This scaling result is conventional infrastructure; functional Φ was tested on eleven units. The 21-run Release medians and P95 appear in `PERFORMANCE_SUMMARY.csv`.
+
+The owner's equations, six frames and eight-point rule remain preserved. Φ, graph port semantics, and the strict acceptance test require owner review before any canonical claim. No V0.2 transition is made.

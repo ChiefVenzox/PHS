@@ -1,0 +1,5 @@
+# Functional capability and controls
+
+Generation 0 solved the initial bit relation at 128/128 sealed. Generation 1 learned a conditional bit relation and scored 128/128 on both initial and new sealed sets. Generation 2 learned a second conditional relation; the initial, first and second sealed sets each scored 128/128. The same persistent G identity was used throughout. The mode and gate bits are observable input bits, not hidden target metadata or a task enum.
+
+On the first conditional task, the fixed depth-three route control scored 96/128 and a bounded ordinary route-sequence control also scored 96/128. The existing OpenEndedLearner admitted no relation and returned 0/128 outputs; this is abstention, not zero raw candidate accuracy. An independently rerun ordinary graph learner with the same conditional operation and proposal rule scored 128/128 on both new tasks and produced byte-identical complete state. The ordinary graph is an expressive fair control, so **no independent PHS-G advantage is established**. Sequential-route failure alone is not evidence of a new mathematical learning law.

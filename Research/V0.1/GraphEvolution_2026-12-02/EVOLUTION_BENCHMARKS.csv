@@ -1,0 +1,3 @@
+stage,base_generation,accepted_generation,mode,gate,alternative,candidates,near_eight,candidate_evaluations,proposal_primitive_operations,commit_verified_rows,commit_primitive_operations,proposal_ms,verification_ms,commit_ms,added_units,total_units,old_sealed,first_sealed,second_sealed,snapshot_bytes
+first,0,1,0,1,55,112,1,21504,65280,192,768,6.499584,0.056042,0.341208,5,6,128,128,NA,76884
+second,1,2,2,3,54,96,1,18432,56448,192,1152,3.052,0.026541,0.231292,5,11,128,128,128,115251

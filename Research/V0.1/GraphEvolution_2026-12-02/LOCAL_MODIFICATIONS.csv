@@ -1,0 +1,16 @@
+units,relationships,modified_relationships,affected_units,relationships_inspected,median_edit_ms,p95_edit_ms,median_invalidation_ms,peak_rss_bytes,samples,classification
+100,99,1,30,29,4.1e-05,4.2e-05,0.000458,18776064,11,graph_index_only_not_learning
+100,99,3,30,29,4.2e-05,4.2e-05,0.000458,18792448,11,graph_index_only_not_learning
+100,99,10,30,29,8.3e-05,8.3e-05,0.000458,18792448,11,graph_index_only_not_learning
+1000,999,1,190,189,4.1e-05,4.2e-05,0.001917,18857984,11,graph_index_only_not_learning
+1000,999,3,190,189,4.2e-05,4.2e-05,0.001917,18857984,11,graph_index_only_not_learning
+1000,999,10,190,189,8.3e-05,8.4e-05,0.001917,18857984,11,graph_index_only_not_learning
+1000,999,100,100,99,0.000625,0.000958,0.001208,18874368,11,graph_index_only_not_learning
+10000,9999,1,190,189,0.0,4.2e-05,0.001958,19300352,11,graph_index_only_not_learning
+10000,9999,3,190,189,4.2e-05,4.2e-05,0.001958,19300352,11,graph_index_only_not_learning
+10000,9999,10,190,189,8.4e-05,8.4e-05,0.001959,19300352,11,graph_index_only_not_learning
+10000,9999,100,100,99,0.000625,0.000625,0.001166,19300352,11,graph_index_only_not_learning
+100000,1000000,1,199,1935,4.1e-05,4.2e-05,0.003083,35422208,11,graph_index_only_not_learning
+100000,1000000,3,197,1915,4.1e-05,4.2e-05,0.003,35422208,11,graph_index_only_not_learning
+100000,1000000,10,190,1845,8.4e-05,0.000125,0.002834,35422208,11,graph_index_only_not_learning
+100000,1000000,100,190,1845,0.000666,0.000667,0.002875,35422208,11,graph_index_only_not_learning

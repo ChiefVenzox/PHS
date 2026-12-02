@@ -2,6 +2,18 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--graph-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/GraphEvolution_2026-12-02", isDirectory: true)
+    do { print(try await graphExperiment(root: root)) }
+    catch { fputs("Graph experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--graph-restart-continue" {
+    do { print(try await graphRestartContinue(CommandLine.arguments[2], expectedPath: CommandLine.arguments[3])) }
+    catch { fputs("Graph restart failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--open-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/OpenEnded_2026-12-02", isDirectory: true)

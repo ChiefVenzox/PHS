@@ -1,0 +1,7 @@
+# Local evolution results
+
+One `G-001` identity progressed from generation 0 with one unit, to generation 1 with six units, to generation 2 with eleven units. The two accepted edits were discovered from demonstrations as `m0=1:g1=1:a55` and `m2=1:g3=1:a54`; the harness did not provide these cells to Φ. Each edit added five immutable units and shared the previous root. The actual candidate counts were 112 and 96, with 21,504 and 18,432 candidate-row evaluations. New evidence verification checked 192 rows per stage. The measured details are in `EVOLUTION_BENCHMARKS.csv`.
+
+The proposal loop reuses each accepted-root output across all candidates on the same new row. The commit uses an exact prior-evidence bit invariant, so it verifies the 192 new rows without reexecuting every old row. Old-evidence indexing and candidate scoring still depend on evidence size; this is local structural modification, not O(1) learning. A stale proposal and a same-generation invalid edit were rejected without changing the accepted snapshot. A restored copy rolled back one generation while retaining the abandoned structural root for audit.
+
+Repeated known information 100, 1,000 and 10,000 times changed multiplicities to 101, 1,001 and 10,001 while unit count stayed six. The one-demonstration and contradictory-label probes did not produce a generation. These checks distinguish evidence updates from functional evolution.

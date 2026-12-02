@@ -1,0 +1,1 @@
+{"identity":"G-001","generation":2,"old_retained":128,"first_retained":128,"second_correct":128,"first_edit":"m0=1:g1=1:a55","second_edit":"m2=1:g3=1:a54","repeated_delta":"repeated","stale_rejected":true,"inference_without_evolution_ms":0.481834,"inference_during_evolution_ms":0.541541,"overlap_observed":true,"snapshot_bytes":115251,"restored_equal":true}

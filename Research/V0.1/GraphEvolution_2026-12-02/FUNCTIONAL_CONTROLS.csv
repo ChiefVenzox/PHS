@@ -1,0 +1,7 @@
+control,first_sealed,second_sealed,proposal_candidates,candidate_evaluations,primitive_operations,elapsed_ms,snapshot_bytes,measurement_basis
+fixed_depth3,96,NA,258,49536,90240,4.972083,NA,measured_new_task_only
+open_ended_learner,0,NA,NA,99680,181376,NA,94426,measured_new_task_only
+ordinary_sequential,96,NA,466,89472,200320,9.371541,NA,measured_new_task_only
+ordinary_memoization,96,NA,466,89472,200320,9.371541,NA,no_duplicate_rows_same_sequence_execution
+ordinary_graph_and_local_sharing,128,128,208,40320,123648,5.952542,115251,independent_identical_algorithm_stage_components
+PHS_G,128,128,208,40320,123648,10.206667,115251,same_ordinary_graph_algorithm_stage_components

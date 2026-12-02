@@ -1,0 +1,7 @@
+# Dependency analysis and scaling limit
+
+The separate synthetic dependency index was measured at 100, 1,000, 10,000 and 100,000 units. Its 100,000-unit DAG contains exactly 1,000,000 directed relationships. Local invalidation from a tail node inspected 6 links for a four-unit affected region; a high-fanout origin inspected all 1,000,000 links and visited all 100,000 units. Controlled in-place changes of 1, 3, 10 and 100 links are recorded separately in `LOCAL_MODIFICATIONS.csv`. These changes are graph-index operations, not learned capabilities.
+
+At one million links, the 11-run local six-link traversal median was approximately 0.00013 ms in the recorded run, while global traversal median was approximately 1.19 ms. Such sub-microsecond timings approach clock resolution; operation counts and the worst-case global scan are more reliable conclusions. The index payload lower bound was 8.4 MB and observed peak process RSS was roughly 32–34 MB, including the whole process. Queue capacity and RSS include conventional allocation overhead. Complete heap allocation bytes were not isolated.
+
+The functional G learner was validated only on an eleven-unit DAG. The million-link result establishes that an ordinary dependency index can avoid global traversal for a local tail edit, not that Φ learns on a million-link functional network. Worst-case invalidation remains O(n+m). Identity resolution is average O(1) by dictionary/actor reference; semantic proposal work is not.

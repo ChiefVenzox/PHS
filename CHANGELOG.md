@@ -1,5 +1,14 @@
 # Changelog
 
+## V0.1 PHS-G dynamic graph experiment — 2026-12-02
+
+- Added an isolated persistent DAG with stable identity, two accepted local conditional edits, shared units, exact multiplicities, rollback and PHSG persistence.
+- Retained three sealed computational capabilities at 128/128 after two accepted generations; rejected repeated, contradictory, insufficient, stale and invalid changes.
+- Measured 100–100,000-unit synthetic dependency indexes, one million links, local edits, high-fanout worst cases and 21-run Apple M5 stage timings.
+- Verified overlapping frozen inference, independent-process restoration and byte-identical continuation; CPU and optional MLX Release suites passed.
+- Reported the central negative control: ordinary local graph modification matches PHS-G correctness and persistent state. No independent mathematical or resource advantage is claimed.
+- Preserved the seven components, historical 42-suite ledger, original owner artifacts and unresolved operator meanings.
+
 ## V0.1 anonymous capability and dynamic inference experiments — 2026-12-02
 
 - Added anonymous demonstration-based relation acquisition without new task enum cases.

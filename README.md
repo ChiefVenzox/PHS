@@ -36,6 +36,8 @@ With **supplied task cues**, a focused four-stage sequence selected routes for o
 
 The latest isolated anonymous-episode experiment accepts demonstrations without adding task enum cases. It composes acquired routes and uses a generated nine-step route in inference: the new sealed grid objective scored 128/128, versus 71/128 for the fixed depth-three population. A cold bounded search with a comparable candidate-evaluation budget also scored 128/128, and an independently executed ordinary sequence control matched the generated route with fewer evaluations. This is functional dynamic inference, **not an independently measured evolutionary advantage**. Accepted functional generations remain zero. Exact supplied context cues still choose the relation. An insufficient-demonstration episode abstained; two earlier objectives retained 256/256; PHSX restored and continued across processes. See the [new technical report](Research/V0.1/OpenEnded_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [controls](Research/V0.1/OpenEnded_2026-12-02/STRUCTURAL_DEVELOPMENT_CONTROLS.csv), and [owner decisions](Research/V0.1/OpenEnded_2026-12-02/OWNER_DECISION_REGISTER.md).
 
+**PHS-G** is a new isolated V0.1 experiment within PHS-Evolution. One persistent graph identity accepted two conditional internal edits, growing from 1 to 6 to 11 units. Three independently sealed capabilities each scored 128/128 after the second edit. Repeated observations changed multiplicity without unit growth; stale and invalid edits were rejected; a separate process restored and continued the graph byte-identically. A synthetic one-million-link dependency index avoided global traversal for a small tail change but inspected all links under high fanout. An ordinary local graph control produced identical correctness and persistent state, so **no independent mathematical or resource advantage is established**. The [PHS-G report](Research/V0.1/GraphEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [controls](Research/V0.1/GraphEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), [gates](Research/V0.1/GraphEvolution_2026-12-02/RESEARCH_GATES.md), and [owner decisions](Research/V0.1/GraphEvolution_2026-12-02/OWNER_DECISION_REGISTER.md) give the scope and negative results.
+
 ## Build and reproduce
 
 macOS Swift 6, Release configuration:
@@ -56,6 +58,8 @@ swift run -c release PHS --dynamic-candidate
 swift run -c release PHS --open-experiment
 swift run -c release PHS --open-restart-read Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx
 swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
+swift run -c release PHS --graph-experiment
+swift run -c release PHS --graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
 ```
 
 MLX is optional. On macOS with Xcode and MLX Swift 0.29.1 available:

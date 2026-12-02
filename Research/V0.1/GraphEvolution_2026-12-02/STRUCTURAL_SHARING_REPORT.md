@@ -1,0 +1,5 @@
+# Structural sharing and storage
+
+Each accepted root references the preceding immutable root. `G-001` used 1, 6 and 11 total unit objects over generations 0, 1 and 2. No existing unit was copied by an accepted edit. Archive entries store root IDs and compact 64-cell summaries; accepted evidence payloads are stored once with multiplicity counts. A rollback copy retained the abandoned root as inactive while restoring generation 1 behavior.
+
+The complete `PHSG` snapshots grew from the first accepted generation to the second because evidence, units, archive records and summaries accumulated. The final measured snapshot was about 115 KB. Sharing does not prove a net memory reduction against ordinary persistent graphs: a fresh ordinary graph control using the same algorithm produced byte-identical state and sealed correctness. Exact new-unit allocations are five per accepted edit; complete allocator activity was not isolated. `SCALING_RESULTS.csv` reports RSS and lower-bound index payload for synthetic large graphs, not complete G-network storage at those sizes.
