@@ -30,7 +30,9 @@ The V0.1 grid hypothesis evaluates 258 routes, with 128/128 on its fixed sealed 
 
 The new isolated structural-memory experiment stores exact observation payloads once with ordered occurrence runs. After 10,000 identical additions, the append-only `PHFE` snapshot grew 12,860→1,652,860 bytes while experimental `PHSM` grew 12,210→12,816 bytes; old-task accuracy stayed 128/128 and all 258 candidate scores matched expanded evidence. `PHSM` omits tokenizer compositions and temporal-route state, so it is not yet a full-engine replacement and its absolute size is not directly comparable to `PHFE`. At 10,000 distinct new patterns it reached 2,811,864 bytes and still evaluated 2,580,000 route-payload pairs. A guarded 100,000-identical case remained 12,923 bytes.
 
-This did **not** acquire a new task: after 10,000 rightward-task observations, both the append-only and memory paths scored 66/128 on a separate rightward evaluation. The old fixed validation objective, validation-influenced tokenization and dependent historical third evidence are documented limitations. A measured backend policy selected CPU over optional MLX for the earlier scoring workload. Original temporal and directional meanings, intrinsic truth without labels, context-conditioned behavior and evolution beyond ordinary sequence remain unresolved.
+That global learning protocol did **not** acquire a new task: after 10,000 rightward-task observations, both the append-only and memory paths scored 66/128 on a separate rightward evaluation. A 258-candidate trace found the correct rightward primitive already present; old-task validation and third evidence suppressed it. The current source now keeps validation tokenization ephemeral and uses disjoint training, validation and third partitions in the contextual experiment.
+
+With **supplied task cues**, a focused four-stage sequence selected routes for original, rightward, upward and composed grid objectives. Each scored 128/128 on separate sealed examples at training budgets 8–256; earlier objectives remained 384/384 after stage D. A direct task-ID-to-route lookup matched every output. Without a cue, the learner abstained on an identical grid input with incompatible requested answers. These results demonstrate controlled task-conditioned selection and retention, not autonomous context discovery or structural evolution beyond lookup and sequence. The complete experimental `PHSC` snapshot restored across processes but was larger than four independent complete `PHFE` controls at every measured budget. Original temporal and directional meanings, intrinsic truth without labels and the owner’s operator definitions remain unresolved.
 
 ## Build and reproduce
 
@@ -46,6 +48,9 @@ swift run -c release PHS --memory-checks
 swift run -c release PHS --validation-audit
 swift run -c release PHS --memory-case combined identical 10000
 swift run -c release PHS --memory-case original new_task 10000
+swift run -c release PHS --context-trace
+swift run -c release PHS --context-sequence
+swift run -c release PHS --dynamic-candidate
 ```
 
 MLX is optional. On macOS with Xcode and MLX Swift 0.29.1 available:
@@ -56,6 +61,6 @@ PHS_MLX=1 xcodebuild -scheme PHS -configuration Release -destination 'platform=m
 .mlx-build/Build/Products/Release/PHS --policy
 ```
 
-CPU builds do not need the MLX dependency. No pretrained model, gradient optimizer, external tokenizer or evolutionary learning engine is used. See [reproduction details](Research/V0.1/Memory_2026-12-02/REPRODUCIBILITY.md), [current technical report](Research/V0.1/Memory_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [75-case benchmark matrix](Research/V0.1/Memory_2026-12-02/BENCHMARK_RESULTS.csv), [experiment ledger](Research/V0.1/Memory_2026-12-02/EXPERIMENT_RESULTS.json) and [owner decision register](Research/V0.1/Memory_2026-12-02/OWNER_DECISION_REGISTER.md). Historical iterations remain under `Research/V0.1/`.
+CPU builds do not need the MLX dependency. No pretrained model, gradient optimizer, external tokenizer or evolutionary learning engine is used. See [reproduction details](Research/V0.1/Contextual_2026-12-02/REPRODUCIBILITY.md), [current technical report](Research/V0.1/Contextual_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [all 258 candidate scores](Research/V0.1/Contextual_2026-12-02/CANDIDATE_SCORE_TRACE.csv), [research gates](Research/V0.1/Contextual_2026-12-02/RESEARCH_GATES.md), [42-suite ledger](Research/V0.1/Contextual_2026-12-02/EXPERIMENT_RESULTS.json) and [owner decisions](Research/V0.1/Contextual_2026-12-02/OWNER_DECISION_REGISTER.md). Historical iterations remain under `Research/V0.1/`.
 
 No software license is granted in this repository. A license requires an explicit owner decision.

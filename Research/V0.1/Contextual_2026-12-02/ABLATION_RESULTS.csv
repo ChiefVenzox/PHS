@@ -1,0 +1,6 @@
+train_budget,stage,task,selected_route,new_correct,new_total,previous_correct,previous_total,cue_correct,lookup_correct,candidates,route_row_evaluations,primitive_attempts,learning_ms,verification_ms,complete_snapshot_bytes,active_structures,archived_routes,route_activations,selection_changes,reproductions,combination_proposals,constructed_candidates,accepted_generations,validated_capabilities,frozen_state_unchanged
+8,A,original,diagonal.diagonal.up,128,128,0,0,128,128,258,14448,14448,2.412125,18.697417,36481,1,0,1,0,0,0,0,0,1,true
+8,B,right,back.right.right,128,128,128,128,128,128,258,14448,14448,1.015541,26.422,71769,2,0,2,0,0,0,0,0,2,true
+8,C,up,back.right.up,128,128,256,256,128,128,258,14448,14448,0.8485,27.08175,106619,3,0,3,0,0,0,0,0,3,true
+8,D,composed,right.right.up,128,128,384,384,128,128,258,14448,14448,1.064542,30.370666,162753,4,0,4,0,0,1,2,0,4,true
+256,D,composed,right.right.up,128,128,384,384,128,128,258,78432,78432,4.357708,32.604375,882446,4,0,4,0,0,1,2,0,4,true

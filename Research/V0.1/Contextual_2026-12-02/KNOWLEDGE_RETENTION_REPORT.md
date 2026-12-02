@@ -1,0 +1,5 @@
+# G4 — Retention across tasks
+
+The learner keeps one contextual evidence store and active route choice per supplied task. Adding B did not change A's stored evidence or route; adding C and D likewise kept earlier stores. At every budget, stage B retained A at **128/128**, stage C retained A+B at **256/256**, and stage D retained A+B+C at **384/384**. The complete snapshot stayed unchanged during all frozen evaluations. A separate reader process restored A+B, continued with C+D, and matched an uninterrupted four-stage learner byte-for-byte while all four sealed tasks scored 128/128.
+
+These are four small synthetic displacement families under explicit task cues. Retention does not prove consolidation into a shared novel pathway: the implementation stores separate context-to-route choices, and a plain lookup baseline behaves the same. It also does not establish retention under unbounded new task families or contradictory cues. Active route identities are four at stage D; the nested near sets remain available in their evidence stores, while accepted structural generations remain zero.

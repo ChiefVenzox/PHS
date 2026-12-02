@@ -1,0 +1,2 @@
+candidate,depth,duplicate_rejected,train_score_before,train_score_after_semantics_change,fixed_258_score,full_parity,semantic_invalidations,route_row_evaluations,primitive_attempts,serialized_bytes,total_ms,capability_beyond_fixed_or_sequence
+right.right.up,3,true,100/1,105/2,100/1,true,1,352,1232,24236,4.485584,false

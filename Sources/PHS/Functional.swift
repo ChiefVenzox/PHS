@@ -123,7 +123,7 @@ actor FunctionalEngine {
         var validationScores: [FunctionalRoute: Score] = [:]
         var finalScores: [FunctionalRoute: Score] = [:]
         var encoded = Set<UInt32>()
-        for row in evidenceTrain + evidenceValidation {
+        for row in evidenceTrain {
             let ids = tokenizer.encode(row.encodedInput, learn: true)
             for id in ids {
                 let packed = tokenizer.conversion(id)
@@ -131,6 +131,20 @@ actor FunctionalEngine {
                 precondition(!verified.third && UInt32(truncatingIfNeeded: verified.value) == id)
                 let address = tokenizer.routeKey(id)
                 precondition(tokenizer.resolve(address) == id)
+                encoded.insert(id)
+            }
+        }
+        // Validation can affect candidate selection, but its inputs must not
+        // teach persistent compositions or allocate persistent route identities.
+        var validationTokenizer = tokenizer
+        for row in evidenceValidation {
+            let ids = validationTokenizer.encode(row.encodedInput, learn: false)
+            for id in ids {
+                let packed = validationTokenizer.conversion(id)
+                let verified = validationTokenizer.verify(packed, expected: id)
+                precondition(!verified.third && UInt32(truncatingIfNeeded: verified.value) == id)
+                let address = validationTokenizer.routeKey(id)
+                precondition(validationTokenizer.resolve(address) == id)
                 encoded.insert(id)
             }
         }

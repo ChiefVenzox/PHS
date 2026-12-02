@@ -2,6 +2,37 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--dynamic-candidate") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Contextual_2026-12-02", isDirectory: true)
+    do { print(try dynamicCandidateExperiment(root: root)) }
+    catch { fputs("Dynamic candidate audit failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--context-restart-write" {
+    do { try contextualRestartWriter(CommandLine.arguments[2]) }
+    catch { fputs("Context restart writer failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--context-restart-read" {
+    do { try contextualRestartReader(CommandLine.arguments[2]) }
+    catch { fputs("Context restart reader failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--context-trace") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Contextual_2026-12-02", isDirectory: true)
+    do { print(try await contextualFailureTrace(root: root)) }
+    catch { fputs("Context trace failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--context-sequence") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/Contextual_2026-12-02", isDirectory: true)
+    do { print(try await contextualSequenceExperiment(root: root)) }
+    catch { fputs("Context sequence failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--validation-audit") {
     do { print(try await validationIsolationProbe()) }
     catch { fputs("Validation audit failed: \(error)\n", stderr); exit(1) }

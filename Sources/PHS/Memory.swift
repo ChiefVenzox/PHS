@@ -647,6 +647,6 @@ func validationIsolationProbe() async throws -> String {
     let compositionEqual = stateA.tokenizer.compositions == stateB.tokenizer.compositions
     let temporalEqual = stateA.tokenizer.temporalRoutes == stateB.tokenizer.temporalRoutes
     let thirdOverlapsValidation = third.allSatisfy { thirdRow in first.contains(thirdRow) }
-    guard !compositionEqual, thirdOverlapsValidation else { throw MemoryError.invalid }
+    guard compositionEqual, temporalEqual, thirdOverlapsValidation else { throw MemoryError.invalid }
     return "same_train=true;validation_changed=true;composition_equal=\(compositionEqual);temporal_routes_equal=\(temporalEqual);third_subset_of_validation=\(thirdOverlapsValidation);compositions_a=\(stateA.tokenizer.compositions.count);compositions_b=\(stateB.tokenizer.compositions.count)"
 }

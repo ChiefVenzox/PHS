@@ -1,0 +1,5 @@
+# PHS-Lab — Experimental Research and Mathematical Validation
+
+The existing 42-suite ledger is preserved, with new evidence appended to relevant suites rather than inventing new suite IDs. G1–G9 are classified independently in `RESEARCH_GATES.md`. The pre-change 10,000-observation failure was reproduced; the focused study then used 8–256 training rows per task instead of rerunning the 75-case storage matrix. Candidate traces cover all 258 fixed routes. Six deterministic budget sequences, independent sealed fixtures, global/objective/unshared controls, the lookup baseline, ambiguity checks, dynamic full-score parity and complete independent-process restoration were executed.
+
+One Release timing was captured per cell. Exact rational scores are written as numerator/denominator in the trace. Raw CLI outputs, build logs and serialized restart states remain local; public CSVs and reports omit machine-specific paths. Original handwritten artifacts and historical reports were not modified. Negative findings include no advantage beyond task lookup/sequence and larger complete PHSC state.
