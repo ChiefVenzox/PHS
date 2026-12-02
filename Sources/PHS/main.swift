@@ -2,6 +2,18 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--relational-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/RelationalEvolution_2026-12-02", isDirectory: true)
+    do { print(try await relationalExperiment(root: root)) }
+    catch { fputs("Relational experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--relational-restart-continue" {
+    do { print(try await relationalRestartContinue(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Relational continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--graph-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/GraphEvolution_2026-12-02", isDirectory: true)

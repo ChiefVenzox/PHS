@@ -1,0 +1,5 @@
+# Incremental evidence and cost
+
+Packed old/new signatures use one bit per distinct observation per cell and a separate UInt64 count for exact multiplicity. Partition membership is represented by separate packed objects. Contradictions are checked against exact input→output records before screening. The stage-1 and stage-2 runs respectively used 16512 and 16128 counted primitive scoring operations, 5952 and 5664 full candidate-row evaluations, and 0.373/0.685 ms preprocessing. These counters do not include Swift allocation or all trace traversal; wall times do.
+
+A separate audit compares packed weighted mismatches against scalar totals for every one of 4,032 pair orientations with multiplicities 1–5, both full and wrong-row masks. Evidence summaries are rebuilt from stored rows for each proposal. This is bounded in memory, but not a fully incremental historical index. Commit deliberately re-evaluates all stored observations, so end-to-end evolution remains linear in historical evidence. The project must not claim sublinear end-to-end learning or a general memoization advantage.

@@ -1,0 +1,200 @@
+{
+  "checksumRejected" : true,
+  "childOutput" : "restored generation 2, continued generation 3, sealed 64\/64",
+  "contradiction" : "contradiction",
+  "controls" : [
+    {
+      "alternative" : -1,
+      "candidates" : 0,
+      "method" : "fixed_existing_graph",
+      "milliseconds" : 0.018540999999999998,
+      "pair" : [
+
+      ],
+      "pairScreens" : 0,
+      "sealedCorrect" : 0,
+      "sealedTotal" : 64
+    },
+    {
+      "alternative" : -1,
+      "candidates" : 0,
+      "method" : "phi0_root_wrap",
+      "milliseconds" : 0.29620800000000003,
+      "pair" : [
+
+      ],
+      "pairScreens" : 0,
+      "sealedCorrect" : 0,
+      "sealedTotal" : 64
+    },
+    {
+      "alternative" : 55,
+      "candidates" : 62,
+      "method" : "independent_bounded_scalar",
+      "milliseconds" : 4.6567499999999997,
+      "pair" : [
+        0,
+        1
+      ],
+      "pairScreens" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64
+    },
+    {
+      "alternative" : 55,
+      "candidates" : 64,
+      "method" : "independent_exhaustive_budget64",
+      "milliseconds" : 4.2723750000000003,
+      "pair" : [
+        0,
+        1
+      ],
+      "pairScreens" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64
+    },
+    {
+      "alternative" : 55,
+      "candidates" : 62,
+      "method" : "ordinary_shared_memoized_graph",
+      "milliseconds" : 10.48925,
+      "pair" : [
+        0,
+        1
+      ],
+      "pairScreens" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "storageBytes" : 47997
+    },
+    {
+      "alternative" : 55,
+      "candidates" : 62,
+      "method" : "phi_r_full",
+      "milliseconds" : 0.72220899999999999,
+      "pair" : [
+        0,
+        1
+      ],
+      "pairScreens" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "storageBytes" : 47992
+    }
+  ],
+  "finalUnits" : 23,
+  "generation" : 3,
+  "identity" : "G-R-001",
+  "initialUnits" : 4,
+  "insufficient" : "insufficient",
+  "packedMultiplicityParity" : true,
+  "parityNegative" : "noLocalRelation",
+  "repeatCount" : 2,
+  "rollbackRetained" : true,
+  "scalingRuns" : 21,
+  "stages" : [
+    {
+      "allocationMS" : 0.001083,
+      "alternative" : 55,
+      "analysisMS" : 0.016042000000000001,
+      "candidateGenerationMS" : 0.301958,
+      "candidateRows" : 5952,
+      "commitMS" : 0.19366700000000001,
+      "dependencyVerificationMS" : 0.13208400000000001,
+      "evaluated" : 62,
+      "generation" : 1,
+      "nearCount" : 3,
+      "newUnits" : 7,
+      "pair" : [
+        0,
+        1
+      ],
+      "pathLength" : 2,
+      "preprocessingMS" : 0.373417,
+      "primitiveOperations" : 16512,
+      "proposalMS" : 0.52854199999999996,
+      "retainedCorrect" : 192,
+      "retainedTotal" : 192,
+      "scoringMS" : 0.05425,
+      "screenedPairs" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureMS" : 0.071416999999999994,
+      "snapshotBytes" : 47992,
+      "stage" : "R02-R03-R05",
+      "storageCommitMS" : 0.034292000000000003,
+      "target" : 2,
+      "verificationMS" : 0.0027910000000000001,
+      "verifiedRows" : 224
+    },
+    {
+      "allocationMS" : 0.00070899999999999999,
+      "alternative" : 56,
+      "analysisMS" : 0.041042000000000002,
+      "candidateGenerationMS" : 0.47004200000000002,
+      "candidateRows" : 5664,
+      "commitMS" : 0.30612499999999998,
+      "dependencyVerificationMS" : 0.26450000000000001,
+      "evaluated" : 59,
+      "generation" : 2,
+      "nearCount" : 2,
+      "newUnits" : 6,
+      "pair" : [
+        0,
+        2
+      ],
+      "pathLength" : 2,
+      "preprocessingMS" : 0.68508400000000003,
+      "primitiveOperations" : 16128,
+      "proposalMS" : 0.88795800000000003,
+      "retainedCorrect" : 256,
+      "retainedTotal" : 256,
+      "scoringMS" : 0.062209,
+      "screenedPairs" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureMS" : 0.21504200000000001,
+      "snapshotBytes" : 68540,
+      "stage" : "R04-intermediate",
+      "storageCommitMS" : 0.015875,
+      "target" : 9,
+      "verificationMS" : 0.0031250000000000002,
+      "verifiedRows" : 320
+    },
+    {
+      "allocationMS" : 0.00087500000000000002,
+      "alternative" : 57,
+      "analysisMS" : 0.024875000000000001,
+      "candidateGenerationMS" : 0.31829200000000002,
+      "candidateRows" : 6048,
+      "commitMS" : 0.513042,
+      "dependencyVerificationMS" : 0.43070900000000001,
+      "evaluated" : 63,
+      "generation" : 3,
+      "nearCount" : 2,
+      "newUnits" : 6,
+      "pair" : [
+        0,
+        3
+      ],
+      "pathLength" : 2,
+      "preprocessingMS" : 0.54366700000000001,
+      "primitiveOperations" : 16704,
+      "proposalMS" : 0.77620800000000001,
+      "retainedCorrect" : 320,
+      "retainedTotal" : 320,
+      "scoringMS" : 0.068834000000000006,
+      "screenedPairs" : 4032,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureMS" : 0.22525000000000001,
+      "snapshotBytes" : 89089,
+      "stage" : "R06-third-objective",
+      "storageCommitMS" : 0.054042,
+      "target" : 1,
+      "verificationMS" : 0.0037919999999999998,
+      "verifiedRows" : 416
+    }
+  ],
+  "staleRejected" : true
+}

@@ -6,6 +6,8 @@ DerivedData/
 *.xcuserstate
 *.phfe
 *.phse
+*.phsr
+*.phsr.metric.json
 *.log
 .env
 .env.*

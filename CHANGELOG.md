@@ -1,5 +1,13 @@
 # Changelog
 
+## V0.1 Phi-R relational graph continuation — 2026-12-02
+
+- Added a bounded two-cell relational proposal rule with multiplicity-aware packed signatures, internal immutable DAG replacement, stored-evidence verification and checksummed PHSR persistence.
+- Demonstrated three accepted generations across distinct objectives, including acquired intermediate reuse and independent-process continuation; final finite retention was 320/320.
+- Measured fully reachable executable graphs of 100, 1,000 and 10,000 units in seven Release runs each, with stage times and complete snapshot sizes.
+- Added independently coded bounded scalar and budgeted exhaustive local controls. Both solved the first relation; no unique learning or fair end-to-end speed advantage is claimed.
+- Recorded parity outside the candidate grammar, contradiction, insufficient evidence, repetition, stale edit, rollback and corrupt snapshot outcomes. The original owner artifacts and unresolved mathematics remain intact.
+
 ## V0.1 PHS-G dynamic graph experiment — 2026-12-02
 
 - Added an isolated persistent DAG with stable identity, two accepted local conditional edits, shared units, exact multiplicities, rollback and PHSG persistence.

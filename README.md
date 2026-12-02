@@ -38,6 +38,8 @@ The latest isolated anonymous-episode experiment accepts demonstrations without 
 
 **PHS-G** is a new isolated V0.1 experiment within PHS-Evolution. One persistent graph identity accepted two conditional internal edits, growing from 1 to 6 to 11 units. Three independently sealed capabilities each scored 128/128 after the second edit. Repeated observations changed multiplicity without unit growth; stale and invalid edits were rejected; a separate process restored and continued the graph byte-identically. A synthetic one-million-link dependency index avoided global traversal for a small tail change but inspected all links under high fanout. An ordinary local graph control produced identical correctness and persistent state, so **no independent mathematical or resource advantage is established**. The [PHS-G report](Research/V0.1/GraphEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [controls](Research/V0.1/GraphEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), [gates](Research/V0.1/GraphEvolution_2026-12-02/RESEARCH_GATES.md), and [owner decisions](Research/V0.1/GraphEvolution_2026-12-02/OWNER_DECISION_REGISTER.md) give the scope and negative results.
 
+**Phi-R** is a separate bounded PHS-G continuation. A balanced two-bit relation with no single-bit separator was learned through read/choose units, then an acquired intermediate result was modified for a second objective. A third objective continued after independent-process restoration. Three accepted generations grew a four-unit graph to 23 units, with 320/320 finite retention probes. Executable, fully reachable networks of 100, 1,000 and 10,000 units were measured in seven Release runs each. Independently coded bounded and exhaustive local searches also solved the first relation, so **unique mathematical and end-to-end resource advantages remain unestablished**. See the [technical report](Research/V0.1/RelationalEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [raw scaling results](Research/V0.1/RelationalEvolution_2026-12-02/FUNCTIONAL_SCALING.csv), [controls](Research/V0.1/RelationalEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), and [failure analysis](Research/V0.1/RelationalEvolution_2026-12-02/FAILURE_ANALYSIS.md).
+
 ## Build and reproduce
 
 macOS Swift 6, Release configuration:
@@ -59,6 +61,7 @@ swift run -c release PHS --open-experiment
 swift run -c release PHS --open-restart-read Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx
 swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
 swift run -c release PHS --graph-experiment
+swift run -c release PHS --relational-experiment
 swift run -c release PHS --graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
 ```
 

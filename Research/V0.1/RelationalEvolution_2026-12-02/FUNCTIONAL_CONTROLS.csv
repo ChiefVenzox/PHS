@@ -1,0 +1,8 @@
+method,sealed_correct,sealed_total,candidates,pair_screens,milliseconds,pair,alternative,storage_bytes
+fixed_existing_graph,0,64,0,0,0.018541,,-1,
+phi0_root_wrap,0,64,0,0,0.296208,,-1,
+independent_bounded_scalar,64,64,62,4032,4.65675,0;1,55,
+independent_exhaustive_budget64,64,64,64,4032,4.272375,0;1,55,
+ordinary_shared_memoized_graph,64,64,62,4032,10.48925,0;1,55,47997
+phi_r_full,64,64,62,4032,0.722209,0;1,55,47992
+historical_openended_noncomparable,,,,,,,,

@@ -1,0 +1,3 @@
+# Internal evolution
+
+The starting executable graph had four reachable units: a mode read, two value reads, and a root choose. Generation 1 replaced internal leaf 2 and path-copied the root, adding 7 units. Generation 2 targeted acquired intermediate choose 9 and added 6 units. Generation 3 replaced internal leaf 1 after restoration and added 6 units. Total persistent units: 4→23. The unchanged mode and zero branch were shared, and matching existing read units were reused. All previous stored observations were re-evaluated before each commit. This verifies observed retention and the stated conditional domain property; it does not prove preservation on arbitrary unseen inputs.
