@@ -2,6 +2,18 @@ import Foundation
 import Dispatch
 
 let args = Set(CommandLine.arguments.dropFirst())
+if args.contains("--adaptive-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/AdaptiveDevelopment_2026-12-02", isDirectory: true)
+    do { print(try await adaptiveExperiment(root: root)) }
+    catch { fputs("Adaptive experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--adaptive-restore-continue" {
+    do { print(try await adaptiveRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Adaptive continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--constraint-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ConstraintEvolution_2026-12-02", isDirectory: true)

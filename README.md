@@ -6,6 +6,10 @@
 
 PHS studies whether reusable computational structures can acquire capabilities while reducing repeated work, storage growth and unnecessary accelerator use. It is a Swift research prototype, not a general intelligence system or a completed architecture. Project owner: **ChiefVenzox**, the GitHub account designated for this repository in the project directive.
 
+## Current adaptive experiment
+
+The owner-directed G continuation is available only through `--adaptive-experiment`. It classifies networks by executable relationships, reuses stored G, carries typed recursive intermediates with the original input, detects non-progress, verifies alternatives afresh, and bounds development-mode exploration. The finite research suite has 13 PASS and 2 PARTIAL cases. Its fixed eight-operation search is provisional; the original local development operation Δ_PHS remains undefined. See the [adaptive technical report](Research/V0.1/AdaptiveDevelopment_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [decision register](Research/V0.1/AdaptiveDevelopment_2026-12-02/OWNER_DECISION_REGISTER.md), and [compatibility audit](Research/V0.1/AdaptiveDevelopment_2026-12-02/ARCHITECTURE_COMPATIBILITY_AUDIT.md).
+
 ## Original foundation
 
 The owner's original notes preserve `A₆₄ + g = C` and `C₃₂₊₃₂ + S × T₆₄ = E`; subscripts are bit widths. The precise meanings of `+` and `×` remain open. The six original directional frames are Up `1`, Right `01`, Diagonal `010`, Back `10`, Line `0100`, Double line `1010`. The owner selection rule is `Bmax=max(B₁,…,Bₙ)` and `K={Nᵢ:Bmax−Bᵢ≤8}`. The [original source and handwritten diagrams](Original/) are preserved separately from experimental interpretations.
@@ -65,6 +69,7 @@ swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12
 swift run -c release PHS --graph-experiment
 swift run -c release PHS --relational-experiment
 swift run -c release PHS --constraint-experiment
+swift run -c release PHS --adaptive-experiment
 swift run -c release PHS --graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
 ```
 

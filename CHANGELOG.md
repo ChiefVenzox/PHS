@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 owner-directed adaptive G experiment — 2026-12-03
+
+- Added an opt-in relationship-based G registry, typed recursive inference, repeated-state escape, fresh verification, bounded development-only exploration and checksummed PHSA continuation.
+- Ran G-A01–G-A15: 13 PASS and 2 PARTIAL; measured 56 control runs and 21 network-scaling runs, including negative and unresolved outcomes.
+- Preserved all historical engines and original mathematics. The finite eight-operation search remains provisional; original Δ_PHS, broad generalization and a unique performance advantage are unproven.
+
 ## V0.1 isolated Phi-C constraint experiments — 2026-12-02
 
 - Added optional finite Boolean constraints, scoped preservation certificates, bounded persistent output-path signatures, and checksummed PHCX restoration without changing original artifacts or historical engines.

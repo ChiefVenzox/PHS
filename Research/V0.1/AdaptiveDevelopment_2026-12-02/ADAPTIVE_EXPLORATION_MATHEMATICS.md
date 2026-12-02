@@ -1,0 +1,7 @@
+# Adaptive exploration arithmetic
+
+The owner approves the two-stage behavior and the 20% transition. This isolated implementation represents success `B` as exact integer basis points 0–10000 and exploration `R` as probability basis points. In development mode, `R₀=min(2000,max(0,10000−B))`. If `R₀<2000`, `R=R₀`. Otherwise `R=min(Rmax,2000+αn)`. Defaults `α=500` (5 percentage points) and `Rmax=6000` (60%) are configurable **provisional** values. Normal mode forces `R=0`; unknown B yields no draw and no substituted score.
+
+Checked boundaries: B=100/98/94/80/79.99% gives R=0/2/6/20/20% before failures. At B=80%, n=1/3/8 gives 25/35/60%. A configurable 2.5-point increment and 40% cap saturates at 40%. B>80% plus stagnation remains an unresolved owner-policy case: the implementation holds the success-dependent rate, with no automatic loop-trigger escalation.
+
+Each bounded opportunity uses seeded SplitMix64 with rejection sampling for an unbiased 0–9999 draw, exploring iff draw<R. This controls investigation of an alternative, not graph mutation percentage. The observed 10,000-draw frequency was 2033/10,000 (20.330000%). Exactly 2033 invalid alternatives were attempted, zero accepted, and all rejected after the same verifier call. Control latency and candidate counts are in `LEARNING_CONTROLS.csv`. RNG state persists; output values, evidence, scores and verifier results are never randomized.

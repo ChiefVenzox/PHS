@@ -1,0 +1,7 @@
+# Explicit modes and local registration
+
+Normal mode made 0/1000 exploratory selections, consumed zero RNG draws and did not alter accepted G. Development mode allowed bounded opportunities and verified registration of one relation selected by a **fixed eight-operation experimental search** under the existing G identity. G-A02 kept the prior relation, added one relation after independent evidence, and advanced generation 0→1; G-A11 reset a generation/context counter after another verified registration.
+
+Counter events are explicitly classified as valid existing reuse, alternative rejected, no new relationship, non-progressing loop, contradictory evidence, insufficient evidence and budget exhausted. Only a **completed** unsuccessful development attempt in the rejected/no-relationship/loop/budget categories increments the counter. Successful ordinary inference, contradiction and insufficient evidence do not. A verified accepted registration resets the new generation's counter.
+
+This is an experimental lifecycle controller, not an intrinsic mathematical development law. The vocabulary's `invertIntermediate` operation is conventional bit infrastructure. No Phi variant, historical default-path change or automatic new G creation was introduced. Stable accepted inference and separate proposal work are modeled by immutable captures and actor commits; no measured non-blocking latency guarantee is claimed.

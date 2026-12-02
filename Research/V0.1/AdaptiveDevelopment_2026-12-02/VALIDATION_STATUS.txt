@@ -1,0 +1,7 @@
+CPU_PASS — Release Swift build succeeded; no-argument CPU suite ended ALL V0.1 EXECUTED TESTS PASSED.
+MLX_PASS — optional MLX Release build succeeded; --gpu path tested and suite ended ALL V0.1 EXECUTED TESTS PASSED.
+DEFAULT_PASS — current no-argument stdout compared byte-identically with the protected pre-change baseline.
+INDEPENDENT_BUILD_PASS — clean source copy built in Release; default suite and opt-in adaptive experiment passed; default stdout matched the protected baseline.
+ADAPTIVE_PASS — G-A01–G-A15: 13 PASS and 2 PARTIAL; original local development operator remains BLOCKED.
+SOURCE_PASS — protected SHA-256 manifest differs only at additive opt-in main.swift registration; removal restores the protected main bytes.
+SNAPSHOT_PASS — prechange source archive checksum and independent-process PHSA continuation verified.
