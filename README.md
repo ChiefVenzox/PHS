@@ -40,6 +40,8 @@ The latest isolated anonymous-episode experiment accepts demonstrations without 
 
 **Phi-R** is a separate bounded PHS-G continuation. A balanced two-bit relation with no single-bit separator was learned through read/choose units, then an acquired intermediate result was modified for a second objective. A third objective continued after independent-process restoration. Three accepted generations grew a four-unit graph to 23 units, with 320/320 finite retention probes. Executable, fully reachable networks of 100, 1,000 and 10,000 units were measured in seven Release runs each. Independently coded bounded and exhaustive local searches also solved the first relation, so **unique mathematical and end-to-end resource advantages remain unestablished**. See the [technical report](Research/V0.1/RelationalEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [raw scaling results](Research/V0.1/RelationalEvolution_2026-12-02/FUNCTIONAL_SCALING.csv), [controls](Research/V0.1/RelationalEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), and [failure analysis](Research/V0.1/RelationalEvolution_2026-12-02/FAILURE_ANALYSIS.md).
 
+**Phi-C** is an **Isolated Experimental Hypothesis — Not Canonical PHS Mathematics**. It adds a scoped Boolean preservation certificate and bounded, revision-checked evidence signatures to an opt-in PHS-G experiment. The original equations, handwritten frames, default engine, Phi-0, and Phi-R are unchanged. Thirty-two finite Boolean cases passed; three opt-in generations retained 192/192 sealed probes; a separate higher-order composition probe reused an acquired choose unit but was not committed as a Phi-C generation. Commit verification improved on a measured fixture, while proposal scanning, fingerprinting, and complete persistence remained material costs. Conventional Boolean algebra and incremental graph methods explain the result; no original learning law or general end-to-end speed advantage is claimed. See the [technical report](Research/V0.1/ConstraintEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [compatibility audit](Research/V0.1/ConstraintEvolution_2026-12-02/ARCHITECTURE_COMPATIBILITY_AUDIT.md), [controls](Research/V0.1/ConstraintEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), and [scaling data](Research/V0.1/ConstraintEvolution_2026-12-02/GRAPH_SCALING.csv).
+
 ## Build and reproduce
 
 macOS Swift 6, Release configuration:
@@ -62,6 +64,7 @@ swift run -c release PHS --open-restart-read Research/V0.1/OpenEnded_2026-12-02/
 swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
 swift run -c release PHS --graph-experiment
 swift run -c release PHS --relational-experiment
+swift run -c release PHS --constraint-experiment
 swift run -c release PHS --graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
 ```
 

@@ -1,0 +1,153 @@
+{
+  "ablationRuns" : 21,
+  "childOutput" : "generation 2→3, sealed 64\/64",
+  "concurrent" : {
+    "activeNewCorrect" : 64,
+    "activeNewTotal" : 64,
+    "frozenInferenceCorrect" : 12800,
+    "frozenInferenceTotal" : 12800,
+    "generationAfterCommit" : 1
+  },
+  "controlRuns" : 63,
+  "corruptionRejected" : true,
+  "equivalent" : {
+    "certificateAccepted" : true,
+    "certificateOldExecutions" : 0,
+    "fullAccepted" : true,
+    "fullOldExecutions" : 64,
+    "previouslyActivatedButEqual" : 32,
+    "sealedCorrect" : 64,
+    "sealedTotal" : 64
+  },
+  "higherOrder" : {
+    "acceptedCGeneration" : false,
+    "acquiredPair" : [
+      0,
+      1
+    ],
+    "builtUnits" : 12,
+    "candidateCount" : 896,
+    "combinedOldCorrect" : 160,
+    "combinedOldTotal" : 160,
+    "initialPairSealedCorrect" : 64,
+    "nearCount" : 1,
+    "newSealedCorrect" : 64,
+    "newSealedTotal" : 64,
+    "oneConstantCell" : 10,
+    "selectedGateCell" : 2,
+    "selectedSourceID" : 6,
+    "sourceIsAcquiredChoose" : true,
+    "validCandidateCount" : 896,
+    "zeroConstantCell" : 55
+  },
+  "math" : {
+    "combinations" : 32,
+    "constraintFailures" : 0,
+    "identityFailures" : 0,
+    "unresolvedPreserved" : true
+  },
+  "negatives" : {
+    "badFingerprintRejected" : true,
+    "contradictionRejected" : true,
+    "incompatibleRootRejected" : true,
+    "insufficientRejected" : true,
+    "invalidCertificateRejected" : true,
+    "multipleRegionUnresolved" : true,
+    "overflowRejected" : true,
+    "sharedOccurrenceFullFallback" : true,
+    "unsupportedParityUnresolved" : true
+  },
+  "pruning" : {
+    "candidateAlternatives" : 62,
+    "exactScores" : 62,
+    "falseEliminations" : 0,
+    "fullAccepted" : 1,
+    "nearEligible" : 1,
+    "structurallyPruned" : 61,
+    "winner" : "t2:0,1:w55:eqtrue"
+  },
+  "repeatedRuns" : 21,
+  "scalingRuns" : 42,
+  "sealedCorrect" : 192,
+  "sealedTotal" : 192,
+  "signatureParityRows" : 416,
+  "stages" : [
+    {
+      "affectedRefreshed" : 64,
+      "alternative" : 55,
+      "certificateMS" : 0.000416,
+      "commitMS" : 0.32775,
+      "generation" : 1,
+      "name" : "C02-first",
+      "nearCount" : 3,
+      "newUnits" : 7,
+      "oldExecuted" : 0,
+      "pair" : [
+        0,
+        1
+      ],
+      "refreshMS" : 0.08575,
+      "revision" : 1,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureBytesEstimate" : 8704,
+      "signatureParityRows" : 224,
+      "snapshotBytes" : 59740,
+      "target" : 2,
+      "verificationMS" : 0.074334,
+      "winnerScore" : "100\/1"
+    },
+    {
+      "affectedRefreshed" : 160,
+      "alternative" : 56,
+      "certificateMS" : 0.000333,
+      "commitMS" : 0.554541,
+      "generation" : 2,
+      "name" : "C06-intermediate",
+      "nearCount" : 2,
+      "newUnits" : 6,
+      "oldExecuted" : 0,
+      "pair" : [
+        0,
+        2
+      ],
+      "refreshMS" : 0.194,
+      "revision" : 2,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureBytesEstimate" : 15808,
+      "signatureParityRows" : 320,
+      "snapshotBytes" : 85981,
+      "target" : 9,
+      "verificationMS" : 0.076959,
+      "winnerScore" : "100\/1"
+    },
+    {
+      "affectedRefreshed" : 64,
+      "alternative" : 57,
+      "certificateMS" : 0.00025,
+      "commitMS" : 0.382125,
+      "generation" : 3,
+      "name" : "C12-restored-third",
+      "nearCount" : 2,
+      "newUnits" : 6,
+      "oldExecuted" : 0,
+      "pair" : [
+        0,
+        3
+      ],
+      "refreshMS" : 0.100083,
+      "revision" : 4,
+      "sealedCorrect" : 64,
+      "sealedTotal" : 64,
+      "signatureBytesEstimate" : 21184,
+      "signatureParityRows" : 416,
+      "snapshotBytes" : 111839,
+      "target" : 1,
+      "verificationMS" : 0.078292,
+      "winnerScore" : "100\/1"
+    }
+  ],
+  "staleRejected" : true,
+  "staleRevisionRejected" : true
+}

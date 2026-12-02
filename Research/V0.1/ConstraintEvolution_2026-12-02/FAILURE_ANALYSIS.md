@@ -1,0 +1,5 @@
+# Limits and negative evidence
+
+Balanced three-bit parity remains outside the fixed Phi-R pair grammar; multiple affected regions did not yield one accepted local edit. The higher-order composition probe needed a larger, explicit grammar and did not produce an accepted C generation. A shared node used in both choose branches made the output-path occurrence ambiguous and correctly triggered full verification. Contradiction, insufficient evidence, UInt64 multiplicity overflow, bad graph fingerprint, invalid retention certificate, incompatible unresolved root, stale generation/revision, and a corrupted snapshot were rejected. These checks are recorded in `EXPERIMENT_RESULTS.json`.
+
+Phi-C shares Phi-R's 4,032-orientation pair screening and 64 full proposal budget. It does not remove global historical work from the proposal path; snapshot serialization and persistent writes are significant at 10,000 rows. The signature index consumes additional memory and is capped. Bool identities, graph rewriting, memoization, and incremental computation explain this experiment. No energy savings or original mathematics are claimed.

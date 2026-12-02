@@ -8,6 +8,8 @@ DerivedData/
 *.phse
 *.phsr
 *.phsr.metric.json
+*.phcx
+*.phcx.stage.json
 *.log
 .env
 .env.*

@@ -1,0 +1,5 @@
+# Phi-C provisional mathematical specification
+
+For resolved binary outputs let `f(g)=Gᵢ⁽ᵛ⁾(g)`, observed verified bit `e`, `r=e XOR f`, alternative output `H`, `d=f XOR H`, selector `q∈{0,1}`, and exact output-path occurrence indicator `M∈{0,1}`. For one immutable path-copy replacement, `f′=f XOR (M AND q AND d)` and `r′=r XOR (M AND q AND d)`. These are Boolean identities, not owner PHS equations, a gradient, a universal learning law, or a truth source. Exhaustive test: 32 cases, 0 identity failures and 0 constraint failures. Unresolved `f` remains unresolved; no bit is imputed.
+
+The certificate proves exact retention for the stored observations when the current signature was computed on the same immutable graph, the edit replaces only the identified output-path occurrence, no ancestor gate changes, and `M AND q AND d=0` for each previously correct stored observation. This permits `q=1` when `H=f`: a changed execution branch can preserve output. In ambiguous shared occurrences and unsupported edit kinds, full graph verification is required. It does not prove behavior on all unseen inputs or authorize a canonical PHS optimizer.

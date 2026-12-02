@@ -1,0 +1,4 @@
+CPU_PASS — historical and current Release CPU suites both ended with ALL V0.1 EXECUTED TESTS PASSED.
+MLX_PASS — optional MLX Release build succeeded; GPU suite ended with ALL V0.1 EXECUTED TESTS PASSED.
+DEFAULT_PASS — historical and current no-argument stdout files compared byte-identically with cmp.
+PHIR_PASS — historical and current Phi-R experiment each reproduced 3 generations, 4→23 units, 320/320 finite retention and generation-2→3 process continuation.

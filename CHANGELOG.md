@@ -1,5 +1,13 @@
 # Changelog
 
+## V0.1 isolated Phi-C constraint experiments — 2026-12-02
+
+- Added optional finite Boolean constraints, scoped preservation certificates, bounded persistent output-path signatures, and checksummed PHCX restoration without changing original artifacts or historical engines.
+- Verified 32/32 Boolean identity cases, exact post-discovery structural pruning, equivalent-output branch changes, three opt-in generations, and independent-process continuation.
+- Measured seven-run independent controls and ablations, graph/history scaling through 10,000 distinct observations and guarded 100,000 reachable units, repeated-evidence behavior, and complete snapshot and write costs.
+- Preserved negative results for parity outside the pair grammar, multiple-region edits, shared-node fallback, contradiction, overflow, stale revisions, invalid certificates, and corrupt snapshots.
+- Kept a bounded higher-order composition probe separate from accepted generations. Phi-C remains an isolated experimental hypothesis, not canonical PHS mathematics or an established general performance advantage.
+
 ## V0.1 Phi-R relational graph continuation — 2026-12-02
 
 - Added a bounded two-cell relational proposal rule with multiplicity-aware packed signatures, internal immutable DAG replacement, stored-evidence verification and checksummed PHSR persistence.

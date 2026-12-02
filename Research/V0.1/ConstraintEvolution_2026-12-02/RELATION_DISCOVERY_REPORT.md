@@ -1,0 +1,5 @@
+# Relationship discovery and composition
+
+Phi-C's three accepted network generations use the unchanged Phi-R proposal generator, so their acquisition is not an independent search breakthrough. The bounded higher-order probe first acquired a pair relation from observations, then searched 896 source/gate/orientation compositions built from existing read/choose units. 896 preserved old evidence; the selected gate was cell 2 and the selected source was acquired choose unit 6. Old evidence passed 160/160 and new sealed probes 64/64. The search did not receive the correct feature indices or final expression. It used evaluator-defined binary observations with fixed 0/1 input cells, a context bit, and nuisance bits.
+
+The composite was built and evaluated in an isolated probe; it was **not** committed as a Phi-C generation or promoted into the original engine. The separate balanced parity task outside Phi-R's pair grammar remained unresolved. Expressibility, discoverability on this fixture, and accepted structural learning are distinct outcomes.

@@ -1,0 +1,5 @@
+# Local preservation certificates
+
+`CRecord` stores exact input identity, output, count, evidence partition, and the output branch path. `CNetwork` pins generation, evidence revision, and a SHA-256 graph fingerprint. For a unique output-path occurrence, a prefix index locates the affected old observations and checks `M AND q AND d=0` without running the proposed graph on unaffected history. The cache is built by actual execution and validated by independent full recomputation after each accepted generation and on restore.
+
+In C04, 32 prior observations took the alternative branch but had `H=f`; the certificate accepted the edit with 0 old graph executions, whereas full verification executed 64, and both passed 64/64 sealed probes. Shared-node occurrence ambiguity forced full verification in C09. A certificate that would change a previously correct output was rejected without changing active state. This proof is restricted to one output-path replacement with unchanged ancestor gates; arbitrary gate edits, simultaneous edits, semantic changes, and unseen inputs require separate proof or full verification.
