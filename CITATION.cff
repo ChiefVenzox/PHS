@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use PHS in your research, please cite this software and acknowledge its original author."
+type: software
+title: "PHS — Pragmatic Hash Synchronization"
+authors:
+  - given-names: Hakan Batuhan
+    family-names: Kaba
+version: "0.1"
+license: Apache-2.0
+repository-code: "https://github.com/ChiefVenzox/PHS"
+keywords:
+  - computational intelligence
+  - structural learning
+  - continual learning
+  - independent verification
+  - adaptive computation
+  - Swift
+  - Apple Silicon

@@ -1,0 +1,21 @@
+PHS — Pragmatic Hash Synchronization
+Copyright 2026 Hakan Batuhan Kaba (Venzox)
+
+This notice identifies the original author and copyright holder for the
+owner-controlled PHS material in this public release. The Apache License,
+Version 2.0, applies as stated in LICENSE and README.md. This NOTICE does not
+add restrictions to that license.
+
+Optional dependencies retain their own licenses and copyright notices:
+- MLX Swift (ml-explore): MIT License. The optional SwiftPM dependency is
+  pinned in Package.resolved; see its upstream LICENSE.
+- Swift Numerics (Apple Inc. and Swift Numerics project authors): Apache
+  License 2.0 with Runtime Library Exception; see its upstream LICENSE.txt.
+- The pinned MLX Swift source checkout also contains MLX and mlx-c (MIT),
+  {fmt} (permissive license with its own copyright notice), and metal-cpp
+  (Apache License 2.0). Their upstream notices remain applicable when those
+  components are included in a distributed build.
+
+Swift and Apple platform components retain their respective upstream terms.
+When distributing a build that includes third-party material, preserve the
+applicable upstream license and attribution texts for the material included.

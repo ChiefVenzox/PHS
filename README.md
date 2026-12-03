@@ -1,14 +1,32 @@
-# PHS
+# PHS — Pragmatic Hash Synchronization
 
 **Evolving Intelligence, Not Parameter Count.**
 
-**Experimental Research — V0.1 — Under Active Development**
+![License: Apache 2.0](https://img.shields.io/badge/License-Apache--2.0-blue)
+![Swift](https://img.shields.io/badge/Language-Swift-orange)
+![Apple Silicon](https://img.shields.io/badge/Apple%20Silicon-optional%20MLX-lightgrey)
+![Version: V0.1](https://img.shields.io/badge/Version-V0.1-blue)
+![Experimental Research](https://img.shields.io/badge/Status-Experimental%20Research-yellow)
 
-PHS studies whether reusable computational structures can acquire capabilities while reducing repeated work, storage growth and unnecessary accelerator use. It is a Swift research prototype, not a general intelligence system or a completed architecture. Project owner: **ChiefVenzox**, the GitHub account designated for this repository in the project directive.
+PHS is an independent experimental computational intelligence project by **Hakan Batuhan Kaba (Venzox)**. It investigates persistent computational relationships, structural learning, local relationship development, continuous supervised conversation, independent verification, adaptive exploration and computational efficiency. The implementation is native Swift, with an optional MLX backend for Apple Silicon.
+
+PHS explores alternatives to conventional parameter-centric learning architectures. **V0.1 is research software.** Its symbolic mechanisms and finite experiments do not establish general neural learning, mathematical originality, superiority over Transformers, or artificial general intelligence. The owner's original `Δ_PHS` learning law remains **BLOCKED**.
+
+## Selected published results
+
+| Research milestone | Verified observation | Boundary and control |
+|---|---|---|
+| [Independent verification](Research/V0.1/IndependentVerification_2026-12-03/RESEARCH_GATES.md) | Two separately implemented calculations compare complete typed results; a third runs conditionally. NV01–NV15: 14 PASS, 1 PARTIAL. | Agreement does not prove external truth; prediction is not current correctness. |
+| [Intrinsic relationships](Research/V0.1/IntrinsicRelationshipDevelopment_2026-12-03/RESEARCH_GATES.md) | Typed recursive composition continued under one G identity through generation 3; IR01–IR12: 12 PASS. | Ordinary typed composition solved the finite controls. |
+| [Adaptive development](Research/V0.1/AdaptiveDevelopment_2026-12-02/RESEARCH_GATES.md) | Bounded recursive inference and development-mode exploration; 13 PASS, 2 PARTIAL. | The fixed search and policy are provisional; high-success stagnation remains open. |
+| [Continuous conversation](Research/V0.1/ContinuousConversation_2026-12-03/RESEARCH_GATES.md) | Explicit feedback admitted reusable text relationships; CC01–CC14: 12 PASS, 2 PARTIAL. | Supervision is required; this is bounded symbolic induction, not broad language understanding. |
+| [Contextual development](Research/V0.1/ContextualDevelopment_2026-12-03/RESEARCH_GATES.md) | An existing text relationship gained one verified literal branch under the same ID; a labeled discourse rule supplied topic context. CD01–CD15: 11 PASS, 4 PARTIAL. | At 10,000 synthetic observations only two unseen wordings were verified and one redundant admission remained; ambiguity and full sentence construction remain open. |
+
+The linked gate tables, controls, raw measurements and unsuccessful cases define each result's scope. The [architecture](ARCHITECTURE.md) and [original artifacts](Original/) retain the foundation and historical record.
 
 ## Native V0.1 text interface
 
-The existing `--chat` interface now has an opt-in continuous learning mode. Run `/development on` and `/continuous on`, then provide ordinary raw text. For an unknown sentence, explain its intended meaning with a reply such as `That means Ada's pet is Luna.` or `That asks what is Ada's pet?`. A learned statement remains a proposal until `yes`; `no` rejects it. Five separate user feedback turns (three training and two validation) can admit a reusable rule automatically. `/learning` shows evidence coverage, separate revisions, accepted G generations and exploration. `--cc-experiment` runs [CC01–CC14](Research/V0.1/ContinuousConversation_2026-12-03/RESEARCH_GATES.md): 12 PASS, 2 PARTIAL. Learned context binding and true local generalization remain open. The original `Δ_PHS` remains blocked.
+The existing `--chat` interface has an opt-in continuous learning mode. Run `/development on` and `/continuous on`, then provide ordinary raw text. For an unknown sentence, explain its intended meaning with a reply such as `That means Ada's pet is Luna.` or `That asks what is Ada's pet?`. A learned statement remains a proposal until `yes`; `no` rejects it. Five separate user feedback turns (three training and two validation) can admit a reusable rule automatically. `/learning` shows evidence coverage, separate revisions, accepted G generations and exploration. `--cc-experiment` runs [CC01–CC14](Research/V0.1/ContinuousConversation_2026-12-03/RESEARCH_GATES.md): 12 PASS, 2 PARTIAL. At the CC milestone, learned context binding and true local generalization remained open; the later CD experiment tests narrow forms of both. The original `Δ_PHS` remains blocked.
 
 The same `--chat` interface now supports supervised raw-text relationship acquisition. After `/development on`, teach three `train` and two `validation` examples such as `/teach fact|train|Ada keeps Luna|Ada|pet|Luna`, then run `/induce fact pet` and `/observe Zara keeps Fox`. Teach `question` examples and run `/induce question pet` to acquire a question route; `/trace Find Zara companion` shows the pre-execution interpretation prediction and calculation areas. `--cl-experiment` runs CL01–CL12 (9 PASS, 3 PARTIAL) and writes the [structural learning research bundle](Research/V0.1/ConversationalStructuralLearning_2026-12-03/). This bounded positional pattern induction requires labels, leaves unsupported wording unresolved and does not define the original `Δ_PHS`.
 
@@ -34,13 +52,13 @@ The owner's original notes preserve `A₆₄ + g = C` and `C₃₂₊₃₂ + S 
 
 | Component | Research role |
 |---|---|
-| PHS-T | Independent ordered representation and tokenizer |
-| PHS-O | Highest-scoring valid output and eight-point learning set |
-| PHS-AI | Computational cycle and task acquisition |
-| PHS-Sync | Directional symbols and experimental route semantics |
-| PHS-Compute | Native Swift CPU and optional MLX numerical aggregation |
-| PHS-Evolution | Reproduction, combination and reuse of structures |
-| PHS-Lab | Controls, ablations, benchmarks and failure records |
+| PHS-T — Tokenizer | Independent ordered representation and tokenizer |
+| PHS-O — Optimizer | Highest-scoring valid output and eight-point learning set |
+| PHS-AI — Computational Intelligence Core | Computational cycle and task acquisition |
+| PHS-Sync — Synchronization | Directional symbols and experimental route semantics |
+| PHS-Compute — Computational Backend | Native Swift CPU and optional MLX numerical aggregation |
+| PHS-Evolution — Structural Development | Reproduction, combination and reuse of structures; PHS-G remains inside this component |
+| PHS-Lab — Research and Validation | Controls, ablations, benchmarks and failure records |
 
 See [architecture](ARCHITECTURE.md) for implementation boundaries.
 
@@ -100,7 +118,13 @@ PHS_MLX=1 xcodebuild -scheme PHS -configuration Release -destination 'platform=m
 
 CPU builds do not need the MLX dependency. No pretrained model, gradient optimizer, external tokenizer or evolutionary learning engine is used. See [reproduction details](Research/V0.1/Contextual_2026-12-02/REPRODUCIBILITY.md), [current technical report](Research/V0.1/Contextual_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [all 258 candidate scores](Research/V0.1/Contextual_2026-12-02/CANDIDATE_SCORE_TRACE.csv), [research gates](Research/V0.1/Contextual_2026-12-02/RESEARCH_GATES.md), [42-suite ledger](Research/V0.1/Contextual_2026-12-02/EXPERIMENT_RESULTS.json) and [owner decisions](Research/V0.1/Contextual_2026-12-02/OWNER_DECISION_REGISTER.md). Historical iterations remain under `Research/V0.1/`.
 
-No software license is granted in this repository. A license requires an explicit owner decision.
+## Citation
+
+Please cite the software using [CITATION.cff](CITATION.cff). No DOI, ORCID, institution, publication venue or peer-review status is claimed.
+
+## License and public releases
+
+The approved public PHS source code and owner-controlled accompanying documentation are licensed under the [Apache License 2.0](LICENSE), except where separately identified terms apply. The [NOTICE](NOTICE) records project attribution and points to optional third-party dependencies, which retain their own licenses. Apache 2.0 permits commercial use under its terms. Future unpublished research is not automatically included in this release. The earlier no-license statement in `CONTRIBUTING.md` describes the pre-license state and is superseded for covered material by the root `LICENSE`. See the [public release policy](RELEASE_POLICY.md) for how selected milestones are presented; that policy adds no restrictions to the license.
 
 ## V0.1 contextual development continuation
 
