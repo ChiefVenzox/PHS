@@ -1,0 +1,9 @@
+relation,question,unknown_lexical,unsupported_phrase_composition,missing_argument_binding,missing_grammar,missing_executable_relationship,contextual_ambiguity,diagnosis
+"home","In what city does ELProbeHome reside?","possible","yes","no","yes","no","no","New question opening plus reside combination; explicit subject, existing home relation."
+"greeted","Who receives a greeting from ELProbeGreeted?","yes","yes","possible","yes","no","no","Receives a greeting from is unevidenced; X remains explicit agent, requested recipient."
+"writtenWork","Describe the work written by ELProbeWrittenwork.","yes","yes","yes","yes","no","no","Written by introduces postnominal author attachment and new lexical form."
+"definition","ELProbeDefinition hangi anlamı taşır?","yes","yes","no","yes","no","no","Turkish meaning-bearing phrase has no independent equivalence evidence."
+"ownedItem","ELProbeOwneditem hangi eşyayı elinde tutar?","yes","yes","no","yes","no","no","Holding an item is not automatically equivalent to ownership."
+"position","ELProbePosition şu anda nerede?","yes","yes","no","yes","no","no","Current-time wording adds unevidenced temporal/locative form."
+"introducedAs","ELProbeIntroducedas mesleğini nasıl açıkladı?","yes","yes","no","yes","no","no","Explained profession is not automatically equivalent to self-introduction."
+"color","Which shade does ELProbeColor have?","possible","yes","no","yes","no","no","Shade plus have framing changes familiar question grammar."

@@ -1,0 +1,3 @@
+# Architecture compatibility audit
+
+The extension was local to existing conceptual G inside PHS-Evolution. PHS-T, PHS-O, PHS-AI, PHS-Sync, PHS-Compute, PHS-Evolution and PHS-Lab remain in V0.1 scope. The private audit found protected original artifacts, directional frames, logical-time implementation and core mathematical files unchanged. Older checkpoints decode the optional role fields as absent. Native Release XCTest passed 24/24, prior correct capability retention was 16/16, and optional MLX Release and GPU assertions passed. Historical CC/CD suites were not rerun, so broad compatibility remains PARTIAL.

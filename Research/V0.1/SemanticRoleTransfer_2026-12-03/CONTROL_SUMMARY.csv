@@ -1,0 +1,6 @@
+"condition","method","cases","expected_outcomes"
+"A","ordinary_symbolic_role_and_pattern","14","3"
+"B","ordinary_no_contrast_ablation","12","8"
+"B","ordinary_symbolic_role_and_pattern","14","5"
+"C","ordinary_symbolic_role_and_pattern","14","14"
+"C","ordinary_typed_composition","2","2"

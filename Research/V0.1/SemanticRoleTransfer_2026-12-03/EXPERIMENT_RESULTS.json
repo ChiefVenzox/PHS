@@ -1,0 +1,28 @@
+{
+  "A_correct" : 10,
+  "B_correct" : 12,
+  "baseline_checkpoint_sha256" : "2eb9374971e61f19f2a9310f3a3a856a6ed95eda83e2e808c66e085aab4c4dd8",
+  "baseline_correct" : 10,
+  "budgets_per_condition" : {
+    "grounding_facts" : 200,
+    "lexical_labels" : 15,
+    "question_observations" : 200,
+    "supplemental_fact_labels" : 10
+  },
+  "C_correct" : 20,
+  "C_corrected_EDL" : "58\/66",
+  "C_full_expected_outcomes" : 24,
+  "C_historical_paraphrases" : "1\/10",
+  "C_original_EDL_challenges" : "0\/8",
+  "C_prior_capability_retention" : "16\/16",
+  "cross_family_role_transfer" : "writtenWork was held out from role-pattern training",
+  "date" : "2026-12-03",
+  "ordinary_symbolic_explanation" : "matches C role outcomes; no original learning law established",
+  "original_delta_phs" : "BLOCKED",
+  "public_reproducibility" : false,
+  "sealed_answerable" : 20,
+  "sealed_evaluation_sha256" : "d643e44da3c6857c1db7c7ef349bdc8117efe2e6bf3026c37dc5957ee0e06f29",
+  "sealed_unsupported_or_ambiguous" : 4,
+  "stage_B_C" : "NOT RUN",
+  "wrong_per_condition" : 0
+}
