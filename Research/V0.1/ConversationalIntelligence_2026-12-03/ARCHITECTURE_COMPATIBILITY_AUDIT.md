@@ -1,0 +1,3 @@
+# Architecture compatibility
+
+Protected prechange artifacts: 45; 44 remain byte identical. Only preexisting `main.swift` changed, by additive opt-in dispatch that strips to exact prechange bytes. Manifest: `PUBLIC_PROTECTED_SHA256_BEFORE.txt`. Historical default, CPU Release, optional MLX GPU, independent clean build and prior IR baseline gates: **PASS** according to `VALIDATION_STATUS.txt`. Original equations, handwritten diagrams, directional frames, seven components, Phi-0/R/C and historical research remain unchanged. C references are an owner-approved experimental physical representation, not a canonical original operator. Δ_PHS remains BLOCKED.

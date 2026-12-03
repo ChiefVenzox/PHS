@@ -1,0 +1,5 @@
+# Corpus specification
+
+`SYNTHETIC_CORPUS.csv` is generated deterministically in Swift: 1000 invented `EntityNNNNN` and `ValueNNNNN` pairs, alternating supported English and Turkish possessive statements/questions. Rows 0–599 are training, 600–799 development, 800–999 sealed. The 100-row gate uses the same generation rule scaled to 60/20/20. Entity identifiers are disjoint across splits. Training and development facts are observed first; development question answers supply only historical success counts. Each sealed fact is presented before its question. The sealed answer field is used only by the harness after response generation, never to update engine prediction. This is synthetic structural truth, not independent real-world verification.
+
+Unseen wording is separately tested with `Tell me`; multi-hop, contradiction, correction and context fixtures are separate. 10,000 observations are NOT RUN because the grammar and success-scoring gates remain limited. No downloaded datasets, private conversations or pretrained material are included.

@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 native conversational intelligence experiments — 2026-12-03
+
+- Added an opt-in Swift text CLI with explicit observation and correction commands, finite Turkish/English parsing, unresolved responses and persistent experimental G facts.
+- Added distinct complete-result references, conditional third computation, checksummed PHCN continuation, deterministic 100/1000-row synthetic corpus experiments and actual engine transcripts.
+- Reported ordinary lookup/composition controls, 14 PASS and 3 PARTIAL CHAT cases, zero accepted structural generations, limited language coverage and the still undefined original Δ_PHS.
+
 ## V0.1 intrinsic computational relationship development — 2026-12-03
 
 - Added opt-in typed search and composition of existing NV and Tokenizer computations, observable applicability, finite overlap conflict checks and local shared-node G admission.

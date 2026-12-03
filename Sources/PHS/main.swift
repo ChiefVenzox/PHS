@@ -38,6 +38,23 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--ir-restore-c
     catch { fputs("Intrinsic continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--chat") {
+    conversationalCLI()
+    exit(0)
+}
+if args.contains("--chat-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/ConversationalIntelligence_2026-12-03", isDirectory: true)
+    do { print(try conversationalExperiment(root: root)) }
+    catch { fputs("Conversational experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 5, CommandLine.arguments[1] == "--chat-restore-continue" {
+    do { print(try conversationalRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3],
+                                                 oldPacked: UInt64(CommandLine.arguments[4]) ?? 0)) }
+    catch { fputs("Conversational continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--constraint-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ConstraintEvolution_2026-12-02", isDirectory: true)

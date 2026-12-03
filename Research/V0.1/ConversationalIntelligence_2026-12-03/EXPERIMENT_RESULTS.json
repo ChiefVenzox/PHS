@@ -1,0 +1,199 @@
+{
+  "cases" : [
+    {
+      "evidence" : "4 Unicode\/Turkish\/English\/number\/punctuation samples roundtrip; frozen snapshot unchanged=true; learned representation reused=true",
+      "id" : "CHAT-01",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "real stdin\/stdout subprocess exit=0; response=true",
+      "id" : "CHAT-02",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "unknown before explicit observation; generation=1",
+      "id" : "CHAT-03",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "direct attribute, inverse ownership and stored numeric text; no arithmetic",
+      "id" : "CHAT-04",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "alternate supported wording not used in observation",
+      "id" : "CHAT-05",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "new entity\/predicate tokens; information explicitly supplied before question",
+      "id" : "CHAT-06",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "two stored relationships composed at query time",
+      "id" : "CHAT-07",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "its resolved only from last response context",
+      "id" : "CHAT-08",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "unknown relationship and unsupported grammar explicitly unresolved",
+      "id" : "CHAT-09",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "incompatible active observations block answer",
+      "id" : "CHAT-10",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "explicit user correction retracts conflicting active claims; history retained",
+      "id" : "CHAT-11",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "one stable G identity and retained fact revisions; no independently verified structural G development",
+      "id" : "CHAT-12",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "80-byte text compared in full; distinct provenance; conditional third on disagreement\/unavailability; collision and exhaustion reject reuse",
+      "id" : "CHAT-13",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "repeated state bounded and unresolved; conversational alternative computation not implemented",
+      "id" : "CHAT-14",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "separate process restored complete state and continued G; restored generation=9 context=calm references=38 continued=calm",
+      "id" : "CHAT-15",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "inference does not draw randomness; development-only proposal exploration is not implemented",
+      "id" : "CHAT-16",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "protected prechange SHA ledger includes 46 source\/original artifacts; build gates recorded separately",
+      "id" : "CHAT-17",
+      "status" : "PASS"
+    }
+  ],
+  "controls" : [
+    {
+      "correct" : 0,
+      "method" : "exact_input_response_lookup",
+      "note" : "Executed exact-key cache on unseen Tell me wording; expected miss",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "method" : "ordinary_stored_relationship_lookup",
+      "note" : "Executed direct subject\/predicate lookup on identical facts",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "method" : "ordinary_typed_function_composition",
+      "note" : "Executed two ordinary relationship lookups on identical facts",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 0,
+      "method" : "fixed_candidate_selection",
+      "note" : "Historical fixed bit grammar cannot receive equal text primitives",
+      "status" : "NOT RUN",
+      "total" : 0
+    },
+    {
+      "correct" : 1,
+      "method" : "experimental_conversational_development",
+      "note" : "Executed persistent experimental G on identical facts; no new primitive",
+      "status" : "PASS",
+      "total" : 1
+    }
+  ],
+  "corpusRows" : 1000,
+  "metrics" : [
+    {
+      "acceptedStructuralGenerations" : 0,
+      "developmentCorrect" : 20,
+      "developmentTotal" : 20,
+      "dictionaryRecords" : 688,
+      "evaluationCorrect" : 20,
+      "evaluationTotal" : 20,
+      "factGenerations" : 100,
+      "logicalRepresentations" : 3300,
+      "medianDevelopmentMS" : 0.116916,
+      "medianIndependentVerificationMS" : 0.113667,
+      "medianPredictionMS" : 4.2e-05,
+      "medianRelationshipResolutionMS" : 0.293333,
+      "medianRepresentationAndParsingMS" : 0.005875,
+      "medianResponseMS" : 0.413167,
+      "outputBytesPerSecond" : 23398.766814792565,
+      "peakRSSBytes" : 10993664,
+      "reusedRepresentations" : 2560,
+      "setSize" : 100,
+      "snapshotBytes" : 43006,
+      "tokenizationBytesPerSecond" : 7331296.861982782,
+      "tokenizerStoredBytes" : 23371,
+      "trainingObservations" : 80,
+      "trainingObservationsPerSecond" : 8617.284527762575,
+      "utf8Bytes" : 3300
+    },
+    {
+      "acceptedStructuralGenerations" : 0,
+      "developmentCorrect" : 200,
+      "developmentTotal" : 200,
+      "dictionaryRecords" : 6448,
+      "evaluationCorrect" : 200,
+      "evaluationTotal" : 200,
+      "factGenerations" : 1000,
+      "logicalRepresentations" : 33000,
+      "medianDevelopmentMS" : 0.6068749999999999,
+      "medianIndependentVerificationMS" : 1.170334,
+      "medianPredictionMS" : 0.000125,
+      "medianRelationshipResolutionMS" : 3.052458,
+      "medianRepresentationAndParsingMS" : 0.014791,
+      "medianResponseMS" : 4.318083000000001,
+      "outputBytesPerSecond" : 2225.192644245207,
+      "peakRSSBytes" : 16171008,
+      "reusedRepresentations" : 25600,
+      "setSize" : 1000,
+      "snapshotBytes" : 427852,
+      "tokenizationBytesPerSecond" : 15540381.445726395,
+      "tokenizerStoredBytes" : 231238,
+      "trainingObservations" : 800,
+      "trainingObservationsPerSecond" : 1882.0994113145935,
+      "utf8Bytes" : 33000
+    }
+  ],
+  "transcript" : [
+    "USER: What is Ali'nin kedisi?",
+    "PHS [unresolved]: unresolved: unsupported question grammar",
+    "USER: \/development on",
+    "PHS [control]: development on",
+    "USER: \/learn Ali'nin kedisi Mavi.",
+    "PHS [reported]: recorded user observation",
+    "USER: Ali'nin kedisi nedir?",
+    "PHS [reported-from-user-observation]: Mavi",
+    "USER: \/learn Mavi's color is blue.",
+    "PHS [reported]: recorded user observation",
+    "USER: \/ask Ali|kedi|color",
+    "PHS [reported-from-user-observation]: blue",
+    "USER: \/status",
+    "PHS [status]: G=G-conversation-1 fact-revision=2 active-facts=2 references=4 development=true predicted-success=unknown",
+    "USER: \/exit",
+    "PHS [exit]: session ended"
+  ]
+}

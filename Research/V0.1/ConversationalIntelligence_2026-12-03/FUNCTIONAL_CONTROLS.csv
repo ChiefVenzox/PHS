@@ -1,0 +1,6 @@
+method,status,correct,total,note
+"exact_input_response_lookup","PASS",0,1,"Executed exact-key cache on unseen Tell me wording; expected miss"
+"ordinary_stored_relationship_lookup","PASS",1,1,"Executed direct subject/predicate lookup on identical facts"
+"ordinary_typed_function_composition","PASS",1,1,"Executed two ordinary relationship lookups on identical facts"
+"fixed_candidate_selection","NOT RUN",0,0,"Historical fixed bit grammar cannot receive equal text primitives"
+"experimental_conversational_development","PASS",1,1,"Executed persistent experimental G on identical facts; no new primitive"

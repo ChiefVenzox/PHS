@@ -2,6 +2,8 @@
 
 The package remains one Swift executable to avoid artificial module overhead. Source files isolate experimental mechanisms through types and explicit CLI flags.
 
+`Conversational.swift`, `ConversationalResearch.swift` and `ConversationalReports.swift` add a separate opt-in text experiment. The existing tokenizer preserves exact UTF-8. A finite authored grammar converts explicit observations into subject/predicate/object facts under one stable experimental G identity. Two independent Swift traversals produce complete typed text values before distinct UInt32 reference allocation; a third indexed traversal runs when agreement is insufficient. PHCN stores facts, tokenizer, context, evidence counters, RNG and references. Fact revisions are not structural generations. Ordinary lookup and composition explain the finite answers; original operators and Δ_PHS remain unresolved.
+
 `IntrinsicRelationships.swift`, `IntrinsicResearch.swift` and `IntrinsicReports.swift` add an opt-in typed graph experiment. Existing NV and Tokenizer leaves form ordered partial functions. Bounded search constructs composites from available nodes; the local G controller verifies independent evidence, rejects finite-domain overlap conflicts, retains prior capabilities and references existing graph nodes in each admitted generation. Incremental prediction summaries invalidate when dependency semantics change; checksummed PHSI state supports independent-process continuation. Ordinary typed composition reaches the same sealed correctness on these tasks. This is provisional development, not the owner's original Δ_PHS.
 
 | Component | Responsibility | Boundary and limitation |

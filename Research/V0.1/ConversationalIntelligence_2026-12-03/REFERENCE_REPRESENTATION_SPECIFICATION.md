@@ -1,0 +1,5 @@
+# Reference representation experiment
+
+The approved physical hypothesis is `C64 = (UInt64(r1) << 32) | UInt64(r2)`, with `r1` and `r2` distinct UInt32 addresses of independently computed full typed results. References begin at 1 and increase monotonically. The arena stores area, computation ordinal, domain and complete variable-length text. Resolution checks area and independent computation identity. Exhaustion and occupied addresses throw rather than reusing an address. All references live until their containing engine state is discarded; PHCN snapshots persist the arena and its next counter. The test compares an 80-byte result in full and resolves both packed references after a separate-process restore.
+
+The arena is external storage; its serialized bytes are included in full snapshot measurements. This finite representation does not define original `+`, the original 32-bit area contents, or the physical width of a third area. A stored pair cannot substitute for two calculations. If one area is unavailable, the third independently computes and a second matching valid output is required; if no majority exists, the path abstains.

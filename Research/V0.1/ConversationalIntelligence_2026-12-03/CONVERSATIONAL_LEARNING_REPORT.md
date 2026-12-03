@@ -1,0 +1,5 @@
+# Learning result
+
+A statement entered through `/learn` adds a typed fact under one stable G identity and advances a fact revision. This is not an accepted structural G generation. `/feedback` explicitly retracts active conflicting claims and admits the correction while retaining history. A generated answer is never reintroduced as evidence. Source status remains `user-observation` or `user-correction`; independent synthetic evaluation is kept separately. The engine answers supported direct and two-hop questions using ordinary relationship lookup/composition. It does not invent a primitive, infer unprovided world facts, learn its parser, or implement original Δ_PHS.
+
+The 100 and 1000 observation synthetic gates acquired facts before querying corresponding sealed entities. Development answers supplied historical correctness counts for a global pre-execution prediction; sealed expected answers were never supplied to the engine. Thus the result tests parser and storage transfer to unseen identifiers, not induction of missing facts. Exact response lookup fails on unseen wording; ordinary lookup and composition explain successes.

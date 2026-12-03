@@ -6,6 +6,10 @@
 
 PHS studies whether reusable computational structures can acquire capabilities while reducing repeated work, storage growth and unnecessary accelerator use. It is a Swift research prototype, not a general intelligence system or a completed architecture. Project owner: **ChiefVenzox**, the GitHub account designated for this repository in the project directive.
 
+## Native V0.1 text interface
+
+Run `swift run -c release PHS --chat` to enter actual text. Use `/help` for commands, `/development on` before `/learn <statement>` or `/feedback <correction>`, and `/save <file>` or `/load <file>` for experimental state. Supported Turkish and English relationship questions return provenance-marked text; unsupported requests return `unresolved`. The grammar is finite and hand written. This is ordinary relationship storage and composition, not neural language learning or the original Δ_PHS. Run `swift run -c release PHS --chat-experiment` for CHAT-01–17 and the [synthetic transcripts and reports](Research/V0.1/ConversationalIntelligence_2026-12-03/).
+
 ## Intrinsic computational relationship experiment
 
 Run `swift run -c release PHS --ir-experiment` to search for typed ordered composites of existing NV and Tokenizer operations. The isolated IR01–IR12 suite reports 12 PASS, 0 PARTIAL, including local admission to one G identity, sealed retention and separate-process continuation through generation 3. Ordinary typed composition also solves the finite tasks; this does not define the original Δ_PHS or establish a general efficiency advantage. The [research bundle](Research/V0.1/IntrinsicRelationshipDevelopment_2026-12-03/) includes mathematical scope, controls, raw results, benchmarks, compatibility evidence and owner decisions.

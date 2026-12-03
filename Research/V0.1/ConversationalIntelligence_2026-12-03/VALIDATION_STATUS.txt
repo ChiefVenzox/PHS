@@ -1,0 +1,8 @@
+CPU_PASS: Swift Release CPU build and CHAT-01–17 experiment completed with 14 PASS, 3 PARTIAL, 0 FAIL.
+MLX_PASS: optional PHS_MLX=1 Release build and --gpu route completed with ALL V0.1 EXECUTED TESTS PASSED.
+DEFAULT_PASS: current and clean-copy default stdout byte identical to prechange baseline capture.
+INDEPENDENT_BUILD_PASS: clean source copy built Release and reproduced CHAT 14 PASS, 3 PARTIAL, 0 FAIL.
+IR_BASELINE_PASS: clean copy prior IR experiment reproduced 12 PASS, 0 PARTIAL and generation 3 continuation.
+NV_BASELINE_PASS: clean copy prior NV experiment reproduced 14 PASS, 1 PARTIAL.
+SOURCE_PASS: 46 protected local prechange artifacts audited; 45 byte identical and only main.swift has additive opt-in dispatch.
+SNAPSHOT_PASS: compressed local prechange snapshot retained and SHA-256 verified.
