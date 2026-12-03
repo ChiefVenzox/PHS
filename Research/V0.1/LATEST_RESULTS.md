@@ -6,6 +6,7 @@ Newest completed experiment: [Multiword Position Correctness Recovery](Multiword
 - Corrected replay: 58/66 correct, 0 wrong, 8 unanswered; 3/3 unsupported abstain.
 - Fresh sealed fixture: 5/11 expected outcomes before, 11/11 after.
 - Prior capability retention: 16/16; Release XCTest: 23/23.
+- Research publication commit: a7009b84991fceb93df0d64fbb9498eb139467df14d3a6160c11abe1e28ca667.
 - Original Δ_PHS: BLOCKED. Stage B/C: NOT RUN.
 - Public independent reproduction: unavailable because implementation and checkpoints remain private.
 
