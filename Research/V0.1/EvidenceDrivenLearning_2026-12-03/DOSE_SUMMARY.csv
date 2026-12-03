@@ -1,0 +1,7 @@
+dose,answerable,correct,wrong,unanswered,coverage,full_accuracy,conditional_accuracy,unsupported_correct_abstentions
+0,66,9,1,56,1515,1363,9000,3
+5,66,16,2,48,2727,2424,8888,3
+10,66,30,4,32,5151,4545,8823,3
+25,66,51,7,8,8787,7727,8793,3
+50,66,51,7,8,8787,7727,8793,3
+100,66,51,7,8,8787,7727,8793,3

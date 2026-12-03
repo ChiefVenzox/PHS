@@ -1,0 +1,7 @@
+method,evidence_basis,correct,wrong,abstain,total,candidate_checks,note
+existing_SG_runtime,same sealed facts,0,0,6,6,0,no acquired concept grammar
+ordinary_synonym_lookup,same concept surfaces,0,0,6,6,0,executed atomic surface lookup
+ordinary_template_match,five taught pair paths,0,0,6,6,294,executed full-pair filter on symbolic parses
+ordinary_typed_composition,oracle paths and same facts,6,0,0,6,12,generic indexed traversal with path supplied
+ordinary_symbolic_concept,same concepts grammar and facts,6,0,0,6,294,independently coded scalar parser and index
+experimental_PHS_concept,same evidence and bounded inference,6,0,0,6,not_instrumented,two-area inference; 100 training verifications separately recorded

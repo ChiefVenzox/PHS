@@ -1,0 +1,9 @@
+group,correct,wrong,abstain,covered,total
+A_exact_taught,1,0,0,1,1
+B_unseen_entity,2,0,0,2,2
+CTRL_indexed_pet,3,0,0,3,3
+CTRL_template_pet,2,0,0,2,2
+C_fragment_composition,3,0,0,3,3
+D_supervised_equivalence,5,0,0,5,5
+E_unsupported,4,0,4,0,4
+H_historical_unseen,0,0,10,0,10

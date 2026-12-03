@@ -1,0 +1,12 @@
+phase,id,group,fact,expected_observe,actual_observe,question,expected,actual,status,correct,wrong,unanswered,stored_object
+"after","two_words","multiword","MWA01 büyük köprünün yanında durur","reported","reported","MWA01 nerede durur?","büyük köprünün yanında","büyük köprünün yanında","reported-from-text-rule-16","1","0","0","büyük köprünün yanında"
+"after","three_words","multiword","MWA02 denizin yakınındaki parkın yanında durur","reported","reported","MWA02 nerede durur?","denizin yakınındaki parkın yanında","denizin yakınındaki parkın yanında","reported-from-text-rule-16","1","0","0","denizin yakınındaki parkın yanında"
+"after","unicode","unicode","MWA03 Göksu'nun yanında durur","reported","reported","Söyle, MWA03 nerede durur?","Göksu'nun yanında","Göksu'nun yanında","reported-from-text-rule-16","1","0","0","Göksu'nun yanında"
+"after","internal_spaces","exact_text","MWA04 çok  eski evin yanında durur","reported","reported","MWA04 nerede durur?","çok  eski evin yanında","çok  eski evin yanında","reported-from-text-rule-16","1","0","0","çok  eski evin yanında"
+"after","terminal_period","punctuation","MWA05 şehir merkezinin yanında durur.","reported","reported","MWA05 nerede durur?","şehir merkezinin yanında","şehir merkezinin yanında","reported-from-text-rule-16","1","0","0","şehir merkezinin yanında"
+"after","landmark_phrase","multiword","MWA09 kitaplığın yanında durur","reported","reported","MWA09 nerede durur?","kitaplığın yanında","kitaplığın yanında","reported-from-text-rule-16","1","0","0","kitaplığın yanında"
+"after","single_word_home","retention","MWH01 lives in Ordu","reported","reported","Where does MWH01 live?","Ordu","Ordu","reported-from-text-rule-4","1","0","0","Ordu"
+"after","legacy_position","retention","<none>","not-run","not-run","Zara nerede durur?","kütüphanenin","kütüphanenin","reported-from-text-rule-16","1","0","0","<none>"
+"after","ambiguous_two_sites","ambiguous","MWA06 köprünün yanında ve okulun yanında durur","unresolved","unresolved","MWA06 nerede durur?","<abstain>","unresolved: no-valid-route","unresolved","1","0","0","<none>"
+"after","negated_location","unsupported","MWA07 parkın yanında değil durur","unresolved","unresolved","MWA07 nerede durur?","<abstain>","unresolved: no-valid-route","unresolved","1","0","0","<none>"
+"after","unsupported_question","unsupported","<none>","not-run","not-run","MWA08 konumu neresi?","<abstain>","unresolved: no-valid-concept-route","unresolved","1","0","0","<none>"

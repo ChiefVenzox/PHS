@@ -1,0 +1,17 @@
+{
+  "baseline_public_commit" : "0a079ea43d8fecf005808ea69e767ef48bc5b522a2fa9cccd3103ee262c58b0e",
+  "date" : "2026-12-03",
+  "environment" : "Apple M5; macOS 26.7.3; arm64; Apple Swift 6.4.3; Release; CPU, optional MLX runtime validated",
+  "gates" : {
+    "BLOCKED" : 1,
+    "FAIL" : 1,
+    "NOT_RUN" : 2,
+    "PARTIAL" : 1,
+    "PASS" : 10
+  },
+  "original_delta_phs" : "BLOCKED",
+  "phase" : "Multiword Position Correctness Recovery",
+  "reproducible_from_public_source" : false,
+  "results" : "Fresh seal 5\/11 before and 11\/11 after; after had 0 wrong and 0 unresolved\/rejected. Original EDL rerun 58\/66 correct, 0 wrong, 8 unanswered, 3\/3 unsupported abstain. Confirmatory and migrated reruns matched. Prior retention 16\/16.",
+  "retention" : "16\/16 prior CA outcomes on replayed checkpoint; legacy position value preserved. Protected original artifacts and core sources match known hashes."
+}

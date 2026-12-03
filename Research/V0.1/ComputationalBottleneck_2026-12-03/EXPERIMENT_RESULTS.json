@@ -1,0 +1,17 @@
+{
+  "baseline_public_commit" : "0a079ea43d8fecf005808ea69e767ef48bc5b522a2fa9cccd3103ee262c58b0e",
+  "date" : "2026-12-03",
+  "environment" : "Apple M5; macOS 26.7.3; arm64; Apple Swift 6.4.3; Release; CPU, optional MLX runtime validated",
+  "gates" : {
+    "BLOCKED" : 0,
+    "FAIL" : 0,
+    "NOT_RUN" : 0,
+    "PARTIAL" : 1,
+    "PASS" : 11
+  },
+  "original_delta_phs" : "BLOCKED",
+  "phase" : "Computational Bottleneck Recovery",
+  "reproducible_from_public_source" : false,
+  "results" : "Fresh answerable 5\/7 before to 7\/7 after, 0 wrong; unsupported 3\/3 abstained. Historical 0\/10 to 1\/10. Sixteen prior correct CA outcomes retained.",
+  "retention" : "16\/16 previously correct CA outcomes retained. CC14 and CD11 kept their historic FAIL status."
+}

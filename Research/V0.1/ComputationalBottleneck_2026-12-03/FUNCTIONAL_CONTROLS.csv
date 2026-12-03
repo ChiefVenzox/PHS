@@ -1,0 +1,7 @@
+method,id,input,expected,actual,correct,wrong,abstain,parser_checks,typed_traversals,note
+"existing_authored_parser","tell_pet","Tell me Talia's pet.","Momo","Momo","1","0","0","not_instrumented","2","existing CVEngine route called directly"
+"ordinary_symbolic_parser","tell_pet","Tell me Talia's pet.","Momo","Momo","1","0","0","1","2","independent scalar parser; two typed indexes"
+"repaired_structural_runtime","tell_pet","Tell me Talia's pet.","Momo","Momo","1","0","0","not_instrumented","2","same single-relation evidence; existing parser route exposed"
+"existing_authored_parser","tell_home","Tell me Talia's home.","Bursa","Bursa","1","0","0","not_instrumented","2","existing CVEngine route called directly"
+"ordinary_symbolic_parser","tell_home","Tell me Talia's home.","Bursa","Bursa","1","0","0","1","2","independent scalar parser; two typed indexes"
+"repaired_structural_runtime","tell_home","Tell me Talia's home.","Bursa","Bursa","1","0","0","not_instrumented","2","same single-relation evidence; existing parser route exposed"

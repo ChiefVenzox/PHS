@@ -1,0 +1,8 @@
+metric,value,denominator,kind,environment
+graded_answers,11,11,measured,"Swift Release; local synthetic fixture"
+unsupported_abstentions,4,4,measured,"Swift Release; local synthetic fixture"
+historical_paraphrases,0,10,measured,"Swift Release; local synthetic fixture"
+broader_category_unresolved,19,20,measured,"Swift Release; local synthetic fixture"
+median_inference_latency_ms,NOT MEASURED,,unmeasured,"not instrumented comparably"
+p95_inference_latency_ms,NOT MEASURED,,unmeasured,"not instrumented comparably"
+peak_memory_bytes,NOT MEASURED,,unmeasured,"not instrumented"

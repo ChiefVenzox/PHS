@@ -1,0 +1,17 @@
+{
+  "baseline_public_commit" : "0a079ea43d8fecf005808ea69e767ef48bc5b522a2fa9cccd3103ee262c58b0e",
+  "date" : "2026-12-03",
+  "environment" : "Apple M5; macOS 26.7.3; arm64; Apple Swift 6.4.3; Release; CPU, optional MLX runtime validated",
+  "gates" : {
+    "BLOCKED" : 0,
+    "FAIL" : 0,
+    "NOT_RUN" : 0,
+    "PARTIAL" : 5,
+    "PASS" : 10
+  },
+  "original_delta_phs" : "BLOCKED",
+  "phase" : "Conceptual Abstraction",
+  "reproducible_from_public_source" : false,
+  "results" : "12\/22 answerable correct, 0 wrong, 10 unanswered. Six new relation pairs 6\/6; ten historical paraphrases 0\/10.",
+  "retention" : "16 prior native tests passed; historical CC\/CD distributions remained 11\/2\/1 and 10\/4\/1; complete behavioral preservation was not established."
+}

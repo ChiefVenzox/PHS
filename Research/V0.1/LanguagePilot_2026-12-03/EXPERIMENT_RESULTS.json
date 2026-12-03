@@ -1,0 +1,17 @@
+{
+  "baseline_public_commit" : "0a079ea43d8fecf005808ea69e767ef48bc5b522a2fa9cccd3103ee262c58b0e",
+  "date" : "2026-12-03",
+  "environment" : "Apple M5; macOS 26.7.3; arm64; Apple Swift 6.4.3; Release; CPU, optional MLX runtime validated",
+  "gates" : {
+    "BLOCKED" : 0,
+    "FAIL" : 0,
+    "NOT_RUN" : 2,
+    "PARTIAL" : 7,
+    "PASS" : 7
+  },
+  "original_delta_phs" : "BLOCKED",
+  "phase" : "Native Language Learning Pilot",
+  "reproducible_from_public_source" : false,
+  "results" : "20\/20 sealed interpretations and 10\/10 sealed answers; 0\/10 unseen wordings. Five sealed two-hop pet\/color compositions answered. Three arithmetic transfer questions abstained. Stage B and C were not run.",
+  "retention" : "Checkpoint resumed byte-identically after an interrupted batch; a later 13-line continuation retained the earlier pet response. Complete historical behavioral retention was not proven."
+}

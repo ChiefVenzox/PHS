@@ -1,0 +1,9 @@
+metric,value,denominator,kind,environment
+answerable_correct,12,22,measured,"Swift Release; local synthetic fixture"
+answerable_wrong,0,22,measured,"Swift Release; local synthetic fixture"
+new_relation_pairs,6,6,measured,"Swift Release; local synthetic fixture"
+historical_paraphrases,0,10,measured,"Swift Release; local synthetic fixture"
+usable_stage_a_observations,87,100,measured,"Swift Release; local synthetic fixture"
+median_inference_latency_ms,NOT MEASURED,,unmeasured,"not instrumented comparably"
+p95_inference_latency_ms,NOT MEASURED,,unmeasured,"not instrumented comparably"
+peak_memory_bytes,NOT MEASURED,,unmeasured,"not instrumented"

@@ -1,0 +1,17 @@
+{
+  "baseline_public_commit" : "0a079ea43d8fecf005808ea69e767ef48bc5b522a2fa9cccd3103ee262c58b0e",
+  "date" : "2026-12-03",
+  "environment" : "Apple M5; macOS 26.7.3; arm64; Apple Swift 6.4.3; Release; CPU, optional MLX runtime validated",
+  "gates" : {
+    "BLOCKED" : 0,
+    "FAIL" : 1,
+    "NOT_RUN" : 0,
+    "PARTIAL" : 3,
+    "PASS" : 8
+  },
+  "original_delta_phs" : "BLOCKED",
+  "phase" : "Evidence-Driven Learning",
+  "reproducible_from_public_source" : false,
+  "results" : "Selected dose 25: 51\/66 correct, 7 wrong, 8 unanswered, 3\/3 unsupported abstain. Held-out prefix\/suffix 7\/8, new arrangement\/role challenges 0\/8, historical 1\/10. Scores plateaued after dose 25. Confirmatory set repeated the scores.",
+  "retention" : "16\/16 earlier correct CA outcomes retained."
+}
