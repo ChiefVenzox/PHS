@@ -1,0 +1,3 @@
+# Actual development result
+
+A learned `keeps` fact pattern, learned `Find ... companion` question pattern, an alternative `shelters` fact pattern, a `glows` fact pattern and a two-hop `Trace ... companion shade` question pattern were admitted under `G-conversation-1`. The final local state reached structural generation 5 and fact revision 4. These counters are separate. Rule admissions are supported by disjoint supervised interpretation labels and independent execution; extracted sealed facts are not labeled to the learner. Earlier query capability remained usable after later admissions. Ordinary positional pattern induction and ordinary typed composition explain the result; no new primitive or original neural law is established.

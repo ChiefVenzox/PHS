@@ -1,0 +1,9 @@
+CPU_PASS: public clean Swift Release build and CL01–CL12 (9 PASS, 3 PARTIAL, 0 FAIL)
+MLX_PASS: protected local PHS_MLX=1 Swift Release build and --gpu assertions
+DEFAULT_PASS: local and independent default output byte identical to protected baseline
+INDEPENDENT_BUILD_PASS: clean independent source copy Swift Release build and CL01–CL12
+CHAT_BASELINE_PASS: historical CHAT 14 PASS, 3 PARTIAL
+IR_BASELINE_PASS: historical IR 12 PASS, 0 PARTIAL
+NV_BASELINE_PASS: historical NV 14 PASS, 1 PARTIAL
+SOURCE_PASS: public protected 48-file manifest checked by report generator
+SNAPSHOT_PASS: private local prechange tar SHA256 verified; archive is not public

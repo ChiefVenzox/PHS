@@ -39,7 +39,7 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--ir-restore-c
     exit(0)
 }
 if args.contains("--chat") {
-    conversationalCLI()
+    structuralChatCLI()
     exit(0)
 }
 if args.contains("--chat-experiment") {
@@ -53,6 +53,18 @@ if CommandLine.arguments.count >= 5, CommandLine.arguments[1] == "--chat-restore
     do { print(try conversationalRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3],
                                                  oldPacked: UInt64(CommandLine.arguments[4]) ?? 0)) }
     catch { fputs("Conversational continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if args.contains("--cl-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/ConversationalStructuralLearning_2026-12-03", isDirectory: true)
+    do { print(try structuralExperiment(root: root)) }
+    catch { fputs("Conversational structural experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cl-restore-continue" {
+    do { print(try structuralRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Conversational structural continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
 if args.contains("--constraint-experiment") {

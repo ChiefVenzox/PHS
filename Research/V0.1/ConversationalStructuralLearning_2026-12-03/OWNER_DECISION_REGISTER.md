@@ -1,0 +1,3 @@
+# Owner decisions still required
+
+The original equations and six directional frames are preserved. Original `+`, `×` and Δ_PHS remain undefined. Minimal example: from `Ada keeps Luna`, `Nora keeps Pico`, `Iris keeps Bear` plus separate labeled checks, the finite engine infers variable positions around `keeps` and extracts `Zara|pet|Fox` from unseen `Zara keeps Fox`. Does owner mathematics authorize such a text rule as a local G update, and what exact owner-defined state transition would implement it? Current rule admission is a reversible experimental surrogate. A learned two-hop path still uses ordinary composition. End-to-end interactive success cannot be scored without independent answer evidence.

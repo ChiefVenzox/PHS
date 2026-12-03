@@ -17,3 +17,5 @@ DerivedData/
 *.log
 .env
 .env.*
+
+*.phcl

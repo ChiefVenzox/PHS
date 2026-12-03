@@ -8,6 +8,8 @@ PHS studies whether reusable computational structures can acquire capabilities w
 
 ## Native V0.1 text interface
 
+The same `--chat` interface now supports supervised raw-text relationship acquisition. After `/development on`, teach three `train` and two `validation` examples such as `/teach fact|train|Ada keeps Luna|Ada|pet|Luna`, then run `/induce fact pet` and `/observe Zara keeps Fox`. Teach `question` examples and run `/induce question pet` to acquire a question route; `/trace Find Zara companion` shows the pre-execution interpretation prediction and calculation areas. `--cl-experiment` runs CL01–CL12 (9 PASS, 3 PARTIAL) and writes the [structural learning research bundle](Research/V0.1/ConversationalStructuralLearning_2026-12-03/). This bounded positional pattern induction requires labels, leaves unsupported wording unresolved and does not define the original `Δ_PHS`.
+
 Run `swift run -c release PHS --chat` to enter actual text. Use `/help` for commands, `/development on` before `/learn <statement>` or `/feedback <correction>`, and `/save <file>` or `/load <file>` for experimental state. Supported Turkish and English relationship questions return provenance-marked text; unsupported requests return `unresolved`. The grammar is finite and hand written. This is ordinary relationship storage and composition, not neural language learning or the original Δ_PHS. Run `swift run -c release PHS --chat-experiment` for CHAT-01–17 and the [synthetic transcripts and reports](Research/V0.1/ConversationalIntelligence_2026-12-03/).
 
 ## Intrinsic computational relationship experiment

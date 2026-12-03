@@ -1,5 +1,10 @@
 # Changelog
 
+## V0.1 conversational structural learning — 2026-12-03
+
+- Added supervised raw-text fact and question pattern induction, separate validation admission, stable G generations, interpretation prediction, conditional third calculation, indexed lookup, PHCL restoration and an integrated chat route.
+- Ran CL01–CL12 with 9 PASS, 3 PARTIAL and 0 FAIL, including independent-process continuation and ordinary-method controls. Unsupported wording, absent alternative routes and unknown live correctness remain explicit limits; original `Δ_PHS` remains blocked.
+
 ## V0.1 native conversational intelligence experiments — 2026-12-03
 
 - Added an opt-in Swift text CLI with explicit observation and correction commands, finite Turkish/English parsing, unresolved responses and persistent experimental G facts.

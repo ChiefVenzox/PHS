@@ -1,0 +1,5 @@
+# Indexed facts and reference lifetime
+
+The learned-rule route maintains incremental forward and inverse indexes over the existing conversational fact store. Two independent index instances support the first and second computations; the conditional third uses a fresh full scan. `INDEX_BENCHMARKS.csv` measures build, update and 200 indexed/full-scan lookups at 100, 1,000 and 10,000 synthetic observations. Synthetic fact archive serialization is measured at each size. A separate unchanged runtime PHCL snapshot is measured in each row and is explicitly not a size-dependent archive of those synthetic facts. Process RSS is a high-water mark. Legacy parsing remains a control and still scans facts.
+
+For the new route, a result arena exists only for one query. Its UInt32 IDs grow monotonically across queries and the next ID is checksummed in PHCL. Old packed references cannot resolve against a new arena and are never silently aliased; temporary area results are omitted from persistent state. The older PHCN route retains its historical append-only reference behavior and is not reclassified as fixed by this experiment.

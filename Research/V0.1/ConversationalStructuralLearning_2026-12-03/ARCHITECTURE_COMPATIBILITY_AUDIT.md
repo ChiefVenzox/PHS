@@ -1,0 +1,3 @@
+# Architecture compatibility
+
+Protected prechange artifacts: 48; 47 byte identical. Only preexisting `main.swift` changed to opt in the learned text route and experiment command, and removing those lines reproduces `PROTECTED_MAIN_BEFORE.txt`. Manifest: `PUBLIC_PROTECTED_SHA256_BEFORE.txt`. Historical default, CPU Release, optional MLX GPU, clean build and previous CHAT route: **PASS** per `VALIDATION_STATUS.txt`. Seven components, handwritten diagrams, original equations, directional frames and historical Phi mechanisms remain preserved. New text rule admission is experimental and original Δ_PHS remains BLOCKED.

@@ -1,0 +1,152 @@
+{
+  "benchmarks" : [
+    {
+      "factArchiveBytes" : 11873,
+      "factArchiveMS" : 0.284708,
+      "fullScanHits" : 200,
+      "fullScanMS" : 0.348833,
+      "incrementalUpdateMS" : 0.002666,
+      "indexBuildMS" : 0.268209,
+      "indexKeys" : 101,
+      "indexedHits" : 200,
+      "indexedLookupMS" : 0.420375,
+      "observations" : 100,
+      "peakRSSBytes" : 8978432,
+      "snapshotBytes" : 8279,
+      "snapshotMS" : 0.649917
+    },
+    {
+      "factArchiveBytes" : 121674,
+      "factArchiveMS" : 1.462958,
+      "fullScanHits" : 200,
+      "fullScanMS" : 2.877375,
+      "incrementalUpdateMS" : 0.002125,
+      "indexBuildMS" : 2.441334,
+      "indexKeys" : 1001,
+      "indexedHits" : 200,
+      "indexedLookupMS" : 0.35425,
+      "observations" : 1000,
+      "peakRSSBytes" : 10616832,
+      "snapshotBytes" : 8279,
+      "snapshotMS" : 0.274792
+    },
+    {
+      "factArchiveBytes" : 1246675,
+      "factArchiveMS" : 9.83975,
+      "fullScanHits" : 200,
+      "fullScanMS" : 25.191625,
+      "incrementalUpdateMS" : 0.001708,
+      "indexBuildMS" : 18.496584,
+      "indexKeys" : 10001,
+      "indexedHits" : 200,
+      "indexedLookupMS" : 0.288458,
+      "observations" : 10000,
+      "peakRSSBytes" : 22642688,
+      "snapshotBytes" : 8279,
+      "snapshotMS" : 0.188125
+    }
+  ],
+  "cases" : [
+    {
+      "evidence" : "searched 1 positional candidates; validated 4 independent executions; learned slots 0\/2",
+      "id" : "CL01",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "Zara\/Fox absent from training and validation labels; raw statement extracted by learned rule, raw question executed by learned rule",
+      "id" : "CL02",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "new wording failed before separate supervised induction, then worked on unseen Kira\/Oak; no zero-shot formulation understanding",
+      "id" : "CL03",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "two acquired fact extractors plus acquired ordered query path; ordinary typed composition explains execution",
+      "id" : "CL04",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "same G identity; verified text rule admissions=5, fact revisions=3; IRController bit domain not coerced",
+      "id" : "CL05",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "earlier learned query and fact capabilities retained after new rules",
+      "id" : "CL06",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "non-progressing loop abstains; no independently justified alternative route for this question",
+      "id" : "CL07",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "development-only proposal draw; approved 20% transition; randomness never changes verification or score",
+      "id" : "CL08",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "candidate-specific interpretation estimate before graph execution; exact PHS-O used on validation scores, live end-to-end actual score unknown",
+      "id" : "CL09",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "incremental index and full scan agree on 200 lookups at 100\/1000\/10000 observations; costs recorded",
+      "id" : "CL10",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "separate process restored rules, facts, RNG, generation and index; admitted next rule; restored-G=G-conversation-1 generation=6 retained=Fox acquired=Kira|guide|Oak",
+      "id" : "CL11",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "48 protected source\/original artifacts checked; complete compatibility gates recorded separately",
+      "id" : "CL12",
+      "status" : "PASS"
+    }
+  ],
+  "controls" : [
+    {
+      "correct" : 0,
+      "name" : "historical_fixed_parser",
+      "note" : "same raw unseen statement, historical grammar cannot extract",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "name" : "ordinary_pattern_induction",
+      "note" : "same supervised pattern executes without novel mathematical law",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "name" : "indexed_fact_lookup",
+      "note" : "same acquired fact, direct indexed lookup",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "name" : "ordinary_typed_composition",
+      "note" : "same acquired facts, two indexed lookups",
+      "status" : "PASS",
+      "total" : 1
+    },
+    {
+      "correct" : 1,
+      "name" : "experimental_structural_text_rule",
+      "note" : "same primitives with verified persistent text rules",
+      "status" : "PASS",
+      "total" : 1
+    }
+  ],
+  "factRevision" : 4,
+  "originalDelta" : "BLOCKED",
+  "structuralGeneration" : 5,
+  "transcript" : "PHS V0.1 experimental text relationships. \/help for supervised pattern commands; unsupported inputs remain unresolved.\nPHS [control]: development on\nPHS [evidence]: recorded supervised fact example\nPHS [evidence]: recorded supervised fact example\nPHS [evidence]: recorded supervised fact example\nPHS [evidence]: recorded supervised fact example\nPHS [evidence]: recorded supervised fact example\nPHS [structural]: admitted structural generation 1\nPHS [evidence]: recorded supervised question example\nPHS [evidence]: recorded supervised question example\nPHS [evidence]: recorded supervised question example\nPHS [evidence]: recorded supervised question example\nPHS [evidence]: recorded supervised question example\nPHS [structural]: admitted structural generation 2\nPHS [reported]: acquired via text-rule-1: Zara|pet|Fox\nPHS [reported-from-text-rule-2]: Fox\nPHS [trace]: G=G-conversation-1 structural-generation=2 applicable=text-rule-2 predicted-interpretation-before=text-rule-2:10000±800 areas=[Fox|Fox|not-run] actual-score=unknown alternatives= exploration-bp=unknown outcome=Fox\nPHS [unresolved]: unresolved: unsupported question grammar\nPHS [status]: G=G-conversation-1 structural-generation=2 fact-revision=1 rules=2 indexed-facts=1 temporary-references=0\nPHS [exit]: session ended\n"
+}

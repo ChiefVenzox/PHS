@@ -1,0 +1,4 @@
+observations,index_build_ms,incremental_update_ms,indexed_lookup_ms,full_scan_ms,indexed_hits,full_scan_hits,index_keys,synthetic_fact_archive_bytes,synthetic_fact_archive_ms,unchanged_runtime_snapshot_bytes,unchanged_runtime_snapshot_ms,peak_rss_bytes
+100,0.268209,0.002666,0.420375,0.348833,200,200,101,11873,0.284708,8279,0.649917,8978432
+1000,2.441334,0.002125,0.354250,2.877375,200,200,1001,121674,1.462958,8279,0.274792,10616832
+10000,18.496584,0.001708,0.288458,25.191625,200,200,10001,1246675,9.839750,8279,0.188125,22642688

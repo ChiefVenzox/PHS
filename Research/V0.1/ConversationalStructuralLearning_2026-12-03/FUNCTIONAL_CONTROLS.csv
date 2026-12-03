@@ -1,0 +1,6 @@
+method,status,correct,total,note
+"historical_fixed_parser","PASS",0,1,"same raw unseen statement, historical grammar cannot extract"
+"ordinary_pattern_induction","PASS",1,1,"same supervised pattern executes without novel mathematical law"
+"indexed_fact_lookup","PASS",1,1,"same acquired fact, direct indexed lookup"
+"ordinary_typed_composition","PASS",1,1,"same acquired facts, two indexed lookups"
+"experimental_structural_text_rule","PASS",1,1,"same primitives with verified persistent text rules"
