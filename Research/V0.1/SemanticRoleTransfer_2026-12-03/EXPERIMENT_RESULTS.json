@@ -20,6 +20,15 @@
   "ordinary_symbolic_explanation" : "matches C role outcomes; no original learning law established",
   "original_delta_phs" : "BLOCKED",
   "public_reproducibility" : false,
+  "publication_evidence_commit" : "3b218ef2ef08baae58e0182fb68dea476e3c83480781b1f45df5261e31e8c118",
+  "publication_status" : "PASS",
+  "research_gates" : {
+    "BLOCKED" : 0,
+    "FAIL" : 0,
+    "NOT RUN" : 0,
+    "PARTIAL" : 3,
+    "PASS" : 13
+  },
   "sealed_answerable" : 20,
   "sealed_evaluation_sha256" : "d643e44da3c6857c1db7c7ef349bdc8117efe2e6bf3026c37dc5957ee0e06f29",
   "sealed_unsupported_or_ambiguous" : 4,

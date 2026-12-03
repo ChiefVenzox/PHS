@@ -17,6 +17,6 @@
 | SR13 complete comparative costs | PARTIAL | Repeated Release wall time, median/P95, peak RSS, storage measured; equivalent primitive counts unavailable. |
 | SR14 persistence | PASS | A second process restored a continued checkpoint and answered its new inverse relation. |
 | SR15 architecture and tests | PARTIAL | 24/24 XCTest and protected hashes passed; historical CC/CD suites not rerun. |
-| SR16 public publication | NOT RUN | Pending remote push and verification when this report was prepared. |
+| SR16 public publication | PASS | Sanitized evidence pushed and remote main verified at 3b218ef2ef08baae58e0182fb68dea476e3c83480781b1f45df5261e31e8c118. |
 
-Counts at preparation: 12 PASS, 3 PARTIAL, 0 FAIL, 0 BLOCKED, 1 NOT RUN. Original Δ_PHS remains BLOCKED separately. Stage B/C: NOT RUN. Historical CC14/CD11 retain their prior FAIL results.
+Final counts: 13 PASS, 3 PARTIAL, 0 FAIL, 0 BLOCKED, 0 NOT RUN. Original Δ_PHS remains BLOCKED separately. Stage B/C: NOT RUN. Historical CC14/CD11 retain their prior FAIL results.

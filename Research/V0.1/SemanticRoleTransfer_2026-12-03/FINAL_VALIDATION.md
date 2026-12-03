@@ -1,4 +1,4 @@
-# Final validation at report preparation
+# Final validation after remote verification
 
 - CPU Release build and native XCTest: PASS, 24/24 cases.
 - Optional MLX Release build and V0.1 GPU assertions: PASS.
@@ -10,4 +10,4 @@
 - Complete equivalent primitive-operation cost: PARTIAL.
 - Historical CC14/CD11: prior FAIL, full suites NOT RUN here.
 - Stage B/C: NOT RUN. Original Δ_PHS: BLOCKED.
-- Public research publication: pending remote verification at preparation.
+- Public research publication: PASS; sanitized evidence commit 3b218ef2ef08baae58e0182fb68dea476e3c83480781b1f45df5261e31e8c118 verified on remote main.
