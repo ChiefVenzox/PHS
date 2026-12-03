@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 continuous conversational learning — 2026-12-03
+
+- Added opt-in raw-text feedback, reversible proposed meanings, automatic bounded induction after separate user training and validation turns, multiword spans, typed fact storage and PHCL continuation.
+- Corrected symmetric majority, full validation coverage, bounded candidate search, explicit unknown live scores, complete alternative evaluation and measured proposal exploration.
+- Ran CC01–CC14 with 12 PASS, 2 PARTIAL and 0 FAIL. Learned context binding and true local rule generalization remain open; original `Δ_PHS` remains blocked.
+
 ## V0.1 conversational structural learning — 2026-12-03
 
 - Added supervised raw-text fact and question pattern induction, separate validation admission, stable G generations, interpretation prediction, conditional third calculation, indexed lookup, PHCL restoration and an integrated chat route.

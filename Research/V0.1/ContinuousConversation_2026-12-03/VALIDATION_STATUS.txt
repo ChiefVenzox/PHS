@@ -1,0 +1,10 @@
+CPU_PASS: Swift Release builds in local, independent and public source trees; CC01-CC14 12 PASS, 2 PARTIAL, 0 FAIL
+MLX_PASS: final PHS_MLX=1 Swift Release build and --gpu assertions passed
+DEFAULT_PASS: local, independent and public default output byte identical to prechange baseline
+INDEPENDENT_BUILD_PASS: clean independent source copy built and ran CC01-CC14
+CL_BASELINE_PASS: historical CL 9 PASS, 3 PARTIAL in independent and public trees
+CHAT_BASELINE_PASS: historical CHAT 14 PASS, 3 PARTIAL in independent and public trees
+IR_BASELINE_PASS: historical IR 12 PASS, 0 PARTIAL in independent tree
+NV_BASELINE_PASS: historical NV 14 PASS, 1 PARTIAL in independent tree
+PROTECTED_PASS: 51 public prechange source and original artifacts audited; only authorized continuation sources changed
+SNAPSHOT_PASS: local prechange tar SHA256 verified; archive is private and not published

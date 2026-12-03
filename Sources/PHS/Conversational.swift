@@ -249,6 +249,38 @@ final class CVEngine {
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
                        status: "reported", packed: nil, third: false, prediction: prediction())
     }
+    func learnTyped(subject: String, predicate: String, object: String,
+                    source: String, provenance: String, correction: Bool = false) -> CVReply {
+        guard state.development else { return unresolved("development mode is off") }
+        let subject = subject.trimmingCharacters(in: .whitespacesAndNewlines)
+        let predicate = predicate.trimmingCharacters(in: .whitespacesAndNewlines)
+        let object = object.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !subject.isEmpty, !predicate.isEmpty, !object.isEmpty,
+              !subject.contains("|"), !predicate.contains("|"), !object.contains("|"),
+              subject.count <= 256, predicate.count <= 128, object.count <= 256 else {
+            return unresolved("invalid typed relationship")
+        }
+        let key = cvKey(subject), relation = cvKey(predicate)
+        if correction {
+            for index in state.facts.indices where state.facts[index].active &&
+                cvKey(state.facts[index].subject) == key && cvKey(state.facts[index].predicate) == relation {
+                state.facts[index].active = false
+            }
+        } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
+                    cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
+            return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
+                           packed: nil, third: false, prediction: prediction())
+        }
+        if !state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
+            cvKey($0.predicate) == relation && cvKey($0.object) == cvKey(object) }) {
+            state.generation += 1
+            state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
+                                      origin: provenance, generation: state.generation, active: true))
+        }
+        _ = tokenizer.encode(source, learn: true)
+        return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
+                       status: "reported", packed: nil, third: false, prediction: prediction())
+    }
     func prediction() -> NVPrediction { .from(correct: state.verifiedCorrect, total: state.verifiedTotal) }
     func recordIndependentEvaluation(correct: Bool) {
         state.verifiedTotal += 1

@@ -1,0 +1,7 @@
+method,correct,total,latency_ms,candidate_evaluations,note
+historical_fixed_parser,0,1,0.008917,1,cannot parse sealed shelters wording
+current_CL_positional_induction,1,1,0.064209,2,same three labels and sealed raw text
+ordinary_incremental_anti_unification,1,1,0.006208,1,independent scalar invariant-position control
+indexed_relationship_lookup,1,1,0.004041,1,same user-confirmed fact
+ordinary_typed_composition,1,1,0.004166,2,pet then color over same indexed facts
+continuous_acquired_route,1,1,0.016875,1,complete response through acquired question rule

@@ -1,0 +1,3 @@
+# PHS V0.1 continuous conversation
+
+CC01–CC14: 12 PASS, 2 PARTIAL, 0 FAIL. In opt-in development mode, ordinary raw text followed by explicit conversational meaning supplies supervised evidence. After disjoint training and validation, an acquired rule interprets unseen entities and its user-confirmed fact can be recalled by another acquired question rule. The control explanation is bounded symbolic anti-unification plus indexed relationship lookup. `CONVERSATIONAL_TRACE.md`, `INDUCTION_BENCHMARKS.csv`, `FUNCTIONAL_CONTROLS.csv`, `RESEARCH_GATES.md` and `SCIENTIFIC_CONTROLS.md` contain executed evidence and negative results. The original neural/local Δ_PHS law is not established.

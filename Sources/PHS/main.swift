@@ -67,6 +67,18 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cl-restore-c
     catch { fputs("Conversational structural continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--cc-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/ContinuousConversation_2026-12-03", isDirectory: true)
+    do { print(try continuousExperiment(root: root)) }
+    catch { fputs("Continuous conversation experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cc-restore-continue" {
+    do { print(try continuousRestoreContinue(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Continuous conversation continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--constraint-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ConstraintEvolution_2026-12-02", isDirectory: true)

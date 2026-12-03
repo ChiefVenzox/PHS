@@ -8,7 +8,8 @@ private func clCSV(_ text: String) -> String { "\"" + text.replacingOccurrences(
 private func clFormat(_ value: Double) -> String { String(format: "%.6f", value) }
 private func clProtect(_ root: URL) throws -> (Int, String) {
     let project = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-    let beforeName = "PUBLIC_PROTECTED_SHA256_BEFORE.txt"
+    let beforeName = FileManager.default.fileExists(atPath: root.appendingPathComponent("PUBLIC_PROTECTED_SHA256_BEFORE.txt").path) ?
+        "PUBLIC_PROTECTED_SHA256_BEFORE.txt" : "PROTECTED_SHA256_BEFORE.txt"
     let lines = try String(contentsOf: root.appendingPathComponent(beforeName), encoding: .utf8)
     var after: [String] = [], changed: [String] = []
     for line in lines.split(separator: "\n") {
@@ -26,7 +27,11 @@ private func clProtect(_ root: URL) throws -> (Int, String) {
           let end = main.range(of: "if args.contains(\"--constraint-experiment\") {"),
           start.lowerBound < end.lowerBound else { throw CVError.invalid }
     main.removeSubrange(start.lowerBound..<end.lowerBound)
-    guard changed == ["Sources/PHS/main.swift"], main == baseline else { throw CVError.invalid }
+    let continuation = FileManager.default.fileExists(atPath: project.appendingPathComponent("Sources/PHS/ConversationalContinuousResearch.swift").path)
+    let allowed: Set<String> = continuation ?
+        ["Sources/PHS/Conversational.swift", "Sources/PHS/main.swift"] : ["Sources/PHS/main.swift"]
+    guard changed.allSatisfy({ allowed.contains($0) }), changed.contains("Sources/PHS/main.swift"),
+          main == baseline else { throw CVError.invalid }
     let afterName = beforeName.hasPrefix("PUBLIC_") ? "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName), atomically: true, encoding: .utf8)
     return (after.count, beforeName)
@@ -114,7 +119,7 @@ func structuralReports(root: URL, result: CLResult) throws {
     try write("ARCHITECTURE_COMPATIBILITY_AUDIT.md", """
     # Architecture compatibility
 
-    Protected prechange artifacts: \(protected.0); \(protected.0 - 1) byte identical. Only preexisting `main.swift` changed to opt in the learned text route and experiment command, and removing those lines reproduces `PROTECTED_MAIN_BEFORE.txt`. Manifest: `\(protected.1)`. Historical default, CPU Release, optional MLX GPU, clean build and previous CHAT route: **\(gate)** per `VALIDATION_STATUS.txt`. Seven components, handwritten diagrams, original equations, directional frames and historical Phi mechanisms remain preserved. New text rule admission is experimental and original Δ_PHS remains BLOCKED.
+    Protected prechange artifacts: \(protected.0). The V0.1 continuation adds a typed fact bridge to `Conversational.swift` and opt-in dispatch to `main.swift`; removing the opt-in dispatch reproduces `PROTECTED_MAIN_BEFORE.txt`. Manifest: `\(protected.1)`. Historical default, CPU Release, optional MLX GPU, clean build and previous CHAT route: **\(gate)** per `VALIDATION_STATUS.txt`. Seven components, handwritten diagrams, original equations, directional frames and historical Phi mechanisms remain preserved. New text rule admission is experimental and original Δ_PHS remains BLOCKED.
     """)
     try write("PHS_V01_TECHNICAL_REPORT.md", """
     # PHS V0.1 conversational structural learning

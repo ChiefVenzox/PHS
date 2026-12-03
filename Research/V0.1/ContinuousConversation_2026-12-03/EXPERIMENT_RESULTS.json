@@ -1,0 +1,163 @@
+{
+  "benchmarks" : [
+    {
+      "evaluated" : 8,
+      "evidenceMS" : 0.197041,
+      "groups" : 20,
+      "incomplete" : false,
+      "inductionMS" : 1.213958,
+      "observations" : 100,
+      "peakRSSBytes" : 9682944,
+      "proposalCount" : 2,
+      "snapshotBytes" : 15374
+    },
+    {
+      "evaluated" : 8,
+      "evidenceMS" : 2.84675,
+      "groups" : 64,
+      "incomplete" : true,
+      "inductionMS" : 8.074166,
+      "observations" : 1000,
+      "peakRSSBytes" : 11632640,
+      "proposalCount" : 2,
+      "snapshotBytes" : 145230
+    },
+    {
+      "evaluated" : 8,
+      "evidenceMS" : 27.364625,
+      "groups" : 64,
+      "incomplete" : true,
+      "inductionMS" : 55.614583,
+      "observations" : 10000,
+      "peakRSSBytes" : 28672000,
+      "proposalCount" : 2,
+      "snapshotBytes" : 1491232
+    }
+  ],
+  "cases" : [
+    {
+      "evidence" : "first-third, second-third, unavailable and three-way disagreement checked symmetrically",
+      "id" : "CC01",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "known 100\/92\/91 scores retain inclusive 8-point set; live actual remains unknown; 65 executable candidates triggered 64-route incomplete-search abstention",
+      "id" : "CC02",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "one applicable\/correct and one unresolved held-out row: conditional 100%, full 50%, coverage 50%; admission rejected",
+      "id" : "CC03",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "bounded 64-cohort proposal search at 100\/1000\/10000; 30-row exhaustive triple baseline constructed 8120 candidates; larger search explicitly incomplete",
+      "id" : "CC04",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "ordinary learned statement stayed pending until explicit yes; fact then recorded with user provenance and recalled",
+      "id" : "CC05",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "five ordinary raw-text\/meaning turns admitted a rule; no was reversible, yes recorded an assertion, Actually corrected world state without teaching a false text label",
+      "id" : "CC06",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "variable-length spans, multiword values, one supervised Turkish surface and one two-sentence surface transferred to sealed identifiers",
+      "id" : "CC07",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "historical context can be stored, but acquired question rules do not yet bind a context placeholder from independently labeled discourse",
+      "id" : "CC08",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "failed guide path led to pet path with both areas restarted; learned inverse ^pet question resolved through inverse index",
+      "id" : "CC09",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "stable G and prior capability retained; local update is rule append, not a demonstrated generalization of an existing rule",
+      "id" : "CC10",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "separate process restored pending interaction\/evidence and admitted next generation: restored=G-conversation-1 generation=1 pending=true",
+      "id" : "CC11",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "native CLI multi-turn transcript includes two auto-acquired rules, unseen transfer, trace, unresolved and rejection",
+      "id" : "CC12",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "normal mode has no draws; seeded development evaluated a unique suffix proposal; 20% transition, configurable failure escalation, 60% cap and unknown success checked",
+      "id" : "CC13",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "51 protected prechange source\/original files audited; authorized continuation changes listed separately",
+      "id" : "CC14",
+      "status" : "PASS"
+    }
+  ],
+  "controls" : [
+    {
+      "candidateEvaluations" : 1,
+      "correct" : 0,
+      "latencyMS" : 0.008917,
+      "method" : "historical_fixed_parser",
+      "note" : "cannot parse sealed shelters wording",
+      "total" : 1
+    },
+    {
+      "candidateEvaluations" : 2,
+      "correct" : 1,
+      "latencyMS" : 0.064209,
+      "method" : "current_CL_positional_induction",
+      "note" : "same three labels and sealed raw text",
+      "total" : 1
+    },
+    {
+      "candidateEvaluations" : 1,
+      "correct" : 1,
+      "latencyMS" : 0.006208,
+      "method" : "ordinary_incremental_anti_unification",
+      "note" : "independent scalar invariant-position control",
+      "total" : 1
+    },
+    {
+      "candidateEvaluations" : 1,
+      "correct" : 1,
+      "latencyMS" : 0.004041,
+      "method" : "indexed_relationship_lookup",
+      "note" : "same user-confirmed fact",
+      "total" : 1
+    },
+    {
+      "candidateEvaluations" : 2,
+      "correct" : 1,
+      "latencyMS" : 0.004166,
+      "method" : "ordinary_typed_composition",
+      "note" : "pet then color over same indexed facts",
+      "total" : 1
+    },
+    {
+      "candidateEvaluations" : 1,
+      "correct" : 1,
+      "latencyMS" : 0.016875,
+      "method" : "continuous_acquired_route",
+      "note" : "complete response through acquired question rule",
+      "total" : 1
+    }
+  ],
+  "originalDelta" : "BLOCKED",
+  "transcript" : "PHS V0.1 experimental text relationships. \/help for supervised pattern commands; unsupported inputs remain unresolved.\nPHS [control]: development on\nPHS [interaction]: continuous learning enabled; interpretations require user feedback\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 validation; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 validation; admitted G generation 1; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 validation; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 validation; admitted G generation 2\nPHS [interaction]: I read this as Zara's pet is Fox. Is that right?\nPHS [evidence]: recorded user meaning for fact; cohort=1 train; no new structural admission; observation recorded as user assertion\nPHS [reported-from-text-rule-2]: Fox\nPHS [trace]: G=G-conversation-1 structural-generation=2 applicable=text-rule-2 predicted-interpretation-before=text-rule-2:10000±800 areas=[Fox|Fox|not-run] actual-score=unknown alternatives= exploration-bp=unknown selection=actual-scores-unknown;all-valid-routes-agree complete-search=true evaluated=1 outcome=Fox\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [interaction]: interpretation rejected; the observation was not committed\nPHS [learning]: G=G-conversation-1 structural=2 fact-revision=6 evidence-revision=11 tokenizer-clock=0 tokenizer-compositions=68 capabilities=2 mode=true interactions=12 pending=false explored-proposals=0 proposals=2 coverage=10000 conditional-accuracy=10000 full-accuracy=10000 cross-cohort-conflict=false eligible=proposal-0,proposal-1 incomplete-induction=false\nPHS [exit]: session ended\n",
+  "tripleBaselineCount" : 8120,
+  "tripleBaselineMS" : 110.321875
+}

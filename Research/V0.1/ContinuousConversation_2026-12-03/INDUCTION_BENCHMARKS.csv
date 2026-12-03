@@ -1,0 +1,4 @@
+observations,evidence_ms,induction_ms,proposals,evaluated,groups,incomplete,snapshot_bytes,peak_rss_bytes
+100,0.197041,1.213958,2,8,20,false,15374,9682944
+1000,2.846750,8.074166,2,8,64,true,145230,11632640
+10000,27.364625,55.614583,2,8,64,true,1491232,28672000
