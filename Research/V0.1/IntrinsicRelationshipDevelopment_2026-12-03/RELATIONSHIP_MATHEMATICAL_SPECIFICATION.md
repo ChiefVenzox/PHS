@@ -1,0 +1,7 @@
+# Reversible typed relationship proposal
+
+A finite experimental relationship is `R=(D,O,F,Q)`: admissible domain D, typed output O, executable partial function F and independently checked support Q. Ordered `R₂∘R₁` executes only where R₁ resolves and its complete typed output meets R₂'s input requirement. Its domain is the subset where all stages and observable original-input requirements succeed. Unresolved values produce no output and no valid vote. Original input remains available; intermediate values flow in order; each leaf consumes one operation from a finite 1–64 budget.
+
+Discovered first: `read1 → invert` on `bit3=1, bit4=0`. Discovered second: `acquired-1 → pair-2 → expand → xor-pair` on `bit4=1, bit5=0`. Restored continuation: `acquired-2 → invert`. The second chain reuses the first acquired node and traverses bit→token→ordered pair→bit. `read1→invert` executes, but its reverse fails typing. `zero→invert` and `invert→zero` yield 1 and 0; AB and BA are not equivalent.
+
+Stored composition is an ordered child-ID record. Executable composition runs those children with type and budget checks. Learned relationship requires independent evidence and local admission. New capability is assessed on sealed inputs after admission. Every leaf uses an existing NV or Tokenizer operation. This ordinary function/graph composition does not define original handwritten symbols, `+`, `×`, directions or canonical Δ_PHS.

@@ -12,6 +12,7 @@ DerivedData/
 *.phcx.stage.json
 *.phsa
 *.phsv
+*.phsi
 *.log
 .env
 .env.*

@@ -1,0 +1,8 @@
+method,status,task,applicable,constructed,candidate_evaluations,primitive_operations,correct_sealed,sealed_total,accepted_generations,previous_retained,reason
+historical_fixed_NVProgram,PARTIAL,first,5,5,160,160,8,16,0,0,Fixed candidate population lacks ordered composition; best training hits 18/32. Different candidate grammar; no speed comparison.
+historical_OpenEndedLearner,NOT RUN,bit-domain,0,0,0,0,0,0,0,0,Historical grid-route learner has different input and primitive grammar; direct same-task comparison would violate equal-capability control.
+ordinary_function_composition,PASS,second,17,87,544,2368,16,16,0,2,Same primitives; training rows; depth and operation budgets; no accepted persistent generation.
+ordinary_typed_graph_execution,PASS,second,17,87,544,2368,16,16,0,2,Same primitives; training rows; depth and operation budgets; no accepted persistent generation.
+existing_reuse_without_commit,PASS,second,17,87,544,2368,16,16,0,2,Same primitives; training rows; depth and operation budgets; no accepted persistent generation.
+deterministic_bounded_search,PASS,second,42,212,1344,4512,16,16,0,2,Same primitives; training rows; depth and operation budgets; no accepted persistent generation.
+experimental_intrinsic_development,PASS,second,42,212,1344,4512,16,16,1,2,Same output with one accepted local generation; ordinary composition also solves it.

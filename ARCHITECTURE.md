@@ -2,6 +2,8 @@
 
 The package remains one Swift executable to avoid artificial module overhead. Source files isolate experimental mechanisms through types and explicit CLI flags.
 
+`IntrinsicRelationships.swift`, `IntrinsicResearch.swift` and `IntrinsicReports.swift` add an opt-in typed graph experiment. Existing NV and Tokenizer leaves form ordered partial functions. Bounded search constructs composites from available nodes; the local G controller verifies independent evidence, rejects finite-domain overlap conflicts, retains prior capabilities and references existing graph nodes in each admitted generation. Incremental prediction summaries invalidate when dependency semantics change; checksummed PHSI state supports independent-process continuation. Ordinary typed composition reaches the same sealed correctness on these tasks. This is provisional development, not the owner's original Δ_PHS.
+
 | Component | Responsibility | Boundary and limitation |
 |---|---|---|
 | PHS-T | UTF-8 byte IDs, ordered pair compositions, logical routes, PHR1 representation; exact observation payloads and occurrence runs | `Core.swift`, `Fundamental.swift`, `Memory.swift`, `Contextual.swift`; PHSC now contains tokenizer and temporal state, original `+` semantics open |

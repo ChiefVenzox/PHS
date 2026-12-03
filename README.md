@@ -6,6 +6,10 @@
 
 PHS studies whether reusable computational structures can acquire capabilities while reducing repeated work, storage growth and unnecessary accelerator use. It is a Swift research prototype, not a general intelligence system or a completed architecture. Project owner: **ChiefVenzox**, the GitHub account designated for this repository in the project directive.
 
+## Intrinsic computational relationship experiment
+
+Run `swift run -c release PHS --ir-experiment` to search for typed ordered composites of existing NV and Tokenizer operations. The isolated IR01–IR12 suite reports 12 PASS, 0 PARTIAL, including local admission to one G identity, sealed retention and separate-process continuation through generation 3. Ordinary typed composition also solves the finite tasks; this does not define the original Δ_PHS or establish a general efficiency advantage. The [research bundle](Research/V0.1/IntrinsicRelationshipDevelopment_2026-12-03/) includes mathematical scope, controls, raw results, benchmarks, compatibility evidence and owner decisions.
+
 ## Current independent verification experiment
 
 The opt-in `--nv-experiment` predicts success from support-counted verified training evidence, compares complete typed results from two separately implemented calculations, and invokes a third only when valid agreement is absent. Prediction orders candidates; validation correctness supplies actual scores to the unchanged PHS-O maximum and eight-point learning rule. The finite NV01–NV15 suite has 14 PASS and 1 PARTIAL; the original Δ_PHS remains undefined. The ±8-point prediction band is not a statistical confidence interval. See the [technical report](Research/V0.1/IndependentVerification_2026-12-03/PHS_V01_TECHNICAL_REPORT.md), [calibration](Research/V0.1/IndependentVerification_2026-12-03/PREDICTION_CALIBRATION_REPORT.md), [compatibility audit](Research/V0.1/IndependentVerification_2026-12-03/ARCHITECTURE_COMPATIBILITY_AUDIT.md), and [owner decisions](Research/V0.1/IndependentVerification_2026-12-03/OWNER_DECISION_REGISTER.md).

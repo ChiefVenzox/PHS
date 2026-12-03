@@ -1,0 +1,5 @@
+# Existing G development
+
+`G-intrinsic` began with a read0 capability and reusable nodes. Typed search discovered a missing ordered chain without a supplied final expression. The controller inferred distinguishing input requirements from positive observations, independently reexecuted on 48 training/validation observations, exhausted the finite 256-input overlap domain, and reverified old evidence. One composite node referenced prior nodes under the same G identity. Generation 2 reused generation 1 as an intermediate; a separate process restored G and admitted generation 3. Base, first and second sealed capabilities each remained 16/16; the child checked the third 16/16.
+
+Logical node IDs are shared, but Swift dictionary copy-on-write and full snapshot serialization still cost time and bytes. Ordinary typed composition and bounded search solve the same finite task with the same primitive repertoire. This is experimental local admission, not the owner's original Δ_PHS or a unique learning law.

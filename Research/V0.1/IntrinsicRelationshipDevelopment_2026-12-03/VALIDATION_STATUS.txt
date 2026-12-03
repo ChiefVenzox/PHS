@@ -1,0 +1,8 @@
+CPU_PASS: final Swift Release CPU build completed; IR experiment 12 PASS, 0 PARTIAL.
+MLX_PASS: optional PHS_MLX=1 Release build and --gpu route completed with ALL V0.1 EXECUTED TESTS PASSED.
+DEFAULT_PASS: final CPU and independent clean-copy default output byte-identical to prechange baseline.
+INDEPENDENT_BUILD_PASS: clean source copy built Release and ran IR 12 PASS, 0 PARTIAL.
+NV_BASELINE_PASS: clean copy prior NV experiment 14 PASS, 1 PARTIAL; original Delta_PHS remains blocked.
+OPEN_NATIVE_PASS: clean copy native OpenEnded experiment retained three 128/128 stages; ordinary control also 128/128.
+SOURCE_PASS: 43 protected local artifacts checked; 42 byte-identical, only main.swift has additive opt-in dispatch and strips to exact prechange bytes.
+SNAPSHOT_PASS: prechange compressed snapshot and SHA manifest verified locally.

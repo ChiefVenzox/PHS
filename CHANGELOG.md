@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 intrinsic computational relationship development — 2026-12-03
+
+- Added opt-in typed search and composition of existing NV and Tokenizer computations, observable applicability, finite overlap conflict checks and local shared-node G admission.
+- Added dependency-invalidated incremental prediction summaries and checksummed independent-process continuation through three experimental generations.
+- Measured ordinary typed composition, deterministic search and admission with seven-run complete costs. Ordinary composition explains the finite correctness; the original Δ_PHS remains undefined.
+
 ## V0.1 independent verification and predictive success — 2026-12-03
 
 - Added opt-in support-counted success prediction, three separately implemented experimental calculation procedures, conditional majority consensus and bounded recursive reverification.
