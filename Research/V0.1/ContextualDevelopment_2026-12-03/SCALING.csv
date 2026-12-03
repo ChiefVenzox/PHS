@@ -1,0 +1,4 @@
+observations,append_ms,induction_ms,induction_rounds,candidate_calculations,structural_admissions,verified_wordings,modified_relationships,relationship_count,snapshot_bytes
+100,0.214417,0.833584,1,8,1,1,0,1,17474
+1000,2.0445,10.796458,4,20,3,2,1,2,155679
+10000,21.503709,142.026917,32,20,3,2,1,2,1565882

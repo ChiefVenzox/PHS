@@ -79,6 +79,23 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cc-restore-c
     catch { fputs("Continuous conversation continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--cd-experiment") {
+    let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        .appendingPathComponent("Research/V0.1/ContextualDevelopment_2026-12-03", isDirectory: true)
+    do { print(try contextualDevelopmentExperiment(root: root)) }
+    catch { fputs("Contextual development experiment failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cd-resume" {
+    do { print(try contextualDevelopmentResume(CommandLine.arguments[2], output: CommandLine.arguments[3])) }
+    catch { fputs("Contextual development continuation failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
+if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--cd-batch" {
+    do { try contextualDevelopmentBatch(CommandLine.arguments[2]) }
+    catch { fputs("Contextual batch failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--constraint-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ConstraintEvolution_2026-12-02", isDirectory: true)

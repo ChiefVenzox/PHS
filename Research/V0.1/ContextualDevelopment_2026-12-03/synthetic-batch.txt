@@ -1,0 +1,30 @@
+/development on
+/continuous on
+Ada keeps Luna
+That means Ada's pet is Luna.
+What about their pet?
+That asks what is Ada's pet?
+Nora keeps Pico
+That means Nora's pet is Pico.
+What about their pet?
+That asks what is Nora's pet?
+Iris keeps Bear
+That means Iris's pet is Bear.
+What about their pet?
+That asks what is Iris's pet?
+Mina keeps Kit
+That means Mina's pet is Kit.
+What about their pet?
+That asks what is Mina's pet?
+Omar keeps Rex
+That means Omar's pet is Rex.
+What about their pet?
+That asks what is Omar's pet?
+Zara keeps Fox
+yes
+What about their pet?
+yes
+/learning
+/context reset
+What about their pet?
+/exit

@@ -35,11 +35,14 @@ struct CLRule: Codable {
     let first: CLSlot
     let last: CLSlot?
     let relation: String
-    let generation: Int
+    var generation: Int
     let validationCorrect: Int
     let validationTotal: Int
     var span: CLSpanPattern? = nil
     var cohort: Int? = nil
+    var literalAlternatives: [Int: [String]]? = nil
+    var version: Int? = nil
+    var contextSource: String? = nil
     var prediction: NVPrediction { .from(correct: validationCorrect, total: validationTotal) }
 }
 struct CLState: Codable {
@@ -70,6 +73,7 @@ struct CCPending: Codable {
     let proposed: CLLabel?
     let kind: CLKind?
     let context: String?
+    var contextSnapshot: CDContext? = nil
 }
 struct CCCoverage: Codable {
     let applicable: Int
@@ -100,6 +104,32 @@ struct CCState: Codable {
     var evidenceRevision = 0
     var capabilityCount = 0
     var evidenceCounts: [String: Int]? = nil
+    var relationshipHistory: [CLRule]? = nil
+    var completedCohorts: [String: [Int]]? = nil
+    var eligibleDevelopment: [String: [String]]? = nil
+    var context: CDContext? = nil
+    var contextEvidence: [CDContextExample]? = nil
+    var candidateSuccess: [String: CDSuccess]? = nil
+    var lastAnswerID: String? = nil
+    var lastAnswerValue: String? = nil
+}
+struct CDContext: Codable, Equatable {
+    var topic: String? = nil
+    var previousAnswer: String? = nil
+    var speaker: String? = nil
+    var addressee: String? = nil
+}
+struct CDContextExample: Codable {
+    let raw: String
+    let snapshot: CDContext
+    let label: CLLabel
+    let split: CLSplit
+}
+struct CDSuccess: Codable {
+    var interpretationCorrect = 0
+    var interpretationTotal = 0
+    var answerCorrect = 0
+    var answerTotal = 0
 }
 private struct CLEnvelope: Codable { let structural: CLState; let conversational: Data }
 struct CLKey: Hashable { let subject: String; let predicate: String }
@@ -212,7 +242,23 @@ private func ccExplainedQuestion(_ text: String) -> CLLabel? {
     guard !first.isEmpty, !relation.isEmpty, relation.split(separator: ">").count <= 4 else { return nil }
     return CLLabel(first: first, relation: relation, last: "")
 }
-func clApply(_ rule: CLRule, raw: String, area: Int) -> CLLabel? {
+func clApply(_ rule: CLRule, raw: String, area: Int, context: CDContext? = nil) -> CLLabel? {
+    if let source = rule.contextSource {
+        let words = clWords(raw, area: area)
+        guard words.count == rule.wordCount,
+              rule.literals.allSatisfy({ words[$0.key] == $0.value }),
+              let context else { return nil }
+        let value: String?
+        switch source {
+        case "topic": value = context.topic
+        case "previousAnswer": value = context.previousAnswer
+        case "speaker": value = context.speaker
+        case "addressee": value = context.addressee
+        default: return nil
+        }
+        guard let value, !value.isEmpty else { return nil }
+        return CLLabel(first: value, relation: rule.relation, last: "")
+    }
     if let span = rule.span {
         guard !clWords(raw, area: area).isEmpty else { return nil }
         return area == 2 ? clApplySpanSecond(rule, raw: raw, span: span) :
@@ -220,7 +266,8 @@ func clApply(_ rule: CLRule, raw: String, area: Int) -> CLLabel? {
     }
     let words = clWords(raw, area: area)
     guard words.count == rule.wordCount, words.indices.contains(rule.first.index),
-          rule.literals.allSatisfy({ words[$0.key] == $0.value }),
+          rule.literals.allSatisfy({ words[$0.key] == $0.value ||
+              (rule.literalAlternatives?[$0.key]?.contains(words[$0.key]) ?? false) }),
           let first = clExtract(words[rule.first.index], slot: rule.first) else { return nil }
     if rule.kind == .fact {
         guard let slot = rule.last, words.indices.contains(slot.index),
@@ -331,6 +378,7 @@ final class CLRuntime {
     private(set) var state: CLState
     private var firstIndex: CLFactIndex
     private var secondIndex: CLFactIndex
+    private var evidenceBuckets: [String: [CLExample]]
     private(set) var lastTrace: CLTrace?
     init() {
         conversation = CVEngine()
@@ -339,7 +387,7 @@ final class CLRuntime {
                         random: ARandom(state: 0x13579bdf), draws: 0, failures: 0,
                         justifiedScore: nil, lastValidationWinner: nil,
                         lastValidationEligible: [])
-        firstIndex = CLFactIndex([]); secondIndex = CLFactIndex([])
+        firstIndex = CLFactIndex([]); secondIndex = CLFactIndex([]); evidenceBuckets = [:]
     }
     init(restoring data: Data) throws {
         guard data.count >= 40, Array(data.prefix(4)) == [80, 72, 67, 76] else { throw CVError.invalid }
@@ -352,6 +400,9 @@ final class CLRuntime {
         state = envelope.structural
         firstIndex = CLFactIndex(conversation.facts)
         secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        evidenceBuckets = Dictionary(grouping: state.evidence) {
+            "\($0.kind.rawValue)|\($0.label.relation)|\($0.cohort ?? 0)"
+        }
         guard state.format == "PHS-V0.1-Text-IR-1", state.identity == conversation.state.identity,
               state.structuralGeneration >= 0, state.nextReference >= 1,
               state.nextReference <= UInt64(UInt32.max), state.draws >= 0, state.failures >= 0,
@@ -392,18 +443,34 @@ final class CLRuntime {
         var sample = example
         if sample.cohort == nil { sample.cohort = prior / 5 }
         state.evidence.append(sample)
+        let bucketKey = "\(sample.kind.rawValue)|\(sample.label.relation)|\(sample.cohort ?? 0)"
+        evidenceBuckets[bucketKey, default: []].append(sample)
         cc.evidenceCounts?[key] = prior + 1
+        cc.completedCohorts?[key]?.removeAll { $0 == sample.cohort }
         cc.evidenceRevision += 1; state.continuous = cc
         return true
     }
     func setJustifiedScoreForExperiment(_ score: Int?) { state.justifiedScore = score }
     func induction(kind: CLKind, relation: String) -> (Bool, Int, Int) {
         guard conversation.state.development else { return (false, 0, 0) }
-        let relevant = state.evidence.filter { $0.kind == kind && $0.label.relation == relation }
-        let grouped = Dictionary(grouping: relevant) { $0.cohort ?? 0 }
-        // New evidence is investigated first; older eligible variants remain candidates but are not automatic admissions.
-        let cohorts = grouped.keys.sorted(by: >)
-        guard !cohorts.isEmpty else { state.failures += 1; return (false, 0, 0) }
+        let family = "\(kind.rawValue)|\(relation)"
+        let prefix = family + "|"
+        var grouped: [Int: [CLExample]] = [:]
+        for (key, rows) in evidenceBuckets where key.hasPrefix(prefix) {
+            if let cohort = Int(key.dropFirst(prefix.count)) { grouped[cohort] = rows }
+        }
+        let ccBefore = state.continuous ?? CCState()
+        let completed = Set(ccBefore.completedCohorts?[family] ?? [])
+        let cohorts = grouped.keys.filter { !completed.contains($0) }.sorted()
+        let revisit = grouped.keys.filter { cohort in
+            completed.contains(cohort) && (grouped[cohort]?.filter { $0.split == .train }.count ?? 0) >= 4 &&
+            !state.rules.contains { $0.kind == kind && $0.relation == relation && ($0.cohort ?? 0) == cohort }
+        }.sorted()
+        let exploratoryRate = APolicy().rate(mode: true, scoreBasisPoints: state.justifiedScore,
+                                             failures: state.failures)
+        guard !cohorts.isEmpty || (exploratoryRate != nil && !revisit.isEmpty) else {
+            state.failures += 1; return (false, 0, 0)
+        }
         let truncated = cohorts.count > 64
         let checkedCohorts = Array(cohorts.prefix(64))
         var proposals: [(CLRule, [CLExample], Bool)] = []
@@ -413,7 +480,7 @@ final class CLRuntime {
             let literals = candidate.literals.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: ";")
             return "\(candidate.kind.rawValue)|\(candidate.relation)|\(candidate.wordCount)|\(literals)|\(candidate.first)|\(String(describing: candidate.last))|\(String(describing: candidate.span))"
         }
-        for cohort in checkedCohorts {
+        for cohort in checkedCohorts.reversed() {
             if state.rules.contains(where: { $0.kind == kind && $0.relation == relation && ($0.cohort ?? 0) == cohort }) {
                 continue
             }
@@ -428,13 +495,13 @@ final class CLRuntime {
             }
         }
         let constructed = proposals.count
-        let rate = APolicy().rate(mode: true, scoreBasisPoints: state.justifiedScore,
-                                  failures: state.failures)
+        let rate = exploratoryRate
         if let rate, rate > 0, !truncated {
             let draw = state.random.basisPointDraw(); state.draws += 1
             if draw < rate {
                 // Exploration constructs and checks additional evidence windows; it never changes a vote.
-                for cohort in checkedCohorts {
+                let explorationCohorts = checkedCohorts.isEmpty ? Array(revisit.prefix(64)) : checkedCohorts
+                for cohort in explorationCohorts.reversed() {
                     if state.rules.contains(where: { $0.kind == kind && $0.relation == relation && ($0.cohort ?? 0) == cohort }) {
                         continue
                     }
@@ -467,7 +534,10 @@ final class CLRuntime {
                 } else { unresolved += 1 }
             }
             // A new cohort may extend a relationship, but it may not contradict older labeled evidence.
-            let conflict = relevant.filter { $0.split == .validation && $0.cohort != validation.first?.cohort }
+            let historicalValidation = state.rules.filter { $0.kind == kind && $0.relation == relation }
+                .flatMap { evidenceBuckets["\(family)|\($0.cohort ?? 0)"] ?? [] }
+                .filter { $0.split == .validation && $0.cohort != validation.first?.cohort }
+            let conflict = historicalValidation
                 .contains { row in
                     let a = clApply(candidate, raw: row.raw, area: 1)
                     let b = clApply(candidate, raw: row.raw, area: 2)
@@ -482,6 +552,11 @@ final class CLRuntime {
         let scores = Dictionary(uniqueKeysWithValues: scored.map {
             ($0.name, Score(Int64($0.coverage.correct * 100), Int64(max($0.coverage.total, 1))))
         })
+        var progress = state.continuous ?? CCState()
+        var completedList = progress.completedCohorts ?? [:]
+        completedList[family] = Array(Set((completedList[family] ?? []) + checkedCohorts)).sorted()
+        progress.completedCohorts = completedList
+        state.continuous = progress
         guard case .selected(let winner, let eligible) = selectIfAvailable(scores),
               let chosen = scored.first(where: { $0.name == winner }) else {
             state.failures += 1; return (false, constructed, evaluated)
@@ -489,15 +564,61 @@ final class CLRuntime {
         state.lastValidationWinner = winner
         state.lastValidationEligible = eligible
         var cc = state.continuous ?? CCState()
+        var development = cc.eligibleDevelopment ?? [:]
+        for name in eligible { development["\(family)|\(name)"] = ["eligible", "pending-independent-development"] }
+        cc.eligibleDevelopment = development
         cc.induction = CCInductionStats(groups: checkedCohorts.count, proposals: constructed,
                                         deduplicated: deduplicated, evaluated: evaluated,
                                         truncated: truncated, winnerCoverage: chosen.coverage, eligible: eligible)
         state.continuous = cc
-        guard !truncated, chosen.coverage.correct == chosen.coverage.total,
+        guard chosen.coverage.correct == chosen.coverage.total,
               chosen.coverage.applicable == chosen.coverage.total,
               chosen.coverage.incorrect == 0,
               chosen.coverage.crossCohortConflict != true else { state.failures += 1; return (false, constructed, evaluated) }
         let candidate = chosen.rule
+        if candidate.span == nil, let oldIndex = state.rules.firstIndex(where: { old in
+            old.kind == kind && old.relation == relation && old.contextSource == nil && old.span == nil &&
+            old.wordCount == candidate.wordCount && old.first == candidate.first && old.last == candidate.last &&
+            Set(old.literals.keys) == Set(candidate.literals.keys) && old.literals.contains(where: { entry in
+                entry.value != candidate.literals[entry.key] &&
+                    !(old.literalAlternatives?[entry.key]?.contains(candidate.literals[entry.key] ?? "") ?? false)
+            })
+        }) {
+            let old = state.rules[oldIndex]
+            let differences = old.literals.keys.filter { key in
+                old.literals[key] != candidate.literals[key] &&
+                    !(old.literalAlternatives?[key]?.contains(candidate.literals[key] ?? "") ?? false)
+            }
+            if differences.count == 1, let changedKey = differences.first,
+               let newLiteral = candidate.literals[changedKey] {
+                var developed = old
+                var alternatives = developed.literalAlternatives ?? [:]
+                alternatives[changedKey, default: []].append(newLiteral)
+                developed.literalAlternatives = alternatives
+                developed.version = (old.version ?? 1) + 1
+                developed.generation = state.structuralGeneration + 1
+                let oldRows = evidenceBuckets["\(family)|\(old.cohort ?? 0)"] ?? []
+                let newRows = evidenceBuckets["\(family)|\(chosen.cohort)"] ?? []
+                let retained = oldRows.allSatisfy { row in
+                    clApply(old, raw: row.raw, area: 1) == clApply(developed, raw: row.raw, area: 1)
+                }
+                let expanded = newRows.filter { $0.split == .validation }.allSatisfy { row in
+                    clApply(developed, raw: row.raw, area: 1) == row.label &&
+                    clApply(developed, raw: row.raw, area: 2) == row.label
+                }
+                if retained && expanded {
+                    var cc = state.continuous ?? CCState()
+                    cc.relationshipHistory = (cc.relationshipHistory ?? []) + [old]
+                    cc.capabilityCount += 1
+                    cc.eligibleDevelopment?["\(family)|\(winner)"] = ["eligible", "developed-existing-relationship"]
+                    state.continuous = cc
+                    state.rules[oldIndex] = developed
+                    state.structuralGeneration += 1
+                    state.failures = 0
+                    return (true, constructed, evaluated)
+                }
+            }
+        }
         var rule = CLRule(id: "text-rule-\(state.structuralGeneration + 1)", kind: kind,
                           wordCount: candidate.wordCount, literals: candidate.literals,
                           first: candidate.first, last: candidate.last, relation: relation,
@@ -507,13 +628,16 @@ final class CLRuntime {
         rule.cohort = chosen.cohort
         state.rules.append(rule)
         state.structuralGeneration += 1
-        cc = state.continuous ?? CCState(); cc.capabilityCount += 1; state.continuous = cc
+        cc = state.continuous ?? CCState(); cc.capabilityCount += 1
+        cc.eligibleDevelopment?["\(family)|\(winner)"] = ["eligible", "admitted-new-relationship"]
+        state.continuous = cc
         state.failures = 0
         return (true, constructed, evaluated)
     }
     private func matchedRules(_ raw: String, kind: CLKind) -> [CLRule] {
-        state.rules.filter { rule in
-            rule.kind == kind && (1...3).contains { area in clApply(rule, raw: raw, area: area) != nil }
+        let context = state.continuous?.context
+        return state.rules.filter { rule in
+            rule.kind == kind && (1...3).contains { area in clApply(rule, raw: raw, area: area, context: context) != nil }
         }
     }
     func observe(_ raw: String) -> CVReply {
@@ -572,6 +696,7 @@ final class CLRuntime {
         return current
     }
     func answer(_ raw: String) -> CVReply {
+        let context = state.continuous?.context
         let applicable = matchedRules(raw, kind: .question)
         let rate = APolicy().rate(mode: conversation.state.development,
                                   scoreBasisPoints: state.justifiedScore, failures: state.failures)
@@ -583,7 +708,7 @@ final class CLRuntime {
         for rule in applicable.prefix(budget) {
             // Every area starts from the original raw text and independently executes its own interpretation.
             func run(_ area: Int) -> CCAreaResult? {
-                guard let label = clApply(rule, raw: raw, area: area),
+                guard let label = clApply(rule, raw: raw, area: area, context: context),
                       let value = evaluate(label, area: area) else { return nil }
                 return CCAreaResult(interpretation: label, output: value)
             }
@@ -618,6 +743,11 @@ final class CLRuntime {
             let packed = cvPack(id1, id2)
             guard cvResolvePair(packed, in: arena) != nil else { return missing("reference integrity") }
             state.nextReference = arena.next
+            var cc = state.continuous ?? CCState()
+            var updated = cc.context ?? CDContext()
+            updated.previousAnswer = selected.1
+            cc.context = updated; cc.lastAnswerID = selected.0.id
+            cc.lastAnswerValue = selected.1; state.continuous = cc
             return CVReply(text: selected.1, status: "reported-from-\(selected.0.id)", packed: packed,
                            third: selected.3, prediction: selected.0.prediction)
         } catch { return missing("reference space exhausted") }
@@ -634,6 +764,41 @@ final class CLRuntime {
                                                  provenance: provenance, outcome: outcome))
         }
         cc.pending = nil; state.continuous = cc
+    }
+    private func induceContext(raw: String, relation: String) -> Bool {
+        let rows = (state.continuous?.contextEvidence ?? []).filter {
+            $0.raw == raw && $0.label.relation == relation
+        }
+        let train = rows.filter { $0.split == .train }, validation = rows.filter { $0.split == .validation }
+        let words = clWords(raw, area: 1)
+        guard train.count >= 3, validation.count >= 2,
+              !state.rules.contains(where: { $0.contextSource != nil && $0.relation == relation &&
+                  $0.wordCount == words.count && $0.literals.allSatisfy { words[$0.key] == $0.value } }) else { return false }
+        func value(_ snapshot: CDContext, _ field: String) -> String? {
+            switch field {
+            case "topic": snapshot.topic
+            case "previousAnswer": snapshot.previousAnswer
+            case "speaker": snapshot.speaker
+            case "addressee": snapshot.addressee
+            default: nil
+            }
+        }
+        let fields = ["topic", "previousAnswer", "speaker", "addressee"].filter { field in
+            train.allSatisfy { value($0.snapshot, field) == $0.label.first } &&
+            validation.allSatisfy { value($0.snapshot, field) == $0.label.first }
+        }
+        guard fields.count == 1, let source = fields.first else { return false }
+        guard !words.isEmpty, clWords(raw, area: 2) == words else { return false }
+        var rule = CLRule(id: "text-rule-\(state.structuralGeneration + 1)", kind: .question,
+                          wordCount: words.count,
+                          literals: Dictionary(uniqueKeysWithValues: words.enumerated().map { ($0.offset, $0.element) }),
+                          first: CLSlot(index: 0, prefix: "", suffix: ""), last: nil,
+                          relation: relation, generation: state.structuralGeneration + 1,
+                          validationCorrect: validation.count, validationTotal: validation.count)
+        rule.contextSource = source
+        state.rules.append(rule); state.structuralGeneration += 1
+        var cc = state.continuous ?? CCState(); cc.capabilityCount += 1; state.continuous = cc
+        return true
     }
     private func ccAccept(_ pending: CCPending, label: CLLabel, kind: CLKind,
                           response: String, correction: Bool) -> CVReply {
@@ -652,18 +817,43 @@ final class CLRuntime {
                                                 correction: correction)
             firstIndex = CLFactIndex(conversation.facts)
             secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+            var cc = state.continuous ?? CCState()
+            var context = cc.context ?? CDContext(); context.topic = label.first
+            cc.context = context; state.continuous = cc
+        } else if let snapshot = pending.contextSnapshot,
+                  !pending.raw.contains(label.first) {
+            var cc = state.continuous ?? CCState()
+            cc.contextEvidence = (cc.contextEvidence ?? []) + [CDContextExample(raw: pending.raw,
+                snapshot: snapshot, label: label, split: split)]
+            state.continuous = cc
         }
         ccRecord(pending, response: response, provenance: "explicit-user-feedback",
                  outcome: factReply?.status ?? "meaning-evidence")
         if factReply?.status == "contradictory" { return missing("contradictory observation; say Actually with a correction") }
         var admitted = false
-        if (prior + 1) % 5 == 0 { admitted = induction(kind: kind, relation: label.relation).0 }
+        if (prior + 1) % 5 == 0 {
+            admitted = induction(kind: kind, relation: label.relation).0
+            if !admitted && kind == .question { admitted = induceContext(raw: pending.raw, relation: label.relation) }
+        }
         return ccReply("recorded user meaning for \(kind.rawValue); cohort=\(cohort) \(split.rawValue); " +
                        (admitted ? "admitted G generation \(state.structuralGeneration)" : "no new structural admission") +
                        (factReply?.status == "reported" ? "; observation recorded as user assertion" : ""), "evidence")
     }
     private func ccHandleOrdinary(_ line: String) -> CVReply {
         var cc = state.continuous ?? CCState()
+        if cc.pending == nil, let id = cc.lastAnswerID,
+           ["yes", "yes.", "correct", "correct.", "no", "no.", "evet", "hayır"].contains(line.lowercased()) {
+            let positive = ["yes", "yes.", "correct", "correct.", "evet"].contains(line.lowercased())
+            var summaries = cc.candidateSuccess ?? [:]
+            var summary = summaries[id] ?? CDSuccess()
+            summary.answerTotal += 1
+            if positive { summary.answerCorrect += 1 }
+            summaries[id] = summary
+            cc.candidateSuccess = summaries; cc.lastAnswerID = nil; cc.lastAnswerValue = nil
+            state.continuous = cc
+            state.justifiedScore = summary.answerCorrect * 10_000 / summary.answerTotal
+            return ccReply("recorded user answer feedback for \(id); task score=\(state.justifiedScore ?? 0) basis points; external truth unknown", "evidence")
+        }
         if line.lowercased().hasPrefix("actually "),
            let label = ccExplainedFact(String(line.dropFirst(9))) {
             let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
@@ -725,17 +915,22 @@ final class CLRuntime {
                 return missing("ambiguous learned statement; no fact committed")
             }
             cc.pending = CCPending(raw: line, proposed: proposed, kind: .fact,
-                                   context: conversation.state.context)
+                                   context: conversation.state.context, contextSnapshot: cc.context)
             state.continuous = cc
             return ccReply("I read this as \(proposed.first)'s \(proposed.relation) is \(proposed.last). Is that right?")
         }
         cc.pending = CCPending(raw: line, proposed: nil, kind: nil,
-                               context: conversation.state.context)
+                               context: conversation.state.context, contextSnapshot: cc.context)
         state.continuous = cc
         return missing("meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'")
     }
     func handle(_ input: String) throws -> (CVReply, Bool) {
         let line = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if line == "/context reset" {
+            var cc = state.continuous ?? CCState(); cc.context = CDContext(); cc.pending = nil
+            state.continuous = cc
+            return (ccReply("context reset"), false)
+        }
         if line == "/continuous on" || line == "/continuous off" {
             guard conversation.state.development || line == "/continuous off" else {
                 return (missing("development mode is off"), false)
@@ -761,7 +956,11 @@ final class CLRuntime {
                             "full-accuracy=\(coverage?.fullBasisPoints.map(String.init) ?? "unknown") " +
                             "cross-cohort-conflict=\(coverage?.crossCohortConflict ?? false) " +
                             "eligible=\(stats?.eligible.joined(separator: ",") ?? "") " +
-                            "incomplete-induction=\(stats?.truncated ?? false)", "learning"), false)
+                            "incomplete-induction=\(stats?.truncated ?? false) " +
+                            "relationship-versions=\((cc.relationshipHistory ?? []).count) " +
+                            "completed-cohorts=\((cc.completedCohorts ?? [:]).values.reduce(0) { $0 + $1.count }) " +
+                            "context-topic=\(cc.context?.topic ?? "unknown") previous-answer=\(cc.context?.previousAnswer ?? "unknown") " +
+                            "candidate-feedback=\((cc.candidateSuccess ?? [:]).count)", "learning"), false)
         }
         if line.hasPrefix("/teach ") {
             let fields = String(line.dropFirst(7)).split(separator: "|", omittingEmptySubsequences: false).map(String.init)

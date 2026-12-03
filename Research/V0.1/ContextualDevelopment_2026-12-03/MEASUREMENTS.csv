@@ -1,0 +1,8 @@
+metric,value
+structural_generations,2
+existing_relationships_modified,1
+new_capabilities,2
+snapshot_bytes,5395
+peak_rss_bytes,30883840
+response_median_ms,0.009208
+response_p95_ms,0.011875

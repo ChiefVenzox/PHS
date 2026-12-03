@@ -1,0 +1,161 @@
+{
+  "cases" : [
+    {
+      "evidence" : "same rule identity text-rule-1, version 1→2, one changed literal branch and one saved reversible prior version",
+      "id" : "CD01",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "one shared variable-slot structure with local literal alternatives; independent append control uses two rules",
+      "id" : "CD02",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "old and new sealed entities executed after local change; previous outputs preserved",
+      "id" : "CD03",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "incorrect held-out label rejected; old version and domain unchanged",
+      "id" : "CD04",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "topic source inferred uniquely from three labeled discourse snapshots and two separate validation snapshots",
+      "id" : "CD05",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "acquired context rule transferred to unseen Zara topic and resolved Fox",
+      "id" : "CD06",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "typed context snapshot is immutable per answer; external truth unknown; multi-antecedent ambiguity remains open",
+      "id" : "CD07",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "two areas independently parsed original raw text against one immutable context and compared complete outputs",
+      "id" : "CD08",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "first deterministic 64-cohort slice admitted locally while global search remained incomplete",
+      "id" : "CD09",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "separate process resumed six remaining cohorts; old work reused; new wording developed same relationship",
+      "id" : "CD10",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "explicit user answer feedback updated candidate-specific task evidence; external-world truth remains unknown",
+      "id" : "CD11",
+      "status" : "PASS"
+    },
+    {
+      "evidence" : "eight-point eligible candidate entries persist with pending\/accepted development status; independent follow-through remains partial",
+      "id" : "CD12",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "user feedback supplies a justified task signal; distinct proposal exploration from this signal is not demonstrated",
+      "id" : "CD13",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "learned context changed value retrieval; complete learned response sentence construction remains open",
+      "id" : "CD14",
+      "status" : "PARTIAL"
+    },
+    {
+      "evidence" : "reset abstains; stable G and protected architecture audited separately",
+      "id" : "CD15",
+      "status" : "PASS"
+    }
+  ],
+  "controls" : [
+    "current CC independent rule append: two rules for keeps\/shelters",
+    "ordinary anti-unification: same literal alternatives and sealed outputs",
+    "ordinary contextual lookup: topic→entity then indexed pet, same Fox",
+    "experimental development: one rule ID, one version transition, same shared slots"
+  ],
+  "modifiedRelationships" : 1,
+  "newCapabilities" : 2,
+  "peakRSS" : 30883840,
+  "responseMS" : [
+    0.0345,
+    0.011875,
+    0.01,
+    0.009584,
+    0.009459,
+    0.009417,
+    0.009375,
+    0.009208,
+    0.009292,
+    0.009292,
+    0.009292,
+    0.009125,
+    0.009167,
+    0.009125,
+    0.009208,
+    0.009209,
+    0.009125,
+    0.009041,
+    0.009208,
+    0.009167,
+    0.009125,
+    0.009292,
+    0.009083,
+    0.00925,
+    0.009125,
+    0.009125,
+    0.009167,
+    0.009125,
+    0.009125,
+    0.009375
+  ],
+  "scales" : [
+    {
+      "appendMS" : 0.214417,
+      "candidateCalculations" : 8,
+      "capabilities" : 1,
+      "inductionMS" : 0.833584,
+      "inductionRounds" : 1,
+      "modifiedRelationships" : 0,
+      "observations" : 100,
+      "relationshipCount" : 1,
+      "snapshotBytes" : 17474,
+      "verifiedWordings" : 1
+    },
+    {
+      "appendMS" : 2.0445,
+      "candidateCalculations" : 20,
+      "capabilities" : 3,
+      "inductionMS" : 10.796458,
+      "inductionRounds" : 4,
+      "modifiedRelationships" : 1,
+      "observations" : 1000,
+      "relationshipCount" : 2,
+      "snapshotBytes" : 155679,
+      "verifiedWordings" : 2
+    },
+    {
+      "appendMS" : 21.503709,
+      "candidateCalculations" : 20,
+      "capabilities" : 3,
+      "inductionMS" : 142.026917,
+      "inductionRounds" : 32,
+      "modifiedRelationships" : 1,
+      "observations" : 10000,
+      "relationshipCount" : 2,
+      "snapshotBytes" : 1565882,
+      "verifiedWordings" : 2
+    }
+  ],
+  "snapshotBytes" : 5395,
+  "structuralGenerations" : 2,
+  "transcript" : "PHS V0.1 experimental text relationships. \/help for supervised pattern commands; unsupported inputs remain unresolved.\nPHS [control]: development on\nPHS [interaction]: continuous learning enabled; interpretations require user feedback\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 train; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 train; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 validation; no new structural admission; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 validation; no new structural admission\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for fact; cohort=0 validation; admitted G generation 1; observation recorded as user assertion\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [evidence]: recorded user meaning for question; cohort=0 validation; admitted G generation 2\nPHS [interaction]: I read this as Zara's pet is Fox. Is that right?\nPHS [evidence]: recorded user meaning for fact; cohort=1 train; no new structural admission; observation recorded as user assertion\nPHS [reported-from-text-rule-2]: Fox\nPHS [evidence]: recorded user answer feedback for text-rule-2; task score=10000 basis points; external truth unknown\nPHS [learning]: G=G-conversation-1 structural=2 fact-revision=6 evidence-revision=11 tokenizer-clock=0 tokenizer-compositions=62 capabilities=2 mode=true interactions=11 pending=false explored-proposals=0 proposals=2 coverage=10000 conditional-accuracy=10000 full-accuracy=10000 cross-cohort-conflict=false eligible=proposal-0,proposal-1 incomplete-induction=false relationship-versions=0 completed-cohorts=2 context-topic=Zara previous-answer=Fox candidate-feedback=1\nPHS [interaction]: context reset\nPHS [unresolved]: unresolved: meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'\nPHS [exit]: session ended\n"
+}

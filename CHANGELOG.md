@@ -96,3 +96,11 @@
 - Recorded negative results: sequential composition matches route combination; repeated identical observations grow persistent state; owner operator meanings remain open.
 
 This public research copy is experimental, not a stable release or V0.2.
+
+## V0.1 contextual development continuation — 2026-12-03
+
+- Developed an existing conversational relationship under a stable ID by adding one verified executable literal branch, while saving its prior version and retaining sealed earlier outputs.
+- Inferred a topic-context source from labeled discourse snapshots and gave each independent calculation area the original text and a frozen context snapshot.
+- Persisted completed cohorts and resumed after the 64-cohort budget in another process; retained bounded suffix exploration for previously processed evidence.
+- Added candidate-specific user answer feedback, Swift batch replay through the interactive handler, and measured 100, 1,000 and 10,000 observation runs.
+- Reported 11 PASS and 4 PARTIAL for CD01–CD15. The original `Δ_PHS` remains BLOCKED.

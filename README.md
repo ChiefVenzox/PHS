@@ -101,3 +101,9 @@ PHS_MLX=1 xcodebuild -scheme PHS -configuration Release -destination 'platform=m
 CPU builds do not need the MLX dependency. No pretrained model, gradient optimizer, external tokenizer or evolutionary learning engine is used. See [reproduction details](Research/V0.1/Contextual_2026-12-02/REPRODUCIBILITY.md), [current technical report](Research/V0.1/Contextual_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [all 258 candidate scores](Research/V0.1/Contextual_2026-12-02/CANDIDATE_SCORE_TRACE.csv), [research gates](Research/V0.1/Contextual_2026-12-02/RESEARCH_GATES.md), [42-suite ledger](Research/V0.1/Contextual_2026-12-02/EXPERIMENT_RESULTS.json) and [owner decisions](Research/V0.1/Contextual_2026-12-02/OWNER_DECISION_REGISTER.md). Historical iterations remain under `Research/V0.1/`.
 
 No software license is granted in this repository. A license requires an explicit owner decision.
+
+## V0.1 contextual development continuation
+
+The existing `--chat` runtime can now develop an accepted text relationship under the same ID and saved version history when separately labeled evidence supports one new literal branch. Five supervised discourse examples can also teach a topic-context source; the two calculation areas independently interpret the original input with the same frozen context snapshot. Run `swift run -c release PHS --cd-experiment` for [CD01–CD15](Research/V0.1/ContextualDevelopment_2026-12-03/RESEARCH_GATES.md), the synthetic transcript and 100/1,000/10,000 observation measurements. The outcome is 11 PASS and 4 PARTIAL.
+
+Use `swift run -c release PHS --chat` for interactive teaching, or `swift run -c release PHS --cd-batch <file>` to replay the same interactive handler line by line. `/context reset` clears the current topic. Ambiguity, full learned response sentences, independent development of every eligible candidate and measured adaptive exploration remain open. This is ordinary symbolic learning; the original `Δ_PHS` remains BLOCKED.
