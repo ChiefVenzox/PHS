@@ -3,7 +3,7 @@
 ## Source and inventory
 
 - Original public baseline: `620574a78f595f905fd5a06747555f489ae7232a167e268188d32126390d61d9`; private source and executable preserved before edits. The 81 preserved Swift source/test hashes match `BASELINE_SOURCE_SHA256.txt`.
-- Inherited source-site records: 106/106 accounted for. Updated ledger: 119 records, including 13 added sites. Dispositions: 65 migrated/tested; 45 bounded/proved; six isolated compatibility; three misattributed AdmissionLibrary calls. No OPEN or BLOCKED record within the identified executable graph. This is not a proof of exhaustive dynamic reachability.
+- Inherited source-site records: 106/106 accounted for. Updated ledger: 119 records, including 13 added sites. Dispositions: 59 migrated/tested; 51 bounded/proved; six isolated compatibility; three misattributed AdmissionLibrary calls. No OPEN or BLOCKED record within the identified executable graph. This is not a proof of exhaustive dynamic reachability.
 - Production `Sources/PHS` has no calls to nonoptional `Tokenizer.encode`, `timestamp`, `conversion`, `verify` or `routeKey`. `AdmissionLibrary.encode` and JSONEncoder calls are distinct.
 
 ## Separate requested checks

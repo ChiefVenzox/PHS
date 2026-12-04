@@ -2,7 +2,7 @@
 
 | Gate | Status | Executed evidence and limit |
 |---|---|---|
-| SA6-01 caller inventory | PASS | All 106 inherited rows reconciled; 13 additional relevant sites recorded. Ledger totals: 65 MIGRATED_AND_TESTED, 45 BOUNDED_AND_PROVEN, 6 COMPATIBILITY_ONLY_AND_ISOLATED, 3 UNREACHABLE_WITH_EVIDENCE. This is static source and executable entrypoint coverage, not an exhaustive dynamic call graph. |
+| SA6-01 caller inventory | PASS | All 106 inherited rows reconciled; 13 additional relevant sites recorded. Ledger totals: 59 MIGRATED_AND_TESTED, 51 BOUNDED_AND_PROVEN, 6 COMPATIBILITY_ONLY_AND_ISOLATED, 3 UNREACHABLE_WITH_EVIDENCE. This is static source and executable entrypoint coverage, not an exhaustive dynamic call graph. |
 | SA6-02 arithmetic failure reproduction | PARTIAL | Checked boundary probes reject Int64 overflow, zero division and Int64.min magnitude. The trapping legacy operators were not invoked in the main test process; no current production crash was observed. |
 | SA6-03 arithmetic caller safety | PASS | Reachable score domains are fixed fixtures or enforced 1,000, 20,000, or 100,008 row limits. The largest conservative three-score intermediate numerator is 300072005760153600 and denominator 1000240019200512, both below Int64.max. General direct calls to original internal operators remain unsafe. |
 | SA6-04 exact selection | PASS | Invalid percentages excluded; fractional scores just inside, on, and outside the inclusive eight-point boundary tested. Candidate-specific evidence is unchanged on failure. |
