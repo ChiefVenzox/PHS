@@ -17,6 +17,6 @@
 | SD13 ordinary controls | PARTIAL | Independently coded ordinary comparator evaluated all 60 cases in every cell and matched outcomes; typed composition was not challenged by this single-step seal and prior capabilities are not mirrored. |
 | SD14 complete costs | PARTIAL | Seven Release repetitions and storage/RSS recorded; four PHS operation categories lack equivalent instrumentation. |
 | SD15 architecture and tests | PASS | 26/26 Release XCTest, four protected hashes unchanged; isolated CC14 and CD11 remain current FAIL. |
-| SD16 sanitized publication | NOT RUN | Remote push and verification pending at report preparation. |
+| SD16 sanitized publication | PASS | Sanitized evidence commit 14e8ec53afd18577d45ec9580752622b70f7b9646f12b6426169b509f9762e99 pushed and verified on remote main. |
 
-At preparation: 10 PASS, 5 PARTIAL, 0 FAIL, 0 BLOCKED, 1 NOT RUN. Original Δ_PHS remains BLOCKED separately. Stage B/C: NOT RUN. Historical CC14/CD11: FAIL in isolated current reruns.
+Final: 11 PASS, 5 PARTIAL, 0 FAIL, 0 BLOCKED, 0 NOT RUN. Original Δ_PHS remains BLOCKED separately. Stage B/C: NOT RUN. Historical CC14/CD11: FAIL in isolated current reruns.

@@ -1,4 +1,4 @@
-# Final validation at report preparation
+# Final validation after remote verification
 
 - Fresh 60-case seal fixed before implementation; SHA-256 verified unchanged: PASS.
 - Corrected and SR-C input checkpoints retain their recorded SHA-256 values: PASS.
@@ -13,4 +13,4 @@
 - Actual Turkish and English terminal session, correction, trace and independent-process checkpoint continuation: PASS with an unresolved pronoun case.
 - Isolated current historical CC and CD reruns: CC 11 PASS/2 PARTIAL/1 FAIL; CD 10 PASS/4 PARTIAL/1 FAIL.
 - Protected original hashes and seven-component placement: PASS. Original Δ_PHS: BLOCKED. Stage B/C: NOT RUN.
-- Sanitized public publication: pending remote verification at report preparation.
+- Sanitized public publication: PASS; evidence commit 14e8ec53afd18577d45ec9580752622b70f7b9646f12b6426169b509f9762e99 verified on remote main.

@@ -21,7 +21,7 @@
     "SD13" : "PARTIAL",
     "SD14" : "PARTIAL",
     "SD15" : "PASS",
-    "SD16" : "NOT RUN"
+    "SD16" : "PASS"
   },
   "held_out_families" : [
     "greeted",
@@ -38,6 +38,8 @@
   "previous_capability_retention" : "16\/16",
   "prior_SR_retention" : "20\/20 answerable and 4\/4 abstentions",
   "public_reproducibility" : false,
+  "publication_evidence_commit" : "14e8ec53afd18577d45ec9580752622b70f7b9646f12b6426169b509f9762e99",
+  "publication_status" : "PASS",
   "seal_sha256" : "a327b1489c7730c1e2af41c026c0c2828e16a8de6818dbe719aadd9813c409c7",
   "sealed_answerable" : 40,
   "sealed_negative" : 20,
