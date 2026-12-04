@@ -1,0 +1,5 @@
+# Phase 05 public validation
+
+Release XCTest: 61/61. All 90 available PHCL-v1 inputs retained their original hashes and passed independent-process restore, semantic roundtrip and continued learning. Five SIGKILL process-interruption stages passed. Four bounded candidate fairness configurations drained without duplicate scheduling. Full historical CC and CD distributions remained 11/2/1 and 10/4/1; CC14 and CD11 retained FAIL. The prehashed synthetic sealed evaluation passed 6/12 with singleword training and 12/12 with independent multiword training. Current 100/1,000/10,000 learning and inference-only workloads passed retention. Original Δ_PHS and live cardinality are BLOCKED. Private source, individual checkpoints, per-file hashes, and sealed fixture text are excluded from this publication; independent public source-level reproduction is unavailable.
+
+Phase-specific and root checksum manifests are generated and audited as part of publication. Remote-head verification is recorded in the assistant completion report.

@@ -1,0 +1,3 @@
+condition,transactions,pass,fail,interpretation
+singleword_training,12,6,6,unseen_multiword_transfer_failed_and_cascaded
+independent_multiword_training,12,12,0,all_fixture_transactions_passed

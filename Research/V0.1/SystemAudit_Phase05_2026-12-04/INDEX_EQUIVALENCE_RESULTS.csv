@@ -1,0 +1,14 @@
+stage,forward_keys,inverse_keys,conflict_or_lookup,independent_oracle,status
+empty,match,match,not_applicable,authoritative_fact_scan,PASS
+structural_admission,match,match,not_applicable,authoritative_fact_scan,PASS
+learning,match,match,lookup_match,authoritative_fact_scan,PASS
+duplicate,match,match,lookup_match,authoritative_fact_scan,PASS
+rejection,match,match,lookup_match,authoritative_fact_scan,PASS
+contradiction,match,match,conflict_preserved,authoritative_fact_scan,PASS
+correction,match,match,lookup_match,authoritative_fact_scan,PASS
+concept_admission,match,match,lookup_match,authoritative_fact_scan,PASS
+rollback,match,match,lookup_match,authoritative_fact_scan,PASS
+checkpoint_restore,match,match,lookup_match,authoritative_fact_scan,PASS
+in_place_load,match,match,lookup_match,authoritative_fact_scan,PASS
+cross_component_mutation,match,match,lookup_match,authoritative_fact_scan,PASS
+candidate_dependencies,not_exhaustive,not_exhaustive,not_exhaustive,none,PARTIAL

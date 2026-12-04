@@ -1,0 +1,5 @@
+arrival_per_turn,process_budget,producer_pending_cap,turns,arriving_families,proposals_seen,processed,verified,rejected,max_queue_depth,median_wait_turns,max_wait_turns,duplicate_scheduling,pending_after_drain,result
+1,1,8,12,12,12,12,12,0,1,0,0,0,0,PASS
+2,1,8,12,20,20,20,20,0,9,5,8,0,0,PASS
+2,2,32,12,24,24,24,24,0,2,0,0,0,0,PASS
+4,2,32,12,48,48,48,48,0,26,6,12,0,0,PASS

@@ -1,0 +1,4 @@
+case,result,scope
+alias_writer_rejected_while_target_locked,PASS,independent_process
+old_state_during_interrupted_lock,PASS,complete checkpoint
+lock_released_after_SIGKILL,PASS,alias retry commits complete new checkpoint

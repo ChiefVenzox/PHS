@@ -1,0 +1,6 @@
+binary,run,operations,mode,median_ms,p95_ms,peak_rss_bytes,retention
+phase03_preserved,0,10000,learning,0.010833,2.419500,79036416,PASS
+phase04_preserved,0,10000,learning,0.010875,2.446792,83263488,PASS
+phase04_preserved,1,10000,learning,0.011166,2.451042,80199680,PASS
+phase03_preserved,1,10000,learning,0.010875,2.393375,84361216,PASS
+phase05_current,0,10000,learning,0.011042,2.404334,78938112,PASS

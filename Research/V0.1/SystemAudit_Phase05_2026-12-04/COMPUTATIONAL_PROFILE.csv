@@ -1,0 +1,17 @@
+stage,samples,median_ms,p95_ms,p99_ms,total_ms,scope
+CL_instrumented_total,100,0.2345835,0.259417,0.307125,23.803832000000003,interleaved_same_fixture
+CL_uninstrumented_total,100,0.2321455,0.255042,0.316042,23.621710000000007,interleaved_same_fixture
+complete_response,100,0.016667,0.018708,0.025916,1.699546,interleaved_same_fixture
+decoding,100,0.001209,0.001333,0.001917,0.12520800000000007,interleaved_same_fixture
+grammar_parsing,100,0.002083,0.002292,0.002834,0.2102919999999999,interleaved_same_fixture
+independent_verification,100,0.0028125,0.003875,0.007333,0.3016699999999998,interleaved_same_fixture
+instrumented_total,100,0.016833,0.018875,0.026125,1.7188809999999999,interleaved_same_fixture
+prediction,100,2.05e-05,4.2e-05,4.2e-05,0.002079999999999999,interleaved_same_fixture
+relationship_resolution,100,0.009562,0.010083,0.010334,0.965254,interleaved_same_fixture
+representation_and_parsing,100,0.0040205,0.004917,0.005792,0.41687300000000005,interleaved_same_fixture
+tokenization,100,0.000375,0.000459,0.000541,0.042079000000000026,interleaved_same_fixture
+uninstrumented_total,100,0.016125,0.0175,0.02275,1.6459540000000004,interleaved_same_fixture
+lexical_lookups_inside_parser,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,outside_measured_CV_path
+argument_binding_inside_parser,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,outside_measured_CV_path
+candidate_generation_timing,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,outside_measured_CV_path
+structural_admission_timing,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,NOT_INSTRUMENTED,outside_measured_CV_path

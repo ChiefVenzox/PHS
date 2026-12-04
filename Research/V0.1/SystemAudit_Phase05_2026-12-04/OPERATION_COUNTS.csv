@@ -1,0 +1,14 @@
+operation,count,scope,definition
+fact_array_filter_visits,300,100 instrumented CV asks,incremented at executed call or loop visit
+independent_area_evaluations,200,100 instrumented CV asks,incremented at executed call or loop visit
+reference_pair_resolutions,100,100 instrumented CV asks,incremented at executed call or loop visit
+reference_stores,200,100 instrumented CV asks,incremented at executed call or loop visit
+relation_fact_comparisons,200,100 instrumented CV asks,incremented at executed call or loop visit
+relation_traversals,200,100 instrumented CV asks,incremented at executed call or loop visit
+token_decodes,100,100 instrumented CV asks,incremented at executed call or loop visit
+token_encodes,100,100 instrumented CV asks,incremented at executed call or loop visit
+CL_candidate_rule_visits,3441,100 instrumented CL answers plus 1 observed fact and 10 warmups,incremented at executed call or loop visit
+CL_fact_index_updates,2,100 instrumented CL answers plus 1 observed fact and 10 warmups,incremented at executed call or loop visit
+CL_independent_area_evaluations,222,100 instrumented CL answers plus 1 observed fact and 10 warmups,incremented at executed call or loop visit
+CL_index_resolve_calls,220,100 instrumented CL answers plus 1 observed fact and 10 warmups,incremented at executed call or loop visit
+CL_pattern_application_attempts,6633,100 instrumented CL answers plus 1 observed fact and 10 warmups,incremented at executed call or loop visit
