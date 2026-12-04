@@ -1,0 +1,14 @@
+workload,implementation,iterations_per_sample,samples,median_ms,p95_ms,comparison_scope
+exact_addition,legacy_operator,10000,31,0.361583,0.502625,same_Release_binary_valid_inputs
+exact_addition,checked_helper,10000,31,0.619792,0.729917,same_Release_binary_valid_inputs
+token_encode_decode,legacy_wrapper,200,31,0.37775,0.434834,same_Release_binary_valid_inputs
+token_encode_decode,checked_helper,200,31,0.339125,0.379208,same_Release_binary_valid_inputs
+logical_address,legacy_wrapper,2000,31,0.185834,0.198,same_Release_binary_valid_inputs
+logical_address,checked_helper,2000,31,0.180292,0.196167,same_Release_binary_valid_inputs
+verification,legacy_wrapper,2000,31,0.184541,0.189708,same_Release_binary_valid_inputs
+verification,checked_helper,2000,31,0.182375,0.193666,same_Release_binary_valid_inputs
+exact_addition_failure,checked_helper,10000,31,0.107,0.116,failure_path_separate
+encoding_failure,checked_helper,200,31,0.016792,0.016917,failure_path_separate
+address_failure,checked_helper,2000,31,0.018,0.018042,failure_path_separate
+open_acquire_infer_snapshot,baseline_release,1,31,199.310667,201.174708,separate_Release_binaries_full_process_including_startup_and_file_IO
+open_acquire_infer_snapshot,current_release,1,31,199.299333,201.249542,separate_Release_binaries_full_process_including_startup_and_file_IO
