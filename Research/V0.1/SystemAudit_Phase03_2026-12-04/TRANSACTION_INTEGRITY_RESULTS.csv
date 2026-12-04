@@ -1,0 +1,10 @@
+case,before,after,permitted_change,scope,result
+SA-012 feedback token exhaustion,evidence 1 and reply claimed evidence,evidence 0 and unresolved,none on allocation failure,CL continuous feedback,PASS
+SA-013 evidence capacity,process precondition trap,explicit false and identical snapshot,none on capacity rejection,Core Engine observe,PASS
+SA-014 in-place load,evidence present but induction index empty,evidence and index restored,load replaces full derived state,CL checkpoint load,PASS
+SA-015 invalid version,checksummed version zero accepted,restore throws,none on invalid restore,CL checkpoint validation,PASS
+SA-016 second reference exhaustion,one arena entry and incremented computation,zero arena entries and original counter,none on incomplete consensus,CV answer,PASS
+SA-017 invalid answer shape,checkpoint 1828 to 2524 bytes,checkpoint unchanged and invalidInputShape,none on malformed input,Core Engine answer,PASS
+G injected precommit rejection,NOT RUN before hardening,archive and G unchanged; one rejection audit event,rejection audit event only,Core Engine learn,PASS
+Score intermediate cancellation,source review predicted intermediate overflow; no pre-repair test,exact reduced result,none on unrepresentable result,Core Score checked arithmetic,PASS
+Legacy historical routes,source audit only,unchecked wrappers remain,not established,older CLI and research paths,PARTIAL

@@ -1,0 +1,9 @@
+case,expected,observed,evidence,result
+inclusive_eight_points,92 included with best 100 and 91 excluded,exact boundary matched,LanguagePilotTests.testIndependentMajorityAndEightPointEligibility,PASS
+invalid_score_exclusion,101 and negative excluded,valid 100 selected,SystemAuditTests.testInvalidCandidateScoresCannotWinSelection,PASS
+large_exact_fraction,near values retain eligibility without overflow,exact selection retained,SystemAuditPhase02Tests.testLargeExactFractionEligibilityAtEightPointBoundary,PASS
+candidate_specific_feedback,one rule version receives five confirmations and global score stays unknown,5/5 versioned answer evidence; global nil,LanguagePilotTests.testFiveDistinctAnswerConfirmationsStayCandidateSpecific,PASS
+eligible_development,eligible proposal count equals separate validations,all pending independently verified,LanguagePilotTests.testEligibleProposalsPersistAndReverifySeparately,PASS
+one_slot_queue,each invocation processes next pending proposal,all pending drained with one slot,LanguagePilotTests.testEligibleQueueMakesProgressWithOneSlotPerCall,PASS
+contextual_isolation,ambiguous context abstains and feedback remains candidate specific,native regression passed,ConceptualAbstractionTests.testContextualAmbiguityAndCandidateSpecificFeedback,PASS
+continuous_insertions,prove fairness for unbounded insertion while processing,not executed,bounded fixture only,PARTIAL

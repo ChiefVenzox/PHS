@@ -1,0 +1,7 @@
+operations,mode,valid_observations,duplicates,rejected_inputs,corrections,failed_proposals,restores,rollbacks,active_facts,inactive_facts,unique_compositions,g_id_count,relationship_versions,pending_development,storage_bytes,peak_rss_bytes,median_ms,p95_ms,retention,result
+"100","learning","10","10","10","10","10","1","1","15","10","226","1","1","0","23308","11091968","0.018709","0.111583","PASS","PASS"
+"100","inference_only","0","0","0","0","0","0","0","15","10","226","1","1","0","23309","11091968","0.01675","0.019583","PASS","PASS"
+"1000","learning","100","100","100","100","100","10","1","105","100","1196","1","1","0","115561","14336000","0.010792","0.294042","PASS","PASS"
+"1000","inference_only","0","0","0","0","0","0","0","105","100","1196","1","1","0","115562","14336000","0.009583","0.009958","PASS","PASS"
+"10000","learning","1000","1000","1000","1000","1000","100","10","1005","1000","7941","1","1","0","932413","78839808","0.010709","2.412375","PASS","PASS"
+"10000","inference_only","0","0","0","0","0","0","0","1005","1000","7941","1","1","0","932414","78839808","0.009625","0.009917","PASS","PASS"

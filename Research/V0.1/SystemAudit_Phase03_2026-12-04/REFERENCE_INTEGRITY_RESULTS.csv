@@ -1,0 +1,7 @@
+case,expected,observed,evidence,result
+area_alias_and_reverse,invalid pair rejected,restoration and resolution rejected,SystemAuditTests.testCheckpointFaultsAndReferenceIntegrity,PASS
+partial_allocation,second slot exhaustion leaves no first slot,zero arena entries and unchanged counter,SystemAuditPhase03Tests.testReferenceExhaustionDoesNotLeaveHalfOfAConsensus,PASS
+complete_typed_pair,two references resolve to complete typed results,prior native test passed,SystemAuditTests.testCheckpointFaultsAndReferenceIntegrity,PASS
+conditional_third,run only on unresolved or disagreement and use symmetric majority,prior native tests passed,LanguagePilotTests.testIndependentMajorityAndEightPointEligibility,PASS
+shared_semantic_assumption,agreement does not establish truth,correlated error remains possible,source audit,PARTIAL
+rollback_staleness,all G and CL rollback paths invalidate old references,not exhaustively fault injected,source audit,PARTIAL

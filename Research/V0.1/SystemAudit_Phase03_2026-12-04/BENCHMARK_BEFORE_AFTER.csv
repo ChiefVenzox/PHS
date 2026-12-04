@@ -1,0 +1,17 @@
+workload,phase,iterations,median_ms,p95_ms,checkpoint_bytes,measurement_scope
+cold_restore_observe_answer,before,100,11.441,13.003792,620053,prior Release binary; separate run
+cold_restore_observe_answer,after,100,11.5600835,12.592875,620053,Phase 03 Release binary; same operation sequence
+warm_answer,before,100,0.226583,0.242875,620053,prior Release binary; separate run
+warm_answer,after,100,0.2335,0.250875,620053,Phase 03 Release binary; same operation sequence
+restore_only,before,100,10.419145499999999,10.8735,620053,prior Release binary
+restore_only,after,100,10.6787715,11.142458,620053,Phase 03 Release binary
+observation_only,before,100,0.7394795,0.798833,620053,prior Release binary
+observation_only,after,100,0.750375,0.787667,620053,Phase 03 Release binary
+answer_verification,before,100,0.2393545,0.259291,620053,prior Release binary
+answer_verification,after,100,0.2458745,0.275625,620053,Phase 03 Release binary
+snapshot_serialization,before,100,8.2886255,8.667375,620053,prior Release binary; in-memory only
+snapshot_serialization,after,100,8.3961665,8.640958,620053,Phase 03 Release binary; in-memory only
+checkpoint_write,legacy_Data_write_atomic,100,0.3144585,0.681791,620053,same post-repair process/filesystem; writes existing bytes without validation
+checkpoint_write,staged_validated_rename,100,47.137395999999995,47.975125,620053,same post-repair process/filesystem; includes snapshot plus two restore validations
+structural_admission,before,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,0,no isolated comparable instrumentation
+structural_admission,after,0,NOT_INSTRUMENTED,NOT_INSTRUMENTED,0,no isolated comparable instrumentation

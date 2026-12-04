@@ -1,0 +1,4 @@
+metric,observed,expected,result
+answerable,40,40,PASS
+negative_abstentions,20,20,PASS
+complete_outcomes,56,56,PASS
