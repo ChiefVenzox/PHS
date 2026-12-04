@@ -1,0 +1,3 @@
+phase,iterations,median_ms,p95_ms,checkpoint_bytes,bytes_restored,bytes_serialized,description
+cold_restore_observe_answer,100,11.5280215,11.737375,620053,62005300,0,isolated same-case repetitions
+warm_answer,100,0.231958,0.241791,620053,620053,621333,one persistent engine same question

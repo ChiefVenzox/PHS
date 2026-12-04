@@ -1,11 +1,11 @@
 # Latest PHS V0.1 results
 
-Newest experiment: [Semantic discrimination](SemanticDiscrimination_2026-12-04/TECHNICAL_REPORT.md), executed 2026-12-04.
+Newest research: [System audit Phase 01](SystemAudit_Phase01_2026-12-04/TECHNICAL_REPORT.md), executed 2026-12-04.
 
-- Fresh seal: 40 answerable and 20 negative cases, fixed before implementation.
-- Corrected and SR-C baselines: 9/40. Across three held-out folds, admitted factorial cells: 40/40 correct, zero wrong, 20/20 appropriate abstentions. Ordinary evidence under strict admission: 9/40.
-- Ordinary symbolic control matched every factorial case. Historical EDL challenges: 0/8; corrected EDL retained 58/66; prior SR retained 20/20 and 4/4 abstentions.
-- Release XCTest: 26/26. Complete equivalent operation costs: PARTIAL. Original Δ_PHS: BLOCKED. Stage B/C: NOT RUN.
-- Public rerunning is unavailable while private implementation and checkpoints remain withheld. Publication verification: PASS; evidence commit 14e8ec53afd18577d45ec9580752622b70f7b9646f12b6426169b509f9762e99 verified on remote main.
+- Two confirmed P0 defects were reproduced and repaired privately: conflict bypass through composed/older parser routes and invalid candidate scores above 100%. Native Release XCTest: **30/30**.
+- SD prospective replay: **40/40 answerable**, **20/20 appropriate abstentions**, **56/60 complete outcomes**. The four incomplete cases reject the second observation. Multi-valued relation semantics remain **BLOCKED**; historical results were preserved.
+- Retention: SR **20/20 + 4/4 abstentions**, CA **16/16**, corrected EDL **58/66**. Historical CC14 and CD11 remain **FAIL** on full suite reruns.
+- Phase gates: **3 PASS, 14 PARTIAL, 0 FAIL, 1 BLOCKED, 0 NOT RUN**. Complete operation instrumentation remains PARTIAL. Original Δ_PHS BLOCKED; Stage B/C and Phase 02 NOT RUN.
+- CPU and optional MLX Swift Release builds passed. Public reproduction is unavailable because implementation and checkpoints remain private.
 
-[Technical report](SemanticDiscrimination_2026-12-04/TECHNICAL_REPORT.md) · [gate ledger](SemanticDiscrimination_2026-12-04/RESEARCH_GATES.md) · [per-case results](SemanticDiscrimination_2026-12-04/GENERALIZATION_RESULTS.csv) · [benchmarks](SemanticDiscrimination_2026-12-04/BENCHMARK_RESULTS.csv) · [validation](SemanticDiscrimination_2026-12-04/FINAL_VALIDATION.md) · [all results](RESULTS_INDEX.md)
+[Technical report](SystemAudit_Phase01_2026-12-04/TECHNICAL_REPORT.md) · [gate ledger](SystemAudit_Phase01_2026-12-04/RESEARCH_GATES.md) · [defect summary](SystemAudit_Phase01_2026-12-04/DEFECT_SUMMARY.md) · [benchmark](SystemAudit_Phase01_2026-12-04/BENCHMARK_BEFORE_AFTER.csv) · [operation counts](SystemAudit_Phase01_2026-12-04/OPERATION_COUNTS.csv) · [all results](RESULTS_INDEX.md)
