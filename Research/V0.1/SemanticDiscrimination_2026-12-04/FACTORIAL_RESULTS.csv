@@ -1,0 +1,13 @@
+held_out,evidence,policy,observation_sha256,observation_count,accepted_proposals,rejected_proposals,structural_admissions,answerable_correct,answerable_wrong,answerable_unanswered,negative_abstentions,negative_false_answers,full_outcomes,training_ms,checkpoint_bytes
+"greeted","ordinary","strict","13b5f830702b0076cac9964ae03452e9ebaf11d96fd145bb2c6ada92627948a4","120","0","3","0","9","0","31","20","0","25","74.132750","619737"
+"greeted","ordinary","ordinary","13b5f830702b0076cac9964ae03452e9ebaf11d96fd145bb2c6ada92627948a4","120","3","0","3","40","0","0","20","0","56","85.795708","620373"
+"greeted","contrastive","strict","21476b819869e740dfcc6a1be88ef732e098d9579e176eb2150b83c42266f9f2","120","3","0","3","40","0","0","20","0","56","87.422583","620375"
+"greeted","contrastive","ordinary","21476b819869e740dfcc6a1be88ef732e098d9579e176eb2150b83c42266f9f2","120","3","0","3","40","0","0","20","0","56","95.112917","620375"
+"ownedItem","ordinary","strict","2cd3444a26601e8ce65feabd032d08c2cbb12f255242ba2ae21175412e2256eb","120","0","3","0","9","0","31","20","0","25","84.968500","619637"
+"ownedItem","ordinary","ordinary","2cd3444a26601e8ce65feabd032d08c2cbb12f255242ba2ae21175412e2256eb","120","3","0","3","40","0","0","20","0","56","91.705166","620273"
+"ownedItem","contrastive","strict","2a18ab994575437787cced890b498f4f354b541d2591fceb67d0d7d4245e1f59","120","3","0","3","40","0","0","20","0","56","93.818917","620275"
+"ownedItem","contrastive","ordinary","2a18ab994575437787cced890b498f4f354b541d2591fceb67d0d7d4245e1f59","120","3","0","3","40","0","0","20","0","56","91.070917","620275"
+"writtenWork","ordinary","strict","d586eb7035d861cefbc1401cc0e2aa5bc62908a9163ffcf525149853867bfa8f","120","0","3","0","9","0","31","20","0","25","80.174334","619417"
+"writtenWork","ordinary","ordinary","d586eb7035d861cefbc1401cc0e2aa5bc62908a9163ffcf525149853867bfa8f","120","3","0","3","40","0","0","20","0","56","94.193416","620053"
+"writtenWork","contrastive","strict","24cec25cc762601430b242e845c607411ae63b981bedaaa9624aee24686f12b1","120","3","0","3","40","0","0","20","0","56","93.127875","620055"
+"writtenWork","contrastive","ordinary","24cec25cc762601430b242e845c607411ae63b981bedaaa9624aee24686f12b1","120","3","0","3","40","0","0","20","0","56","90.325667","620055"

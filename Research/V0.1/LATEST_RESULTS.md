@@ -1,12 +1,11 @@
 # Latest PHS V0.1 results
 
-Newest completed experiment: [Semantic role transfer](SemanticRoleTransfer_2026-12-03/TECHNICAL_REPORT.md), executed 2026-12-03.
+Newest experiment: [Semantic discrimination](SemanticDiscrimination_2026-12-04/TECHNICAL_REPORT.md), executed 2026-12-04.
 
-- Fresh sealed answerable: corrected baseline 10/20; repeated A 10/20; diverse B 12/20; contrastive C 20/20. Zero wrong in all conditions.
-- C full expected outcomes: 24/24; appropriate abstentions: 4/4.
-- Prior correct capability retention: 16/16; corrected EDL remains 58/66; historical eight challenges remain 0/8.
-- Release XCTest: 24/24. Original Δ_PHS: BLOCKED. Stage B/C: NOT RUN.
-- Public independent reproduction: unavailable while implementation and checkpoints remain private.
-- Sanitized research publication: PASS; evidence commit 3b218ef2ef08baae58e0182fb68dea476e3c83480781b1f45df5261e31e8c118 verified on remote main.
+- Fresh seal: 40 answerable and 20 negative cases, fixed before implementation.
+- Corrected and SR-C baselines: 9/40. Across three held-out folds, admitted factorial cells: 40/40 correct, zero wrong, 20/20 appropriate abstentions. Ordinary evidence under strict admission: 9/40.
+- Ordinary symbolic control matched every factorial case. Historical EDL challenges: 0/8; corrected EDL retained 58/66; prior SR retained 20/20 and 4/4 abstentions.
+- Release XCTest: 26/26. Complete equivalent operation costs: PARTIAL. Original Δ_PHS: BLOCKED. Stage B/C: NOT RUN.
+- Public rerunning is unavailable while private implementation and checkpoints remain withheld. Publication verification: PENDING.
 
-[Technical report](SemanticRoleTransfer_2026-12-03/TECHNICAL_REPORT.md) · [gate ledger](SemanticRoleTransfer_2026-12-03/RESEARCH_GATES.md) · [per-case results](SemanticRoleTransfer_2026-12-03/GENERALIZATION_RESULTS.csv) · [benchmarks](SemanticRoleTransfer_2026-12-03/BENCHMARK_RESULTS.csv) · [validation](SemanticRoleTransfer_2026-12-03/FINAL_VALIDATION.md) · [all results](RESULTS_INDEX.md)
+[Technical report](SemanticDiscrimination_2026-12-04/TECHNICAL_REPORT.md) · [gate ledger](SemanticDiscrimination_2026-12-04/RESEARCH_GATES.md) · [per-case results](SemanticDiscrimination_2026-12-04/GENERALIZATION_RESULTS.csv) · [benchmarks](SemanticDiscrimination_2026-12-04/BENCHMARK_RESULTS.csv) · [validation](SemanticDiscrimination_2026-12-04/FINAL_VALIDATION.md) · [all results](RESULTS_INDEX.md)

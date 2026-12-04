@@ -1,0 +1,7 @@
+# V0.1 architecture compatibility audit
+
+The study continues inside the existing Swift package and conceptual G under PHS-Evolution. The seven preserved components are PHS-T, PHS-O, PHS-AI, PHS-Sync, PHS-Compute, PHS-Evolution and PHS-Lab. No additional Phi variant, external model, optimizer or new runtime architecture was introduced. Role parsing uses original raw input independently in two areas, complete typed labels, conditional third calculation, two UInt32 result references and the existing symmetric majority route. The approved V0.1 selection, eight-point eligibility, candidate-specific success and 20% exploration code paths were not altered.
+
+Protected SHA-256 values remained: `Core.swift` `cb22678243178b7243cfefdef70acda01135191561551e80d81dbb81bd35349f`; `Directional.swift` `5b6eaee7ad7c0a699b3ba9401aa9a9492c65adb36d4ba05db75e2b4baa5b1aaf`; `ALGORITHM.md` `6e9a6228bfc489c3c50afdb1a7eb43367adeaab6fa0abd243a6a81b811560956`; original handwritten Swift baseline `64cd87342d35943505ada65f9a256489eeb95d7a6460659171485ebd47e99a31`.
+
+Release XCTest passed 26/26, including the preceding 24. The optional MLX Release build and V0.1 GPU assertions passed. An isolated current historical rerun reported CC 11 PASS/2 PARTIAL/1 FAIL and CD 10 PASS/4 PARTIAL/1 FAIL; CC14 and CD11 remain FAIL. The separate 16 prior correct capability cases all passed. These checks support bounded compatibility, not exhaustive preservation of every historical behavior.

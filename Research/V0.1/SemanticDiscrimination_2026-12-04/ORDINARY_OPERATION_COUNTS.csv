@@ -1,0 +1,13 @@
+held_out,evidence,policy,text_units,pattern_comparisons,lexical_lookups,argument_binding_attempts,candidate_evaluations,relation_traversals,verification_executions,structural_admission_checks,bytes_serialized,bytes_restored
+"greeted","ordinary","strict","42945","2604","0","0","112","112","224","21","1043","1043"
+"greeted","ordinary","ordinary","114625","4102","665","665","518","308","1036","21","2422","2422"
+"greeted","contrastive","strict","114625","4102","665","665","518","308","1036","21","2422","2422"
+"greeted","contrastive","ordinary","114625","4102","665","665","518","308","1036","21","2422","2422"
+"ownedItem","ordinary","strict","42945","2604","0","0","112","112","224","21","1043","1043"
+"ownedItem","ordinary","ordinary","114555","4102","665","665","518","308","1036","21","2422","2422"
+"ownedItem","contrastive","strict","114555","4102","665","665","518","308","1036","21","2422","2422"
+"ownedItem","contrastive","ordinary","114555","4102","665","665","518","308","1036","21","2422","2422"
+"writtenWork","ordinary","strict","42945","2604","0","0","112","112","224","21","1043","1043"
+"writtenWork","ordinary","ordinary","114065","4102","665","665","518","308","1036","21","2422","2422"
+"writtenWork","contrastive","strict","114065","4102","665","665","518","308","1036","21","2422","2422"
+"writtenWork","contrastive","ordinary","114065","4102","665","665","518","308","1036","21","2422","2422"

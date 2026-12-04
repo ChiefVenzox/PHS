@@ -1,0 +1,13 @@
+model,cases,correct,wrong_or_unanswered
+"greeted-contrastive-ordinary","60","60","0"
+"greeted-contrastive-strict","60","60","0"
+"greeted-ordinary-ordinary","60","60","0"
+"greeted-ordinary-strict","60","29","31"
+"ownedItem-contrastive-ordinary","60","60","0"
+"ownedItem-contrastive-strict","60","60","0"
+"ownedItem-ordinary-ordinary","60","60","0"
+"ownedItem-ordinary-strict","60","29","31"
+"writtenWork-contrastive-ordinary","60","60","0"
+"writtenWork-contrastive-strict","60","60","0"
+"writtenWork-ordinary-ordinary","60","60","0"
+"writtenWork-ordinary-strict","60","29","31"
