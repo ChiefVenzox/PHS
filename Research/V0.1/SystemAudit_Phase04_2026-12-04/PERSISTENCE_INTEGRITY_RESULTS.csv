@@ -1,0 +1,8 @@
+case,result,scope
+baseline_vs_reused_exact_bytes,PASS,100 interleaved saves each mode on identical checkpoint
+readback_equals_validated_snapshot,PASS,every optimized save compared all committed bytes
+restoration_after_save,PASS,every target restored after each save
+injected_partial_write,PASS,native fault test preserved prior target
+injected_validation_or_replacement_failure,PASS,native fault test preserved prior target
+concurrent_same_target,PASS,native lock test rejected second writer
+power_loss_durability,NOT_RUN,process tests do not establish power loss

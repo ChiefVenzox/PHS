@@ -1,0 +1,6 @@
+group,change,median_ms,p95_ms,byte_equivalence,integrity_evidence,decision
+A,repeat full restore of exact readback bytes,53.2745415,62.123042,PASS,previous Phase 03 algorithm and same-byte comparison,CONTROL
+B,reuse validated immutable bytes after exact readback equality,31.6315625,35.335625,PASS,restored roundtrip plus fault and interruption tests,RETAIN_IF_ALL_GATES_PASS
+C,allocation or copy rewrite,NOT_RUN,NOT_RUN,NOT_RUN,no isolated safe proposal,NOT_RUN
+D,index rewrite,NOT_RUN,NOT_RUN,NOT_RUN,no equivalent independent verification proof,NOT_RUN
+E,combined changes,NOT_RUN,NOT_RUN,NOT_RUN,only group B implemented,NOT_RUN

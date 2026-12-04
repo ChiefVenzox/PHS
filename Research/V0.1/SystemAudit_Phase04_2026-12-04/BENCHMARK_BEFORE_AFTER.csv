@@ -1,0 +1,4 @@
+group,workload,samples,median_ms,p95_ms,p99_ms,total_ms,scope
+A_repeated_restore,validated_checkpoint_save,100,53.2745415,62.123042,78.967958,5447.661788999999,interleaved_same_binary_and_checkpoint
+B_validated_byte_reuse,validated_checkpoint_save,100,31.6315625,35.335625,39.238416,3226.5485419999995,interleaved_same_binary_and_checkpoint
+Phase03_preserved_binary,validated_checkpoint_save,100,50.5564375,NOT_RECORDED,NOT_RECORDED,NOT_RECORDED,separate_preoptimization_run

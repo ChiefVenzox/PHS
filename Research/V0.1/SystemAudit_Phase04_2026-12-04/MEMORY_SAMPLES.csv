@@ -1,0 +1,7 @@
+operations,mode,live_rss_bytes,peak_rss_bytes,active_facts,inactive_facts,compositions,checkpoint_bytes,meaning
+100,learning,11272192,11272192,15,10,226,23385,live_resident_is_process_wide_not_object_ownership
+100,inference_only,11321344,11321344,15,10,226,23386,live_resident_is_process_wide_not_object_ownership
+1000,learning,14565376,14565376,105,100,1196,115638,live_resident_is_process_wide_not_object_ownership
+1000,inference_only,14565376,14565376,105,100,1196,115639,live_resident_is_process_wide_not_object_ownership
+10000,learning,71745536,76136448,1005,1000,7941,932490,live_resident_is_process_wide_not_object_ownership
+10000,inference_only,71745536,76136448,1005,1000,7941,932491,live_resident_is_process_wide_not_object_ownership

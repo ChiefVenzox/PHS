@@ -1,0 +1,7 @@
+id,status,phase04_disposition
+SA-002,BLOCKED,live_cardinality_mathematics_unestablished
+SA-009,OPEN,legacy_unchecked_rational_operators_remain
+SA-010,OPEN,legacy_timestamp_and_route_wrappers_remain
+SA-011,OPEN,legacy_token_encoding_failure_status_remains_opaque
+SA-012_to_SA-017,FIXED,prior_repairs_retained_by_native_regressions
+candidate_scheduling,PREVENTIVE,older_pending_proposals_scheduled_before_new_arrivals

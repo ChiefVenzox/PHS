@@ -1,0 +1,16 @@
+capability,result,measured,scope
+Release_XCTest,PASS,57/57,full_native_suite_after_final_source_change
+historical_PHCL,PASS,90/90,restore_semantic_roundtrip_continued_learning
+SD_answerable,PASS,40/40,isolated_discrimination_checkpoint
+SD_abstention,PASS,20/20,isolated_discrimination_checkpoint
+SD_complete,PASS,56/60,existing_cardinality_limit
+SR_answerable,PASS,20/20,historical_regression
+SR_abstention,PASS,4/4,historical_regression
+CA,PASS,16/16,historical_regression
+corrected_EDL,PASS,58/66,historical_regression
+isolated_cardinality_observations,PASS,20/20,experimental_ledger_only
+isolated_cardinality_answers,PASS,20/20,experimental_ledger_only
+live_cardinality,BLOCKED,NOT_RUN,mathematics_unestablished
+historical_CC14,FAIL,NOT_RUN_THIS_PHASE,historical_failure_retained
+historical_CD11,FAIL,NOT_RUN_THIS_PHASE,historical_failure_retained
+original_delta_PHS,BLOCKED,NOT_RUN,mathematics_unestablished

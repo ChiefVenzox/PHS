@@ -1,0 +1,4 @@
+workload,cpu_ms_median,mlx_ms_median,equivalence,status,reason
+symbolic_CV_answer,0.0147915,NOT_RUN,NOT_APPLICABLE,NOT_RUN,MLX_has_no_equivalent_symbolic_kernel
+structural_CL_answer,0.2445625,NOT_RUN,NOT_APPLICABLE,NOT_RUN,MLX_has_no_equivalent_symbolic_kernel
+numerical_equivalent_workload,NOT_RUN,NOT_RUN,NOT_ESTABLISHED,NOT_RUN,no_justified_numerical_workload_in_phase

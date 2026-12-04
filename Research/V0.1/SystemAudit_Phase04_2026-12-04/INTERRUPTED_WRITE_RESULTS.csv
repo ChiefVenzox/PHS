@@ -1,0 +1,6 @@
+stage,child_exit,restored,committed_version,temporary_files,result
+beforeSerialization,SIGKILL,true,old,0,PASS
+duringTemporaryWrite,SIGKILL,true,old,1,PASS
+afterTemporaryWrite,SIGKILL,true,old,1,PASS
+beforeReplacement,SIGKILL,true,old,1,PASS
+afterReplacement,SIGKILL,true,new,0,PASS
