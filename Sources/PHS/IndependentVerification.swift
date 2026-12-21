@@ -185,11 +185,11 @@ func nvIntegrated(_ candidates: [NVCandidate], training: [NVExample],
     var tokenizer = Tokenizer()
     for row in validation {
         let text = row.original.map(String.init).joined()
-        let ids = tokenizer.encode(text, learn: false)
-        guard tokenizer.decode(ids) == text,
+        guard let ids = tokenizer.encodeChecked(text, learn: false),
+              tokenizer.decodeChecked(ids) == text,
               ids.allSatisfy({ id in
-                  let packed = tokenizer.conversion(id)
-                  let check = tokenizer.verify(packed, expected: id)
+                  guard let packed = tokenizer.conversionChecked(id),
+                        let check = tokenizer.verifyChecked(packed, expected: id) else { return false }
                   return !check.third && check.value == packed
               }) else { return ([:], nil) }
     }

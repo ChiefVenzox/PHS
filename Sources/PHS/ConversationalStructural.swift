@@ -410,7 +410,7 @@ final class CLRuntime {
               Set(state.rules.map(\.id)).count == state.rules.count,
               state.rules.allSatisfy({ $0.generation <= state.structuralGeneration &&
                   $0.validationCorrect <= $0.validationTotal && $0.validationTotal >= 2 &&
-                  ($0.cohort ?? 0) >= 0 }),
+                  ($0.cohort ?? 0) >= 0 && ($0.version ?? 1) >= 1 }),
               state.continuous == nil || (state.continuous!.interactions.count <= 100_000 &&
                   state.continuous!.exploredProposals >= 0 && state.continuous!.evidenceRevision >= 0 &&
                   state.continuous!.capabilityCount >= 0 &&
@@ -696,6 +696,9 @@ final class CLRuntime {
         return current
     }
     func answer(_ raw: String) -> CVReply {
+        // Authoritative facts can change through the shared CVEngine without a CL wrapper.
+        firstIndex = CLFactIndex(conversation.facts)
+        secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
         let context = state.continuous?.context
         let applicable = matchedRules(raw, kind: .question)
         let rate = APolicy().rate(mode: conversation.state.development,
@@ -808,13 +811,19 @@ final class CLRuntime {
         let split: CLSplit = prior % 5 < 3 ? .train : .validation
         let cohort = prior / 5
         let example = CLExample(kind: kind, split: split, raw: pending.raw, label: label, cohort: cohort)
-        guard addEvidence(example) else { return missing("feedback cannot be recorded as evidence") }
+        guard conversation.state.development, state.evidence.count < 100_000 else {
+            return missing("feedback cannot be recorded as evidence")
+        }
         var factReply: CVReply? = nil
         if kind == .fact {
             factReply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                                 object: label.last, source: pending.raw,
                                                 provenance: correction ? "user-correction-via-interaction" : "user-confirmed-meaning",
                                                 correction: correction)
+            if factReply?.status == "unresolved" { return missing(factReply?.text ?? "typed learning failed") }
+        }
+        guard addEvidence(example) else { return missing("feedback cannot be recorded as evidence") }
+        if kind == .fact {
             firstIndex = CLFactIndex(conversation.facts)
             secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
             var cc = state.continuous ?? CCState()
@@ -1007,6 +1016,8 @@ final class CLRuntime {
             let restored = try CLRuntime(restoring: Data(contentsOf: URL(fileURLWithPath: String(line.dropFirst(6)))))
             conversation = restored.conversation; state = restored.state
             firstIndex = restored.firstIndex; secondIndex = restored.secondIndex
+            evidenceBuckets = restored.evidenceBuckets
+            lastTrace = nil
             return (CVReply(text: "structural state loaded", status: "loaded", packed: nil, third: false,
                             prediction: .from(correct: 0, total: 0)), false)
         }

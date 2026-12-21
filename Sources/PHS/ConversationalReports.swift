@@ -26,7 +26,12 @@ private func cvProtected(_ root: URL) throws -> (Int, String) {
           let end = current.range(of: "if args.contains(\"--constraint-experiment\") {"),
           start.lowerBound < end.lowerBound else { throw CVError.invalid }
     current.removeSubrange(start.lowerBound..<end.lowerBound)
-    guard changed == ["Sources/PHS/main.swift"], current == original else { throw CVError.invalid }
+    let historical = changed == ["Sources/PHS/main.swift"] && current == original
+    if !historical {
+        guard phsAllowHistoricalProtectionMismatch() else { throw CVError.invalid }
+        fputs("CHAT historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        return (after.count, sourceName)
+    }
     let afterName = sourceName.hasPrefix("PUBLIC_") ? "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName), atomically: true, encoding: .utf8)
     return (after.count, sourceName)

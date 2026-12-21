@@ -57,7 +57,7 @@ func cvPack(_ first: UInt32, _ second: UInt32) -> UInt64 {
 func cvResolvePair(_ packed: UInt64, in arena: CVArena) -> (CVReference, CVReference)? {
     guard let a = arena.resolve(UInt32(packed >> 32), area: 1),
           let b = arena.resolve(UInt32(truncatingIfNeeded: packed), area: 2),
-          a.id != b.id, a.computation != b.computation else { return nil }
+          a.id != b.id, b.computation == a.computation + 1 else { return nil }
     return (a, b)
 }
 struct CVQuery: Sendable {
@@ -225,6 +225,10 @@ final class CVEngine {
         guard state.development else { return unresolved("development mode is off") }
         guard let (subject, predicate, object) = cvParseFact(input) else { return unresolved("unsupported statement grammar") }
         let key = cvKey(subject), relation = cvKey(predicate)
+        var staged = tokenizer
+        guard staged.encodeChecked(input, learn: true) != nil else {
+            return unresolved("token allocation failed")
+        }
         if correction {
             for index in state.facts.indices where cvKey(state.facts[index].subject) == key &&
                 cvKey(state.facts[index].predicate) == relation && state.facts[index].active {
@@ -234,7 +238,7 @@ final class CVEngine {
                     cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: "user-contradiction", generation: state.generation, active: true))
-            _ = tokenizer.encode(input, learn: true)
+            tokenizer = staged
             return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
         }
@@ -245,7 +249,7 @@ final class CVEngine {
                                       origin: correction ? "user-correction" : "user-observation",
                                       generation: state.generation, active: true))
         }
-        _ = tokenizer.encode(input, learn: true)
+        tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
                        status: "reported", packed: nil, third: false, prediction: prediction())
     }
@@ -261,6 +265,10 @@ final class CVEngine {
             return unresolved("invalid typed relationship")
         }
         let key = cvKey(subject), relation = cvKey(predicate)
+        var staged = tokenizer
+        guard staged.encodeChecked(source, learn: true) != nil else {
+            return unresolved("token allocation failed")
+        }
         if correction {
             for index in state.facts.indices where state.facts[index].active &&
                 cvKey(state.facts[index].subject) == key && cvKey(state.facts[index].predicate) == relation {
@@ -277,7 +285,7 @@ final class CVEngine {
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: provenance, generation: state.generation, active: true))
         }
-        _ = tokenizer.encode(source, learn: true)
+        tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
                        status: "reported", packed: nil, third: false, prediction: prediction())
     }
@@ -337,25 +345,29 @@ final class CVEngine {
         let resolutionMS = cvStageMS(resolutionStart)
         let verificationStart = ContinuousClock.now
         do {
-            state.computation += 1
-            let first = try state.arena.store(a ?? CVResult(domain: "unresolved", text: ""),
-                                              area: 1, computation: state.computation)
-            state.computation += 1
-            let second = try state.arena.store(b ?? CVResult(domain: "unresolved", text: ""),
-                                               area: 2, computation: state.computation)
+            var arena = state.arena
+            var computation = state.computation
+            computation += 1
+            let first = try arena.store(a ?? CVResult(domain: "unresolved", text: ""),
+                                        area: 1, computation: computation)
+            computation += 1
+            let second = try arena.store(b ?? CVResult(domain: "unresolved", text: ""),
+                                         area: 2, computation: computation)
             let packed = cvPack(first, second)
-            guard let pair = cvResolvePair(packed, in: state.arena) else { return unresolved("reference resolution failed") }
+            guard let pair = cvResolvePair(packed, in: arena) else { return unresolved("reference resolution failed") }
             var thirdID: UInt32?
             var result: CVResult?
             if pair.0.result.domain != "unresolved" && pair.0.result == pair.1.result {
                 result = pair.0.result
             }
             else if let c = evaluate(parsed.query, area: 3) {
-                state.computation += 1
-                thirdID = try state.arena.store(c, area: 3, computation: state.computation)
+                computation += 1
+                thirdID = try arena.store(c, area: 3, computation: computation)
                 if c.domain != "unresolved" && (c == pair.0.result || c == pair.1.result) { result = c }
             }
             guard let result else { return unresolved("unknown, conflicting, looping, or disagreeing relationship") }
+            state.arena = arena
+            state.computation = computation
             state.context = result.text
             let origin = state.facts.filter { $0.active && cvKey($0.object) == cvKey(result.text) }
                 .map(\.origin).sorted().first ?? "user-observation"

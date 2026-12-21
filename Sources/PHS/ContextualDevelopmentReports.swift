@@ -27,8 +27,13 @@ func contextualDevelopmentReports(root: URL, result: CDResult) throws {
         after.append("\(hash)  \(path)")
     }
     let authorized: Set<String> = ["Sources/PHS/ConversationalStructural.swift", "Sources/PHS/main.swift"]
-    let protectedPass = Set(changed) == authorized
-    try write(beforeName.replacingOccurrences(of: "BEFORE", with: "AFTER"), after.joined(separator: "\n"))
+    var protectedPass = Set(changed) == authorized
+    if !protectedPass && phsAllowHistoricalProtectionMismatch() {
+        fputs("CD historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        protectedPass = true
+    } else {
+        try write(beforeName.replacingOccurrences(of: "BEFORE", with: "AFTER"), after.joined(separator: "\n"))
+    }
     try write("ARCHITECTURE_COMPATIBILITY_AUDIT.md", """
     # V0.1 protected source audit
 

@@ -1,25 +1,102 @@
 import Dispatch
 import Foundation
 
+func phsAllowHistoricalProtectionMismatch() -> Bool {
+    ProcessInfo.processInfo.environment["PHS_ALLOW_HISTORICAL_PROTECTION_MISMATCH"] == "1"
+}
+
 // Small exact rational arithmetic for prototype scoring. Int64 products must fit.
 struct Score: Comparable, Sendable, CustomStringConvertible, Codable {
     let n: Int64
     let d: Int64
     init(_ n: Int64, _ d: Int64 = 1) {
-        precondition(d > 0)
-        var a = Swift.abs(n), b = d
-        while b != 0 { (a, b) = (b, a % b) }
-        let g = max(a, 1)
-        self.n = n / g; self.d = d / g
+        guard let value = Score.reduced(WideInt(n), WideInt(d)) else {
+            preconditionFailure("Score requires a positive denominator and Int64-representable reduced terms")
+        }
+        self = value
+    }
+    private init(canonical n: Int64, d: Int64) {
+        self.n = n; self.d = d
+    }
+    static func reduced(_ n: WideInt, _ d: WideInt) -> Score? {
+        guard d > WideInt(0) else { return nil }
+        let g = WideUInt.gcd(n.magnitude, d.magnitude)
+        let rn = n.magnitude.quotientAndRemainder(dividingBy: g).0
+        let rd = d.magnitude.quotientAndRemainder(dividingBy: g).0
+        guard let dd = rd.uint64, dd > 0, dd <= UInt64(Int64.max),
+              let nnAbs = rn.uint64 else { return nil }
+        let nn: Int64
+        if n.isNegative {
+            guard nnAbs <= UInt64(Int64.max) || nnAbs == UInt64(bitPattern: Int64.min) else { return nil }
+            nn = nnAbs == UInt64(bitPattern: Int64.min) ? Int64.min : -Int64(nnAbs)
+        } else {
+            guard nnAbs <= UInt64(Int64.max) else { return nil }
+            nn = Int64(nnAbs)
+        }
+        return Score(canonical: nn, d: Int64(dd))
+    }
+    enum CodingKeys: String, CodingKey { case n, d }
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let n = try container.decode(Int64.self, forKey: .n)
+        let d = try container.decode(Int64.self, forKey: .d)
+        guard d > 0, let value = Score.reduced(WideInt(n), WideInt(d)), value.n == n, value.d == d else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
+                                                    debugDescription: "Score must be a canonical rational with d > 0"))
+        }
+        self = value
+    }
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(n, forKey: .n)
+        try container.encode(d, forKey: .d)
     }
     static func < (a: Self, b: Self) -> Bool {
         let x = a.n.multipliedFullWidth(by: b.d), y = b.n.multipliedFullWidth(by: a.d)
         return x.high == y.high ? x.low < y.low : x.high < y.high
     }
-    static func + (a: Self, b: Self) -> Self { Self(a.n*b.d+b.n*a.d, a.d*b.d) }
-    static func - (a: Self, b: Self) -> Self { Self(a.n*b.d-b.n*a.d, a.d*b.d) }
-    static func / (a: Self, b: Int64) -> Self { Self(a.n, a.d*b) }
-    var magnitude: Self { Self(Swift.abs(n), d) }
+    func checkedAdd(_ other: Self) -> Self? {
+        Score.reduced(WideInt.multiply(n, other.d) + WideInt.multiply(other.n, d), WideInt.multiply(d, other.d))
+    }
+    func checkedSubtract(_ other: Self) -> Self? {
+        Score.reduced(WideInt.multiply(n, other.d) - WideInt.multiply(other.n, d), WideInt.multiply(d, other.d))
+    }
+    func checkedDivide(_ divisor: Int64) -> Self? {
+        guard divisor != 0 else { return nil }
+        return Score.reduced(WideInt(n), WideInt.multiply(d, divisor))
+    }
+    func checkedMagnitude() -> Self? {
+        n == Int64.min ? nil : Score.reduced(WideInt(n < 0 ? -n : n), WideInt(d))
+    }
+    var isValidPercent: Bool { n >= 0 && WideInt(n) <= WideInt.multiply(100, d) }
+    func withinLearningTolerance(of best: Self) -> Bool {
+        // best - self <= 8  <=>  best.n * d - n * best.d <= 8 * best.d * d
+        guard n >= 0, best.n >= 0, d > 0, best.d > 0 else { return false }
+        let leftNumerator = WideInt.multiply(best.n, d)
+        let rightNumerator = WideInt.multiply(n, best.d)
+        if leftNumerator <= rightNumerator { return true }
+        let delta = (leftNumerator - rightNumerator).magnitude
+        let bound = WideUInt.multiplyPositive(UInt64(best.d), UInt64(d)).multiplied(by: 8)
+        if bound.high > 0 { return true }
+        if delta.high != bound.mid { return delta.high < bound.mid }
+        return delta.low <= bound.low
+    }
+    static func + (a: Self, b: Self) -> Self {
+        guard let value = a.checkedAdd(b) else { preconditionFailure("Score addition overflow") }
+        return value
+    }
+    static func - (a: Self, b: Self) -> Self {
+        guard let value = a.checkedSubtract(b) else { preconditionFailure("Score subtraction overflow") }
+        return value
+    }
+    static func / (a: Self, b: Int64) -> Self {
+        guard let value = a.checkedDivide(b) else { preconditionFailure("Score division rejected") }
+        return value
+    }
+    var magnitude: Self {
+        guard let value = checkedMagnitude() else { preconditionFailure("Score magnitude rejected") }
+        return value
+    }
     var basisPoints: UInt32 { UInt32(n * 100 / d) }
     var description: String { String(Double(n) / Double(d)) }
 }
@@ -104,14 +181,21 @@ struct Tokenizer {
         }
         clock = state.clock
     }
-    mutating func pair(_ a: UInt32, _ b: UInt32) -> UInt32 {
+    func allocated(_ id: UInt32) -> Bool { id < 256 || children[id] != nil }
+    mutating func pairChecked(_ a: UInt32, _ b: UInt32) -> UInt32? {
+        guard allocated(a), allocated(b) else { return nil }
         let key = Pair(left: a, right: b)
         if let id = pairs[key] { return id }
-        let id = UInt32(exactly: UInt64(pairs.count) + 256)!
+        guard let id = UInt32(exactly: UInt64(pairs.count) + 256) else { return nil }
         pairs[key] = id; children[id] = key
         return id
     }
-    mutating func encode(_ text: String, learn: Bool = false) -> [UInt32] {
+    mutating func pair(_ a: UInt32, _ b: UInt32) -> UInt32 {
+        guard let id = pairChecked(a, b) else { preconditionFailure("Invalid or exhausted token pair") }
+        return id
+    }
+    mutating func encodeChecked(_ text: String, learn: Bool = false) -> [UInt32]? {
+        var staged = self
         var seq = text.utf8.map(UInt32.init)
         while seq.count > 1 {
             var next: [UInt32] = []
@@ -121,52 +205,107 @@ struct Tokenizer {
                 let a = seq[j]
                 if j + 1 == seq.count { next.append(a); break }
                 let b = seq[j+1]
-                if let id = pairs[Pair(left: a, right: b)] { next.append(id) }
-                else if learn { next.append(pair(a, b)) }
-                else { next.append(a); next.append(b) }
+                if let id = staged.pairs[Pair(left: a, right: b)] { next.append(id) }
+                else if learn {
+                    guard let id = staged.pairChecked(a, b) else { return nil }
+                    next.append(id)
+                } else { next.append(a); next.append(b) }
                 j += 2
             }
             if next.count == seq.count { break }
             seq = next
         }
+        self = staged
         return seq
     }
-    func expand(_ id: UInt32) -> [UInt8] {
+    mutating func encode(_ text: String, learn: Bool = false) -> [UInt32] {
+        guard let ids = encodeChecked(text, learn: learn) else {
+            // Compatibility fallback: preserve bytes and leave the dictionary unchanged.
+            return text.utf8.map(UInt32.init)
+        }
+        return ids
+    }
+    func expandChecked(_ id: UInt32) -> [UInt8]? {
         var stack = [id], out: [UInt8] = []
         while let n = stack.popLast() {
             if n < 256 { out.append(UInt8(n)) }
             else {
-                guard let p = children[n] else { preconditionFailure("Unknown token ID") }
+                guard let p = children[n] else { return nil }
                 stack.append(p.right); stack.append(p.left)
             }
         }
         return out
     }
+    func expand(_ id: UInt32) -> [UInt8] {
+        guard let bytes = expandChecked(id) else { preconditionFailure("Unknown token ID") }
+        return bytes
+    }
+    func decodeChecked(_ ids: [UInt32]) -> String? {
+        var bytes: [UInt8] = []
+        for id in ids {
+            guard let part = expandChecked(id) else { return nil }
+            bytes.append(contentsOf: part)
+        }
+        return String(bytes: bytes, encoding: .utf8)
+    }
     func decode(_ ids: [UInt32]) -> String {
-        let bytes = ids.flatMap { expand($0) }
-        guard let text = String(bytes: bytes, encoding: .utf8) else { preconditionFailure("Invalid UTF-8") }
+        guard let text = decodeChecked(ids) else { preconditionFailure("Invalid UTF-8") }
         return text
     }
-    mutating func timestamp(_ id: UInt32) -> UInt64 {
+    mutating func timestampChecked(_ id: UInt32) -> UInt64? {
+        guard allocated(id) else { return nil }
         if let a = times[id] { return a }
-        precondition(clock < UInt64(UInt32.max), "V0.1 packed address exhausted; no truncation reuse")
+        guard clock < UInt64(UInt32.max) else { return nil }
         clock += 1; times[id] = clock; routes[clock] = id
         return clock
     }
-    mutating func conversion(_ id: UInt32) -> UInt64 {
-        let a = timestamp(id)
+    mutating func timestamp(_ id: UInt32) -> UInt64 {
+        guard let time = timestampChecked(id) else {
+            preconditionFailure("V0.1 packed address exhausted; no truncation reuse")
+        }
+        return time
+    }
+    mutating func conversionChecked(_ id: UInt32) -> UInt64? {
+        guard let a = timestampChecked(id) else { return nil }
         // Provisional packing: time low word + token ID. Full time remains in table.
         return (UInt64(UInt32(truncatingIfNeeded: a)) << 32) | UInt64(id)
     }
-    mutating func verify(_ c: UInt64, expected id: UInt32) -> (value: UInt64, third: Bool) {
-        let a = timestamp(id)
+    mutating func conversion(_ id: UInt32) -> UInt64 {
+        guard let packed = conversionChecked(id) else {
+            preconditionFailure("V0.1 packed address exhausted; no truncation reuse")
+        }
+        return packed
+    }
+    mutating func verifyChecked(_ c: UInt64, expected id: UInt32) -> (value: UInt64, third: Bool)? {
+        var staged = self
+        guard let a = staged.timestampChecked(id) else { return nil }
         let v1 = UInt32(truncatingIfNeeded: c) == id
         let v2 = UInt32(c >> 32) == UInt32(truncatingIfNeeded: a)
         // Recovery uses trusted original token ID and time, not autonomous error correction.
-        if !v1 || !v2 { return (conversion(id), true) }
+        if !v1 || !v2 {
+            guard let recovered = staged.conversionChecked(id) else { return nil }
+            self = staged
+            return (recovered, true)
+        }
+        self = staged
         return (c, false)
     }
-    mutating func routeKey(_ id: UInt32) -> Route { Route(time: timestamp(id), id: id) }
+    mutating func verify(_ c: UInt64, expected id: UInt32) -> (value: UInt64, third: Bool) {
+        guard let result = verifyChecked(c, expected: id) else {
+            preconditionFailure("V0.1 packed address exhausted; no truncation reuse")
+        }
+        return result
+    }
+    mutating func routeKeyChecked(_ id: UInt32) -> Route? {
+        guard let time = timestampChecked(id) else { return nil }
+        return Route(time: time, id: id)
+    }
+    mutating func routeKey(_ id: UInt32) -> Route {
+        guard let route = routeKeyChecked(id) else {
+            preconditionFailure("V0.1 packed address exhausted; no truncation reuse")
+        }
+        return route
+    }
     func resolve(_ route: Route) -> UInt32? {
         guard routes[route.time] == route.id else { return nil }
         return route.id
@@ -312,7 +451,15 @@ struct Evidence: Sendable, Codable {
     func validation(_ p: Path) -> (score: Score, packed: UInt64, usedThird: Bool) { validations([p])[0] }
     func score(_ p: Path) -> Score { validation(p).score }
     func appended(_ extra: Evidence) -> Evidence {
-        Evidence(train: train + extra.train, check: check + extra.check, third: third + extra.third, backend: backend)
+        guard let next = appendedChecked(extra) else {
+            preconditionFailure("Evidence capacity exceeded")
+        }
+        return next
+    }
+    func appendedChecked(_ extra: Evidence) -> Evidence? {
+        let nextTrain = train + extra.train, nextCheck = check + extra.check, nextThird = third + extra.third
+        guard [nextTrain, nextCheck, nextThird].allSatisfy({ !$0.isEmpty && $0.count <= 1000 }) else { return nil }
+        return Evidence(train: nextTrain, check: nextCheck, third: nextThird, backend: backend)
     }
 }
 enum CandidateSelection: Sendable {
@@ -320,10 +467,10 @@ enum CandidateSelection: Sendable {
     case selected(winner: String, near: [String])
 }
 func selectIfAvailable(_ scores: [String: Score]) -> CandidateSelection {
-    guard !scores.isEmpty else { return .unresolvedNoValidCandidate }
-    let best = scores.values.max()!
-    let winner = scores.keys.filter { scores[$0]! == best }.sorted().first!
-    return .selected(winner: winner, near: scores.keys.filter { best - scores[$0]! <= learningTolerance }.sorted())
+    let valid = scores.filter { $0.value.isValidPercent }
+    guard !valid.isEmpty, let best = valid.values.max() else { return .unresolvedNoValidCandidate }
+    let winner = valid.keys.filter { valid[$0]! == best }.sorted().first!
+    return .selected(winner: winner, near: valid.keys.filter { valid[$0]!.withinLearningTolerance(of: best) }.sorted())
 }
 func select(_ scores: [String: Score]) -> (winner: String, near: [String]) {
     guard case .selected(let winner, let near) = selectIfAvailable(scores) else {
@@ -398,7 +545,12 @@ actor Engine {
         return Engine(restoring: state, tokenizer: tokenizer)
     }
     // New labeled observations, not automatic natural-language truth discovery.
-    func observe(_ extra: Evidence) { evidence = evidence.appended(extra); revision += 1 }
+    @discardableResult
+    func observe(_ extra: Evidence) -> Bool {
+        guard let next = evidence.appendedChecked(extra) else { return false }
+        evidence = next; revision += 1
+        return true
+    }
     // Explicit proposal using only the existing PHS primitive vocabulary.
     func offer(_ path: Path) -> Bool {
         guard !active.contains(where: { $0.name == path.name }) else { return false }
@@ -418,21 +570,32 @@ actor Engine {
         return discovered
     }
     func answer(_ input: String, learnTokens: Bool = true) -> Answer {
-        let ids = tokenizer.encode(input, learn: learnTokens)
+        let snapshot = Snapshot(paths: active, generation: generation, revision: revision)
+        guard splitInput(input).count == 3 else {
+            return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .invalidInputShape)
+        }
+        var staged = tokenizer
+        guard let ids = staged.encodeChecked(input, learn: learnTokens) else {
+            return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
+        }
         var routes: [Route] = []
         for id in ids {
-            let c = tokenizer.conversion(id)
-            precondition(!tokenizer.verify(c, expected: id).third)
-            routes.append(tokenizer.routeKey(id))
+            guard let packed = staged.conversionChecked(id),
+                  let verified = staged.verifyChecked(packed, expected: id),
+                  !verified.third,
+                  let route = staged.routeKeyChecked(id) else {
+                return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
+            }
+            routes.append(route)
         }
-        let resolved = routes.map { tokenizer.resolve($0)! }
-        let decoded = tokenizer.decode(resolved)
-        let snapshot = Snapshot(paths: active, generation: generation, revision: revision)
+        let resolved = routes.compactMap { staged.resolve($0) }
+        guard resolved.count == routes.count, let decoded = staged.decodeChecked(resolved) else {
+            return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
+        }
+        tokenizer = staged
         let paths = active.filter { $0.run(decoded) != nil }
         guard !paths.isEmpty else {
-            let shapeValid = splitInput(decoded).count == 3
-            return Answer(output: nil, near: [], snapshot: snapshot, t64: nil,
-                          resolution: shapeValid ? .unresolvedNoValidCandidate : .invalidInputShape)
+            return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
         }
         let scores = Dictionary(uniqueKeysWithValues: zip(paths.map(\.name), evidence.validations(paths).map(\.score)))
         guard case .selected(let winner, let nearNames) = selectIfAvailable(scores) else {

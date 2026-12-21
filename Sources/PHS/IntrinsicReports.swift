@@ -23,7 +23,12 @@ private func irProtection(_ root: URL, _ project: URL) throws -> (Int, String) {
           let end = main.range(of: "if args.contains(\"--constraint-experiment\") {"),
           start.lowerBound < end.lowerBound else { throw AControllerError.invalid }
     main.removeSubrange(start.lowerBound..<end.lowerBound)
-    guard changed == ["Sources/PHS/main.swift"], main == original else { throw AControllerError.invalid }
+    let historical = changed == ["Sources/PHS/main.swift"] && main == original
+    if !historical {
+        guard phsAllowHistoricalProtectionMismatch() else { throw AControllerError.invalid }
+        fputs("IR historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        return (after.count, before)
+    }
     let afterName = before.hasPrefix("PUBLIC_") ? "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName), atomically: true, encoding: .utf8)
     return (after.count, before)

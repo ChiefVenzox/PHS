@@ -303,6 +303,11 @@ if args.contains("--fundamental") {
     } catch { fputs("Fundamental experiments failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--safety-checks") {
+    let report = await safetyChecks()
+    print(report)
+    exit(report.contains(" 0 FAIL") ? 0 : 1)
+}
 print("PHS V0.1 | backend: \(backend.rawValue) | experimental symbolic system")
 if args.contains("--bench") {
     benchmark(gpu)

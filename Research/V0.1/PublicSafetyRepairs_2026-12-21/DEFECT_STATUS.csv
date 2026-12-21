@@ -1,0 +1,18 @@
+id,public_source_status,evidence,limit
+SA-001,FIXED,--safety-checks conflict abstention on parser and composed routes,Finite conversational grammar only
+SA-002,BLOCKED,No owner-approved cardinality model,Live runtime unchanged
+SA-003,FIXED,Invalid 101 excluded from selection,Scores outside 0...100 ignored
+SA-004,FIXED,Canonical decode and large-denominator eligibility without trap,Legacy nonoptional operators still trap
+SA-005,FIXED,Unknown pair/decode/timestamp rejected without mutation,Legacy wrappers still trap
+SA-009,PARTIAL,Checked Score helpers reject unrepresentable values,Direct nonoptional operator calls remain unsafe
+SA-010,PARTIAL,Reachable repaired callers use checked token APIs,Legacy wrappers retained
+SA-011,PARTIAL,Repaired learning callers use encodeChecked,Legacy encode fallback retained
+SA-012,FIXED,Failed typed learning left continuous snapshot unchanged,Public Tokenizer has no 256-composition cap
+SA-013,FIXED,Observe overflow rejected without snapshot mutation,Engine evidence capacity remains 1000
+SA-014,FIXED,In-place load rebuilt evidence index,CLRuntime /load path
+SA-015,FIXED,Checksummed rule version zero rejected,Restore validation only
+SA-016,FIXED,Second reference exhaustion left consensus state unchanged,Arena staged until complete result
+SA-017,FIXED,Invalid answer shape left tokenizer snapshot unchanged,Engine.answer path
+SA-018,NOT PRESENT IN PUBLIC SOURCE,No Phase03Persistence.swift in this checkout,Do not invent private persistence code
+SA-019,FIXED,Cross-query pair rejected; adjacent pair accepted,Requires adjacent computation IDs
+SA-020,FIXED,Answer rebuilds indexes from authoritative facts,Index refresh on answer

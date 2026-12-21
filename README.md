@@ -22,7 +22,7 @@ PHS explores alternatives to conventional parameter-centric learning architectur
 | [Continuous conversation](Research/V0.1/ContinuousConversation_2026-12-03/RESEARCH_GATES.md) | Explicit feedback admitted reusable text relationships; CC01–CC14: 12 PASS, 2 PARTIAL. | Supervision is required; this is bounded symbolic induction, not broad language understanding. |
 | [Contextual development](Research/V0.1/ContextualDevelopment_2026-12-03/RESEARCH_GATES.md) | An existing text relationship gained one verified literal branch under the same ID; a labeled discourse rule supplied topic context. CD01–CD15: 11 PASS, 4 PARTIAL. | At 10,000 synthetic observations only two unseen wordings were verified and one redundant admission remained; ambiguity and full sentence construction remain open. |
 
-The linked gate tables, controls, raw measurements and unsuccessful cases define each result's scope. The [architecture](ARCHITECTURE.md) and [original artifacts](Original/) retain the foundation and historical record.
+The linked gate tables, controls, raw measurements and unsuccessful cases define each result's scope. The [architecture](ARCHITECTURE.md) and [original artifacts](Original/) retain the foundation and historical record. Current public-source safety repairs are recorded in [PublicSafetyRepairs_2026-12-21](Research/V0.1/PublicSafetyRepairs_2026-12-21/TECHNICAL_REPORT.md); run `swift run -c release PHS --safety-checks` to execute that suite. Original `Δ_PHS` remains BLOCKED.
 
 ## Native V0.1 text interface
 
@@ -86,6 +86,7 @@ macOS Swift 6, Release configuration:
 
 ```sh
 swift run -c release PHS
+swift run -c release PHS --safety-checks
 swift run -c release PHS --structural
 swift run -c release PHS --adaptive
 swift run -c release PHS --sustained

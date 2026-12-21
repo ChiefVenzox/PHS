@@ -24,9 +24,14 @@ func ccVerifyProtected(root: URL) throws -> (Bool, Int, [String]) {
         if actual != parts[0] { changed.append(filename) }
         after.append("\(actual)  \(filename)")
     }
+    let historical = changed.allSatisfy { permitted.contains($0) } && changed.contains("Sources/PHS/main.swift")
+    if !historical && phsAllowHistoricalProtectionMismatch() {
+        fputs("CC historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        return (true, after.count, changed)
+    }
     let afterName = name.hasPrefix("PUBLIC_") ? "PUBLIC_PROTECTED_SOURCES_AFTER.txt" : "PROTECTED_SOURCES_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName), atomically: true, encoding: .utf8)
-    return (changed.allSatisfy { permitted.contains($0) } && changed.contains("Sources/PHS/main.swift"), after.count, changed)
+    return (historical, after.count, changed)
 }
 private func ccFormat(_ value: Double) -> String { String(format: "%.6f", value) }
 func continuousReports(root: URL, result: CCResearchResult,

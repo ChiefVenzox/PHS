@@ -1,0 +1,114 @@
+=== safety-checks ===
+SA-003 PASS: invalid 101 excluded; winner=ok near=["ok"]
+SA-004 PASS: canonical decode, inclusive eight-point boundary, and large-denominator eligibility
+SA-005 PASS: unknown child, decode and timestamp rejected without mutation
+SA-013 PASS: capacity overflow rejected without snapshot mutation
+SA-017 PASS: invalid answer shape leaves tokenizer snapshot unchanged
+SA-019 PASS: cross-query pair rejected; adjacent same-query pair accepted
+SA-001 PASS: conflict abstains on parser and composed routes
+SA-014 PASS: in-place load rebuilt evidence index; constructed=2 evaluated=8
+SA-015 PASS: checksummed rule version zero rejected
+SA-016 PASS: second reference exhaustion left consensus state unchanged; status=unresolved
+NV-INT PASS: fixed short-input integrated selection still succeeds
+NV-FAIL PASS: empty validation and unknown token ID fail closed without a selected candidate
+SA-020 PASS: derived index followed authoritative facts after cross-component mutation; before=Luna after=Fox
+SA-012 PASS: failed typed learning left continuous snapshot unchanged; status=unresolved
+Safety checks: 14 PASS, 0 FAIL; original Δ_PHS BLOCKED
+exit:0
+=== default ===
+PHS V0.1 | backend: cpu | experimental symbolic system
+Tokenizer roundtrip: 109/109; all 64 single-bit faults corrected; PHS 6/6
+Selection: 98 output, 94 and 98 learn; tolerance boundary passed
+Third validation: conditional checks passed; 8-point trigger boundary exercised separately from learning retention
+Parent validation scores: N1=50.0, N2=50.0
+Unseen before evolution: 10/20
+Output delivered before background evolution: elma T64: 1
+Unseen after evolution: 20/20
+Merged path validation: 100.0
+Active paths: 2 -> 1; previous revision retained in archive (not total memory reduction)
+Contradictory input accuracy: 50%; expected failure
+ALL SWIFT PROTOTYPE ASSERTIONS PASSED
+Stress: 1000/1000 UTF-8 roundtrips; 2016/2016 two-bit faults recovered using trusted reference
+Burst corruption: 6/6 eight-bit runs detected and reconstructed from trusted reference
+Time: route stable across elapsed time
+Selection: inclusive 8-point margin; ties deterministic; zero-score acceptance remains a known limitation
+Continuous evidence: generation 2, held-out 20/40 -> 40/40; earlier relations preserved; stale revision rejected
+Primitive route discovery: 3 novel one-operation programs; 2 duplicates suppressed; repeat pass added 0
+Limit test: contradictory identical inputs remain at 50%
+MLX GPU tests: NOT RUN in this CPU execution
+ALL V0.1 EXECUTED TESTS PASSED
+exit:0
+=== open-experiment ===
+open stage A: diagonal.right.up 128/128
+open stage B: back.right.up 128/128
+open stage C: back.right.up.diagonal.right.up.diagonal.right.up 128/128
+{"prior_east":128,"prior_north":128,"retained_correct":256,"new_correct":128,"fixed_correct":71,"cold_correct":128,"ordinary_correct":128,"selected":"back.right.up.diagonal.right.up.diagonal.right.up","generated_activations":1,"candidate_evaluations":157478,"primitive_operations":467319,"snapshot_bytes":152504,"restored_correct":128,"ambiguous_abstained":true,"insufficient_demo_abstained":true,"overlap_rejected":true,"unknown_abstained":true,"frozen_unchanged":true,"ordered_bit_composition":true}
+exit:0
+=== graph ===
+G stage 1 proposal: m0=1:g1=1:a55 delta=missingRelationship candidates=112
+G stage 1 commit: true generation=1 old=128 first=128
+G stage 2 proposal: m2=1:g3=1:a54 delta=missingRelationship candidates=96
+G stage 2 commit: true generation=2 old=128 first=128 second=128
+dependency_index_local_inspected=6;high_fanout_inspected=1000000
+{"identity":"G-001","generation":2,"old_retained":128,"first_retained":128,"second_correct":128,"first_edit":"m0=1:g1=1:a55","second_edit":"m2=1:g3=1:a54","repeated_delta":"repeated","stale_rejected":true,"inference_without_evolution_ms":0.3485,"inference_during_evolution_ms":0.41875,"overlap_observed":true,"snapshot_bytes":115251,"restored_equal":true}
+exit:0
+=== relational ===
+Phi-R generations 3, units 4→23, sealed retention 320/320; restored generation 2, continued generation 3, sealed 64/64
+
+exit:0
+=== memory-checks ===
+identity/context/order/count; all 258 expanded versus cached train/validation/final scores, ties, near-set and conditional third; frozen inference; legacy migration; restore/update; overflow, truncation and corruption passed
+exit:0
+=== fundamental ===
+PHS-Sync provisional direction/search: backend cpu; selected diagonal.diagonal.up; train 100.0, validation 100.0, sealed 128/128; primitive-only sealed 60/128; GPU exact CPU score/route parity false
+PHS-T actual storage: 8 independent train/held-out pairs serialized to actual PHR1 files; each restored from disk with integrity check; file sizes verified
+PHS temporal ablation: temporal, token-identity, and no-tokenizer paths produced the same output accuracy; temporal routing currently adds addressing and integrity work
+Whole-engine persistence: save/restore deterministic in-process; accepted and rejected records retained; inference interleaved with observation; stale commit rejected; truncated and corrupted snapshots rejected; serialized_bytes=4339; filesystem_bytes=4339
+exit:0
+=== integrated ===
+selected route = diagonal.diagonal.up
+candidate routes evaluated = 258
+depth-1 route = line; sealed = 68/128; no-route baseline = 62/128
+PHS-O train = 100.0, validation = 100.0, eligible within 8 = 8
+sealed A = 128/128; output delivered = 128/128
+changed dimensions/start B = 128/128
+new displacement C, no retraining = 61/128
+sample selected route = diagonal.diagonal.up; output = 1; structural valid = true
+internal confidence = 100.0; observational consistency = 100.0
+temporal routes = 8; verified 32-bit fields = 16; conditional third checks = 0
+conditional third scoring routes = 36
+evolution: copied=true; new combinations=0; accepted=0; previous capabilities preserved=true
+controlled independent-route composition: N1=right and N2=diagonal each independently learned at 100% on its own subtask; final sealed controls N1 57/128, N2 67/128, relation union 57/128, sequential baseline 128/128, E(N1,N2) 128/128; E is exactly sequential concatenation, so no evolution advantage
+PHFE snapshot bytes = 59371; actor tokenizer and route records = 917; complete cycle elapsed preliminary=8.310ms
+PHFE byte-identical restore = true; restored inference matched = true; malformed/corrupt states rejected = true
+PHFE Process A independently initialized, developed, inferred, evolved, saved 59371 bytes, and exited. Process B restored byte-identically, reproduced output/route, continued inference/evolution, and saved new state.
+A: writer_bytes=59371;output=1;route=diagonal.diagonal.up;generation=0;active=8;archive=0
+B: output=1;route=diagonal.diagonal.up;active=8;archive=0;generation=0;revision=1;temporal_routes=1;continued=0;continued_correct=true;new_evidence=48;new_selected=diagonal.diagonal.up;copied=true;new_combinations=0;accepted=0;updated_bytes=86598
+
+Internal confidence is derived from labeled training/validation history and is not a correctness probability. Sealed answers are used only after inference by the experiment harness. The exhaustive search is not efficient learned route reuse.
+exit:0
+=== structural ===
+cpu: 98496 ordinary vs 31104 shared primitive attempts; 1.51625 vs 0.653625 ms; scores identical; sealed 128/128; winner diagonal.diagonal.up
+exit:0
+=== adaptive ===
+cold 42 candidates / 128/128; prior-structure 2 candidates plus 12 prior subtask candidates / 128/128; evolution-disabled 67/128; sequential identical to warm
+exit:0
+=== sustained ===
+100/1000/10000 identical and new-pattern observations completed; actual PHFE sizes, process peak RSS, latencies and sealed accuracy recorded
+exit:0
+=== policy ===
+calibrated full scoring on 258 routes; selected cpu; exact CPU/GPU score parity false
+exit:0
+=== restart-test ===
+Process A exited after writing 4867 bytes. Independent Process B restored representation IDs, temporal routes, active/archive structures and evolution history; output and T64 match uninterrupted execution. Process B continued with new observations and saved updated state. Corrupt/truncated data rejected.
+A: writer_saved=4867;generation=1;active=1;archive=1
+B: reader_restored=4867;generation=1;active=1;archive=1;evolution=1;output=persisted-left;t64=1;continued_output=post-restart-left;continued_t64=1;post_update_bytes=6759;corruption_checks=passed
+exit:0
+=== validation-audit ===
+same_train=true;validation_changed=true;composition_equal=true;temporal_routes_equal=true;third_subset_of_validation=true;compositions_a=124;compositions_b=124
+exit:0
+=== intrinsic ===
+EXP026/027 intrinsic admission: 8 deterministic corpus cases -> /private/tmp/phs-final/Research/V0.1/Intrinsic_2026-12-01/EXP026_027_admission.csv
+EXP030 recursive PHS route composition: depths 1,2,4,8,16,32; output recurrence verified
+EXP032/035: candidate train score 100%, held-out 0%; context branch held-out 2/2; absent context remains ambiguous at 50%
+exit:0
