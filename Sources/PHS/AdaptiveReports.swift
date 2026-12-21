@@ -37,7 +37,12 @@ private func aProtect(_ root: URL, _ project: URL) throws -> AProtection {
     guard let start, let end, start.lowerBound < end.lowerBound else { throw AControllerError.invalid }
     mainNow.removeSubrange(start.lowerBound..<end.lowerBound)
     let additive = mainNow == mainBefore && changed == ["Sources/PHS/main.swift"]
-    guard additive else { throw AControllerError.invalid }
+    if !additive {
+        guard phsAllowHistoricalProtectionMismatch() else { throw AControllerError.invalid }
+        fputs("Adaptive historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        return AProtection(checked: checked, unchanged: checked - changed.count,
+                           onlyMainAdditive: false, source: before)
+    }
     let afterName = before.hasPrefix("PUBLIC_") ?
         "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName),

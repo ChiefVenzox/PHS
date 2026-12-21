@@ -1,0 +1,41 @@
+=== NV strict ===
+Independent verification failed: invalid
+exit:1
+=== Adaptive strict ===
+Adaptive experiment failed: invalid
+exit:1
+=== Constraint strict ===
+Constraint experiment failed: Error Domain=PhiC Code=2 "protected artifact mismatch: changed ["Sources/PHS/Core.swift", "Sources/PHS/OpenEnded.swift", "Sources/PHS/main.swift"], missing [], additive false" UserInfo={NSLocalizedDescription=protected artifact mismatch: changed ["Sources/PHS/Core.swift", "Sources/PHS/OpenEnded.swift", "Sources/PHS/main.swift"], missing [], additive false}
+exit:1
+=== NV compat ===
+NV historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Independent verification V0.1: 14 PASS, 1 PARTIAL; conditional third and exact eight-point selection verified; original Δ_PHS BLOCKED
+exit:0
+=== Adaptive compat ===
+Adaptive historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Adaptive V0.1 opt-in: 13 PASS, 2 PARTIAL, original Δ_PHS BLOCKED; seeded exploration 2033/10000; restored continuation PASS
+exit:0
+=== Constraint compat ===
+Constraint historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Phi-C isolated 3 generations, finite sealed 192/192, Boolean identities 32/32, restored generation 2→3, sealed 64/64
+exit:0
+=== chat compat ===
+CHAT historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Conversational V0.1: 14 PASS, 3 PARTIAL, 0 FAIL; original Delta_PHS BLOCKED
+exit:0
+=== cl compat ===
+CL historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Conversational structural V0.1: 9 PASS, 3 PARTIAL, 0 FAIL; original Delta_PHS BLOCKED
+exit:0
+=== cc compat ===
+CC historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Continuous conversation V0.1: 12 PASS, 2 PARTIAL, 0 FAIL; original Delta_PHS BLOCKED
+exit:0
+=== cd compat ===
+CD historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Contextual development V0.1: 11 PASS, 4 PARTIAL, 0 FAIL; original Delta_PHS BLOCKED
+exit:0
+=== ir compat ===
+IR historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests
+Intrinsic relationships V0.1: 12 PASS, 0 PARTIAL; existing G generation 3 after independent continuation; original Δ_PHS BLOCKED
+exit:0

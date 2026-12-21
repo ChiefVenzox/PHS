@@ -103,10 +103,14 @@ func aFirstStage(_ relationship: ARelationship, input: AInput, prior: UInt8?,
     // Historical experimental two-area verifier: fresh invocation for every
     // candidate. Trusted token/time fields prove representation integrity only.
     var tokenizer = Tokenizer()
-    let id = tokenizer.encode(String(value), learn: true)[0]
-    let packed = tokenizer.conversion(id) ^ (corruptPacked ? 1 : 0)
-    let integrity = tokenizer.verify(packed, expected: id)
-    guard !integrity.third, integrity.value == packed else {
+    guard let ids = tokenizer.encodeChecked(String(value), learn: true), let id = ids.first,
+          let packed0 = tokenizer.conversionChecked(id) else {
+        return (value, AFirstStage(outcome: .representationInvalid, representationChecked: true,
+                                    structuralChecked: true, evidenceChecked: false, independentChecked: false))
+    }
+    let packed = packed0 ^ (corruptPacked ? 1 : 0)
+    guard let integrity = tokenizer.verifyChecked(packed, expected: id),
+          !integrity.third, integrity.value == packed else {
         return (value, AFirstStage(outcome: .representationInvalid, representationChecked: true,
                                     structuralChecked: true, evidenceChecked: false, independentChecked: false))
     }

@@ -107,8 +107,15 @@ final class OpenEndedLearner {
               Set(train.map(\.input)).isDisjoint(with: Set(third.map(\.input))),
               Set(validation.map(\.input)).isDisjoint(with: Set(third.map(\.input))) else { throw MemoryError.invalid }
         for row in train {
-            let ids = tokenizer.encode((context ?? "") + "|" + row.input.encodedInput, learn: true)
-            state.temporalRoutes = ids.map { tokenizer.routeKey($0) }
+            guard let ids = tokenizer.encodeChecked((context ?? "") + "|" + row.input.encodedInput, learn: true) else {
+                throw MemoryError.invalid
+            }
+            var routes: [Route] = []
+            for id in ids {
+                guard let route = tokenizer.routeKeyChecked(id) else { throw MemoryError.invalid }
+                routes.append(route)
+            }
+            state.temporalRoutes = routes
         }
         state.tokenizer = tokenizer.persistentState
         state.train[episode] = train; state.validation[episode] = validation; state.third[episode] = third

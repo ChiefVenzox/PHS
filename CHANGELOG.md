@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1 public-source safety repairs — 2026-12-21
+
+- Repaired confirmed public-source defects in scoring, tokenizer boundaries, evidence capacity, conversational transactions, checkpoint restore and derived indexes. `--safety-checks` reports 14 PASS and 0 FAIL.
+- Added macOS 14 `WideInt` helpers for exact large-denominator eligibility, checked Score and Tokenizer APIs, and a classified historical-protection adapter for current reruns.
+- Preserved historical research directories, original equations, six frames and blocked items: live cardinality SA-002 and original `Δ_PHS`. Stage B/C training and 100,000-operation scaling were not started.
+
 ## V0.1 continuous conversational learning — 2026-12-03
 
 - Added opt-in raw-text feedback, reversible proposed meanings, automatic bounded induction after separate user training and validation turns, multiword spans, typed fact storage and PHCL continuation.

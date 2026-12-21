@@ -1,0 +1,16 @@
+suite,exit,result
+safety-checks,0,14 PASS 0 FAIL
+default,0,ALL V0.1 EXECUTED TESTS PASSED
+open-experiment,0,prior 256 retained; new 128/128
+graph-experiment,0,generation 2; three capabilities 128/128
+relational-experiment,0,generations 3; sealed 320/320
+memory-checks,0,passed
+fundamental,0,passed
+integrated,0,sealed 128/128
+structural,0,scores identical; sealed 128/128
+adaptive,0,warm 128/128
+sustained,0,100/1000/10000 completed
+policy,0,cpu selected
+restart-test,0,independent restore matched
+validation-audit,0,passed
+intrinsic,0,passed

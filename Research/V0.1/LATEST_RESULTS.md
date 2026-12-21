@@ -1,11 +1,12 @@
 # Latest PHS V0.1 results
 
-Newest research: [System audit Phase 06](SystemAudit_Phase06_2026-12-04/TECHNICAL_REPORT.md), executed 2026-12-04 from public head `620574a78f595f905fd5a06747555f489ae7232a167e268188d32126390d61d9`.
+Newest research: [Public-source safety repairs](PublicSafetyRepairs_2026-12-21/TECHNICAL_REPORT.md), executed 2026-12-21 from public head `a6a2f07b96308334a106c1df9f98c2188f160e81c0eed3a1c0e9d53f2856f190`.
 
-- The 106 inherited caller records were reconciled into a 119-site ledger: **59 migrated and tested**, **51 bounded and proved**, **six isolated compatibility sites**, and **three `AdmissionLibrary.encode` rows unrelated to Tokenizer fallback**. SA-009/010/011 are **FIXED for identified reachable V0.1 executable paths**. Arbitrary direct calls to retained internal legacy operators or wrappers are outside that closure.
-- Final CPU Release XCTest **70/70** (61 preexisting), PHCL-v1 independent-process compatibility **90/90** with unchanged hashes, and process interruption **5/5**. The supported integrated fixture remains **12/12** and sparse singleword remains **6/12**.
-- SD **40/40** answerable, **20/20** abstentions, **56/60** complete; SR prior retention **16/16**, corrected EDL **58/66** with zero wrong; CC **11 PASS/2 PARTIAL/1 FAIL**, CD **10 PASS/4 PARTIAL/1 FAIL**. CC14 and CD11 retain their recorded **FAIL** classifications.
-- Three older protected experiment drivers did not pass current reruns: NV and Adaptive returned `invalid`; Constraint rejected changed source hashes. These limits are disclosed independently. Phase 06 gates: **11 PASS, 3 PARTIAL**. Optional MLX equivalence **NOT RUN**. Live cardinality and original Δ_PHS remain **BLOCKED**.
-- Matched Release measurements cover checked micro-operations and a complete OpenEnded transaction; see the [benchmark](SystemAudit_Phase06_2026-12-04/BENCHMARK_BEFORE_AFTER.csv). The public result excludes private Swift source, checkpoints and sealed fixture text, so independent public source-level reproduction is unavailable.
+- Confirmed public-source defects in scoring, tokenizer boundaries, evidence capacity, conversational transactions, checkpoint restore and derived indexes were repaired. CPU Release `--safety-checks`: **14 PASS, 0 FAIL**.
+- Default CLI and the disposable native retention suites passed. Current historical reruns require `PHS_ALLOW_HISTORICAL_PROTECTION_MISMATCH=1` and a disposable workspace; strict NV, Adaptive and Constraint drivers still fail closed on protected-hash mismatch. BEFORE manifests and historical research hashes were preserved.
+- Current compatibility reruns: NV **14 PASS/1 PARTIAL**, Adaptive **13 PASS/2 PARTIAL**, Constraint sealed **192/192**, CHAT **14/3/0**, CL **9/3/0**, CC **12/2/0**, CD **11/4/0**, IR **12/0**. Historical CC14 and CD11 FAIL records remain in their original directories.
+- Residual limits: legacy nonoptional Score and Tokenizer wrappers remain unsafe for arbitrary direct calls; SA-018 is not present in this public source; optional MLX **NOT RUN**. Live cardinality and original Δ_PHS remain **BLOCKED**.
 
-[Technical report](SystemAudit_Phase06_2026-12-04/TECHNICAL_REPORT.md) · [caller ledger](SystemAudit_Phase06_2026-12-04/LEGACY_CALLER_COVERAGE_AFTER.csv) · [gates](SystemAudit_Phase06_2026-12-04/RESEARCH_GATES.md) · [all results](RESULTS_INDEX.md)
+[Technical report](PublicSafetyRepairs_2026-12-21/TECHNICAL_REPORT.md) · [gates](PublicSafetyRepairs_2026-12-21/RESEARCH_GATES.md) · [safety checks](PublicSafetyRepairs_2026-12-21/SAFETY_CHECK_RESULTS.csv) · [all results](RESULTS_INDEX.md)
+
+Previous published audit: [System audit Phase 06](SystemAudit_Phase06_2026-12-04/TECHNICAL_REPORT.md).

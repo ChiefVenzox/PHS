@@ -1,0 +1,12 @@
+driver,mode,exit,result
+nv,strict,1,invalid
+adaptive,strict,1,invalid
+constraint,strict,1,protected artifact mismatch
+nv,compat,0,14 PASS 1 PARTIAL
+adaptive,compat,0,13 PASS 2 PARTIAL
+constraint,compat,0,sealed 192/192; Boolean 32/32
+chat,compat,0,14 PASS 3 PARTIAL 0 FAIL
+cl,compat,0,9 PASS 3 PARTIAL 0 FAIL
+cc,compat,0,12 PASS 2 PARTIAL 0 FAIL
+cd,compat,0,11 PASS 4 PARTIAL 0 FAIL
+ir,compat,0,12 PASS 0 PARTIAL

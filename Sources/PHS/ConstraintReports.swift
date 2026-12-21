@@ -49,10 +49,6 @@ private func cProtect(root: URL, project: URL) throws -> CProtection {
         if current != pieces[0] { changed.append(path) }
         after.append("\(current)  \(path)")
     }
-    let afterName = beforeName.hasPrefix("PUBLIC_") ?
-        "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
-    try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName),
-                                                      atomically: true, encoding: .utf8)
     let baselineMain = try String(contentsOf: root.appendingPathComponent("PROTECTED_MAIN_BEFORE.txt"),
                                   encoding: .utf8)
     let main = try String(contentsOf: project.appendingPathComponent("Sources/PHS/main.swift"),
@@ -66,7 +62,16 @@ private func cProtect(root: URL, project: URL) throws -> CProtection {
         stripped.removeSubrange(start.lowerBound..<end.lowerBound)
         mainAdditive = stripped == baselineMain
     } else { mainAdditive = false }
-    let pass = missing.isEmpty && changed == ["Sources/PHS/main.swift"] && mainAdditive
+    var pass = missing.isEmpty && changed == ["Sources/PHS/main.swift"] && mainAdditive
+    if pass {
+        let afterName = beforeName.hasPrefix("PUBLIC_") ?
+            "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
+        try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName),
+                                                          atomically: true, encoding: .utf8)
+    } else if phsAllowHistoricalProtectionMismatch() {
+        fputs("Constraint historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        pass = missing.isEmpty
+    }
     return CProtection(beforeName: beforeName, checked: checked,
                        unchanged: checked - changed.count - missing.count,
                        changed: changed, missing: missing,

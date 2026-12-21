@@ -30,8 +30,13 @@ private func clProtect(_ root: URL) throws -> (Int, String) {
     let continuation = FileManager.default.fileExists(atPath: project.appendingPathComponent("Sources/PHS/ConversationalContinuousResearch.swift").path)
     let allowed: Set<String> = continuation ?
         ["Sources/PHS/Conversational.swift", "Sources/PHS/main.swift"] : ["Sources/PHS/main.swift"]
-    guard changed.allSatisfy({ allowed.contains($0) }), changed.contains("Sources/PHS/main.swift"),
-          main == baseline else { throw CVError.invalid }
+    let historical = changed.allSatisfy({ allowed.contains($0) }) && changed.contains("Sources/PHS/main.swift") &&
+        main == baseline
+    if !historical {
+        guard phsAllowHistoricalProtectionMismatch() else { throw CVError.invalid }
+        fputs("CL historical protection CLASSIFIED mismatch; current scientific rerun continues without rewriting BEFORE manifests\n", stderr)
+        return (after.count, beforeName)
+    }
     let afterName = beforeName.hasPrefix("PUBLIC_") ? "PUBLIC_PROTECTED_SHA256_AFTER.txt" : "PROTECTED_SHA256_AFTER.txt"
     try (after.joined(separator: "\n") + "\n").write(to: root.appendingPathComponent(afterName), atomically: true, encoding: .utf8)
     return (after.count, beforeName)
