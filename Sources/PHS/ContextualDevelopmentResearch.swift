@@ -141,7 +141,7 @@ func contextualDevelopmentBatch(_ file: String) throws {
         let line = rawLine.hasSuffix("\r") ? String(rawLine.dropLast()) : String(rawLine)
         if line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
         do {
-            let (reply, done) = try engine.handle(line)
+            let (reply, done) = try engine.handle(line, rawTelemetryDefault: true)
             print("PHS [\(reply.status)]: \(reply.text)")
             if done { break }
         } catch {
