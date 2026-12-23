@@ -282,6 +282,112 @@ func extendedTests(_ backend: Compute) async {
     let contradictory = [Example(input: "birles|el|ma", output: "elma"), Example(input: "birles|el|ma", output: "armut")]
     check(accuracy(active[0], contradictory, backend) == Score(50), "ambiguous evidence")
     print("Limit test: contradictory identical inputs remain at 50%")
+
+    // Validation score cache correctness and regression guard tests
+    let rightRows: [Example] = (0..<6).map { i in
+        Example(input: "geri|r\(i)a|r\(i)b", output: "r\(i)b")
+    }
+    let leftRows: [Example] = (0..<12).map { i in
+        Example(input: "ileri|l\(i)a|l\(i)b", output: "l\(i)a")
+    }
+    let joinEvidenceRows: [Example] = (0..<24).map { i in
+        Example(input: "birles|j\(i)a|j\(i)b", output: "j\(i)aj\(i)b")
+    }
+    let cacheEngine = Engine(Evidence(train: rightRows, check: rightRows, third: rightRows, backend: backend))
+    let firstCached = await cacheEngine.answer("geri|alpha|beta", learnTokens: false)
+    check(firstCached.resolution == .selected && firstCached.output == "beta" && firstCached.t64 == 2,
+          "initial cached answer selects N2")
+    check(await cacheEngine.validationPassCount == 1, "first answer computes validations once")
+    // Regression guard: repeated answers at an unchanged revision must not re-run validation.
+    for _ in 0..<25 {
+        let repeated = await cacheEngine.answer("geri|alpha|beta", learnTokens: false)
+        check(repeated.resolution == firstCached.resolution &&
+              repeated.output == firstCached.output &&
+              repeated.t64 == firstCached.t64 &&
+              repeated.near == firstCached.near &&
+              repeated.snapshot.revision == firstCached.snapshot.revision,
+              "repeated cached answer matches initial answer")
+    }
+    check(await cacheEngine.validationPassCount == 1, "validation cache regression guard: expected 1 validation pass for unchanged revision")
+
+    // Mutation 1: observe(_:) increments revision and invalidates cached scores.
+    let observed = await cacheEngine.observe(Evidence(train: leftRows, check: leftRows, third: leftRows, backend: backend))
+    check(observed, "observe adds evidence")
+    let afterObserve = await cacheEngine.answer("ileri|alpha|beta", learnTokens: false)
+    check(afterObserve.resolution == .selected && afterObserve.output == "alpha" && afterObserve.t64 == 1,
+          "observe invalidates cache and reflects updated N1 winner")
+    check(await cacheEngine.validationPassCount == 2, "observe triggers exactly one validation recomputation")
+    _ = await cacheEngine.answer("ileri|gamma|delta", learnTokens: false)
+    check(await cacheEngine.validationPassCount == 2, "post-observe repeated answer reuses cache")
+
+    // Mutation 2: offer(_:) increments revision and invalidates cached scores; nil-returning paths stay excluded.
+    let offeredNil = await cacheEngine.offer(.leaf("incomplete", [PHS.up.frame]))
+    check(offeredNil, "offer incomplete path")
+    let afterNilOffer = await cacheEngine.answer("ileri|alpha|beta", learnTokens: false)
+    check(afterNilOffer.resolution == .selected && afterNilOffer.output == "alpha" &&
+          !afterNilOffer.near.contains(where: { $0.name == "incomplete" }),
+          "per-input nil filtering excludes incomplete path even with cached validation scores")
+    check(await cacheEngine.validationPassCount == 3, "offer triggers validation recomputation")
+    let dupOffer = await cacheEngine.offer(.leaf("incomplete", [PHS.up.frame]))
+    check(!dupOffer, "duplicate offer rejected without revision bump")
+    _ = await cacheEngine.answer("ileri|alpha|beta", learnTokens: false)
+    check(await cacheEngine.validationPassCount == 3, "rejected offer preserves cache")
+
+    _ = await cacheEngine.observe(Evidence(train: joinEvidenceRows, check: joinEvidenceRows, third: joinEvidenceRows, backend: backend))
+    let offeredJoin = await cacheEngine.offer(Path.make("joinPath", .diagonal))
+    check(offeredJoin, "offer join path")
+    let afterJoinOffer = await cacheEngine.answer("birles|el|ma", learnTokens: false)
+    check(afterJoinOffer.resolution == .selected && afterJoinOffer.output == "elma",
+          "offered join path becomes winner after cache invalidation")
+    let passCountAfterJoin = await cacheEngine.validationPassCount
+    check(passCountAfterJoin == 4, "observe+offer recomputed once on next answer")
+    _ = await cacheEngine.answer("birles|el|ma", learnTokens: false)
+    check(await cacheEngine.validationPassCount == passCountAfterJoin, "post-offer repeated answer reuses cache")
+
+    // Mutation 3: discoverPrimitiveRoutes() increments revision and invalidates cached scores.
+    let discoverCacheEngine = Engine(Evidence(train: joinEvidenceRows, check: joinEvidenceRows, third: joinEvidenceRows, backend: backend))
+    let beforeDiscover = await discoverCacheEngine.answer("birles|el|ma", learnTokens: false)
+    let beforeDiscoverPasses = await discoverCacheEngine.validationPassCount
+    check(beforeDiscover.output == "el" && beforeDiscoverPasses == 1,
+          "before discovery N1 wins tie at 0%")
+    let newlyDiscovered = await discoverCacheEngine.discoverPrimitiveRoutes()
+    check(!newlyDiscovered.isEmpty, "discoverPrimitiveRoutes adds primitives")
+    let afterDiscover = await discoverCacheEngine.answer("birles|el|ma", learnTokens: false)
+    check(afterDiscover.resolution == .selected && afterDiscover.output == "elma",
+          "discoverPrimitiveRoutes invalidates cache and selects primitive.diagonal")
+    check(await discoverCacheEngine.validationPassCount == 2, "discoverPrimitiveRoutes triggers validation recomputation")
+    let noopDiscover = await discoverCacheEngine.discoverPrimitiveRoutes()
+    check(noopDiscover.isEmpty, "repeat discoverPrimitiveRoutes is a no-op")
+    _ = await discoverCacheEngine.answer("birles|el|ma", learnTokens: false)
+    check(await discoverCacheEngine.validationPassCount == 2, "no-op discoverPrimitiveRoutes preserves cache")
+
+    // Mutation 4: learn(_:) increments revision and invalidates cached scores.
+    let learnCacheEngine = Engine(e)
+    let beforeLearn = await learnCacheEngine.answer("geri|elma|armut", learnTokens: false)
+    let beforeLearnPasses = await learnCacheEngine.validationPassCount
+    check(beforeLearn.output == "elma" && beforeLearnPasses == 1,
+          "before learn N1 wins tie")
+    let didLearn = await learnCacheEngine.learn(beforeLearn)
+    check(didLearn, "learn succeeds")
+    let afterLearn = await learnCacheEngine.answer("geri|elma|armut", learnTokens: false)
+    check(afterLearn.resolution == .selected && afterLearn.output == "armut" && afterLearn.t64 == 1,
+          "learn invalidates cache and selects evolved branch E1")
+    check(await learnCacheEngine.validationPassCount == 2, "learn triggers validation recomputation")
+    _ = await learnCacheEngine.answer("ileri|elma|armut", learnTokens: false)
+    check(await learnCacheEngine.validationPassCount == 2, "post-learn repeated answer reuses cache")
+
+    // Snapshot restore starts with an empty cache and preserves exact equivalence.
+    let snap = try! await learnCacheEngine.snapshotData()
+    let restoredCacheEngine = try! Engine.restore(snapshot: snap)
+    check(await restoredCacheEngine.validationPassCount == 0, "restored engine starts with empty cache")
+    let restoredAns1 = await restoredCacheEngine.answer("geri|elma|armut", learnTokens: false)
+    let restoredAns2 = await restoredCacheEngine.answer("geri|elma|armut", learnTokens: false)
+    let restoredPasses = await restoredCacheEngine.validationPassCount
+    check(restoredAns1.output == afterLearn.output && restoredAns1.t64 == afterLearn.t64 &&
+          restoredAns1.near == afterLearn.near && restoredAns2.output == restoredAns1.output &&
+          restoredPasses == 1,
+          "restored engine matches original and caches validation scores")
+    print("Validation cache: revision invalidation (observe/offer/discover/learn), nil filtering, restore, and regression guard passed")
 }
 
 func benchmark(_ includeGPU: Bool) {

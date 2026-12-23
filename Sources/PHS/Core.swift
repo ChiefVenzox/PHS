@@ -515,6 +515,8 @@ actor Engine {
     private(set) var evolutionRecords: [EvolutionRecord]
     private var evidence: Evidence
     private var revision = 0
+    private var cachedValidationScores: (revision: Int, scores: [String: Score])?
+    private(set) var validationPassCount = 0
     init(_ evidence: Evidence) {
         tokenizer = Tokenizer()
         active = [Path.make("N1", .up), Path.make("N2", .right)]
@@ -522,6 +524,8 @@ actor Engine {
         generation = 0
         evolutionRecords = []
         self.evidence = evidence
+        cachedValidationScores = nil
+        validationPassCount = 0
     }
     private init(restoring state: EnginePersistentState, tokenizer: Tokenizer) {
         self.tokenizer = tokenizer
@@ -531,6 +535,8 @@ actor Engine {
         evolutionRecords = state.evolutionRecords
         evidence = state.evidence
         revision = state.revision
+        cachedValidationScores = nil
+        validationPassCount = 0
     }
     func snapshotData() throws -> Data { try encodeEngineSnapshot(persistentState) }
     private var persistentState: EnginePersistentState {
@@ -597,7 +603,16 @@ actor Engine {
         guard !paths.isEmpty else {
             return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
         }
-        let scores = Dictionary(uniqueKeysWithValues: zip(paths.map(\.name), evidence.validations(paths).map(\.score)))
+        let cachedScores: [String: Score]
+        if let cache = cachedValidationScores, cache.revision == revision {
+            cachedScores = cache.scores
+        } else {
+            let computed = Dictionary(uniqueKeysWithValues: zip(active.map(\.name), evidence.validations(active).map(\.score)))
+            cachedValidationScores = (revision: revision, scores: computed)
+            validationPassCount += 1
+            cachedScores = computed
+        }
+        let scores = Dictionary(uniqueKeysWithValues: paths.map { ($0.name, cachedScores[$0.name]!) })
         guard case .selected(let winner, let nearNames) = selectIfAvailable(scores) else {
             return Answer(output: nil, near: [], snapshot: snapshot, t64: nil, resolution: .unresolvedNoValidCandidate)
         }
