@@ -46,6 +46,126 @@ func safetyChecks() async -> String {
            tokenizer.decodeChecked([256]) == nil && tokenizer.timestampChecked(256) == nil,
            "unknown child, decode and timestamp rejected without mutation")
 
+    // Bound Tokenizer DAG expanded lengths and output budgets (self-doubling chain & budget caps).
+    func makeSelfDoublingCompositions(count: Int) -> [CompositionRecord] {
+        (0..<count).map { i in
+            let id = UInt32(256 + i)
+            let child: UInt32 = i == 0 ? 65 : UInt32(256 + i - 1)
+            return CompositionRecord(id: id, left: child, right: child)
+        }
+    }
+    func makeCraftedPHS1(rawLength: UInt64, definitions: [CompositionRecord],
+                         routes: [(id: UInt32, time: UInt64)], tokens: [UInt64]) -> Data {
+        var data = Data([0x50, 0x48, 0x53, 0x31])
+        appendBigEndian(UInt16(1), to: &data)
+        appendBigEndian(UInt16(0), to: &data)
+        appendBigEndian(rawLength, to: &data)
+        appendBigEndian(rawLength, to: &data)
+        appendBigEndian(UInt64(tokens.count), to: &data)
+        appendBigEndian(UInt32(definitions.count), to: &data)
+        appendBigEndian(UInt32(routes.count), to: &data)
+        appendBigEndian(UInt16(PHS.allCases.count), to: &data)
+        appendBigEndian(UInt32(0), to: &data)
+        for def in definitions {
+            appendBigEndian(def.id, to: &data)
+            appendBigEndian(def.left, to: &data)
+            appendBigEndian(def.right, to: &data)
+        }
+        for route in routes {
+            appendBigEndian(route.id, to: &data)
+            appendBigEndian(route.time, to: &data)
+        }
+        for symbol in PHS.allCases.map(\.frame) {
+            data.append(contentsOf: [symbol.length, symbol.bits])
+        }
+        for packed in tokens {
+            appendBigEndian(packed, to: &data)
+        }
+        return data
+    }
+    let bombCompositions = makeSelfDoublingCompositions(count: 30)
+    let bombArchive = makeCraftedPHS1(
+        rawLength: 1,
+        definitions: bombCompositions,
+        routes: [(id: 285, time: 1)],
+        tokens: [(UInt64(1) << 32) | UInt64(285)]
+    )
+    var phs1BombRejected = false
+    do { _ = try Tokenizer.restorePHSRecord(bombArchive) }
+    catch PHSArchiveError.malformed { phs1BombRejected = true }
+    catch { }
+
+    let bombArchiveLargeRaw = makeCraftedPHS1(
+        rawLength: UInt64(1) << 30,
+        definitions: bombCompositions,
+        routes: [(id: 285, time: 1)],
+        tokens: [(UInt64(1) << 32) | UInt64(285)]
+    )
+    var phs1BombLargeRawRejected = false
+    do { _ = try Tokenizer.restorePHSRecord(bombArchiveLargeRaw) }
+    catch PHSArchiveError.malformed { phs1BombLargeRawRejected = true }
+    catch { }
+
+    let oversizedRawArchive = makeCraftedPHS1(
+        rawLength: UInt64(Tokenizer.maxDecodedBytes) + 1,
+        definitions: [],
+        routes: [],
+        tokens: []
+    )
+    var rawBudgetRejected = false
+    do { _ = try Tokenizer.restorePHSRecord(oversizedRawArchive) }
+    catch PHSArchiveError.malformed { rawBudgetRejected = true }
+    catch { }
+
+    let underDeclaredArchive = makeCraftedPHS1(
+        rawLength: 1,
+        definitions: [CompositionRecord(id: 256, left: 65, right: 65)],
+        routes: [(id: 256, time: 1)],
+        tokens: [(UInt64(1) << 32) | UInt64(256)]
+    )
+    var underDeclaredRejected = false
+    do { _ = try Tokenizer.restorePHSRecord(underDeclaredArchive) }
+    catch PHSArchiveError.malformed { underDeclaredRejected = true }
+    catch { }
+
+    record("SA-021", phs1BombRejected && phs1BombLargeRawRejected && rawBudgetRejected && underDeclaredRejected,
+           "PHS1 self-doubling DAG, oversized rawLength, and under-declared budget rejected as malformed")
+
+    let bombState = TokenizerPersistentState(
+        compositions: bombCompositions,
+        temporalRoutes: [TemporalRecord(id: 285, time: 1)],
+        clock: 1
+    )
+    var snapshotBombRejected = false
+    do { _ = try Tokenizer(restoring: bombState) }
+    catch EnginePersistenceError.invalidState { snapshotBombRejected = true }
+    catch { }
+
+    let overflowState = TokenizerPersistentState(
+        compositions: makeSelfDoublingCompositions(count: 64),
+        temporalRoutes: [],
+        clock: 0
+    )
+    var snapshotOverflowRejected = false
+    do { _ = try Tokenizer(restoring: overflowState) }
+    catch EnginePersistenceError.invalidState { snapshotOverflowRejected = true }
+    catch { }
+
+    record("SA-022", snapshotBombRejected && snapshotOverflowRejected,
+           "TokenizerPersistentState self-doubling and 64-bit overflow DAGs rejected as invalidState")
+
+    var budgetTok = Tokenizer()
+    let p2 = budgetTok.pair(65, 65)
+    let p4 = budgetTok.pair(p2, p2)
+    let p8 = budgetTok.pair(p4, p4)
+    let expandExact = budgetTok.expandChecked(p8, maxBytes: 8) == Array(repeating: UInt8(65), count: 8)
+    let expandExceeded = budgetTok.expandChecked(p8, maxBytes: 7) == nil
+    let expandZero = budgetTok.expandChecked(65, maxBytes: 0) == nil
+    let decodeExact = budgetTok.decodeChecked([p8, p8], maxBytes: 16) == String(repeating: "A", count: 16)
+    let decodeExceeded = budgetTok.decodeChecked([p8, p8], maxBytes: 15) == nil
+    record("SA-023", expandExact && expandExceeded && expandZero && decodeExact && decodeExceeded,
+           "expandChecked and decodeChecked enforce exact and exceeded byte budgets")
+
     let examples = (0..<8).map { Example(input: "a|b|\($0)", output: "a") }
     let engine = Engine(Evidence(train: examples, check: examples, third: examples))
     let fill = (0..<992).map { Example(input: "a|b|\($0 % 8)", output: "a") }
