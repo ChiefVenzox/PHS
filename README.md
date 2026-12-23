@@ -80,41 +80,54 @@ The latest isolated anonymous-episode experiment accepts demonstrations without 
 
 **Phi-C** is an **Isolated Experimental Hypothesis — Not Canonical PHS Mathematics**. It adds a scoped Boolean preservation certificate and bounded, revision-checked evidence signatures to an opt-in PHS-G experiment. The original equations, handwritten frames, default engine, Phi-0, and Phi-R are unchanged. Thirty-two finite Boolean cases passed; three opt-in generations retained 192/192 sealed probes; a separate higher-order composition probe reused an acquired choose unit but was not committed as a Phi-C generation. Commit verification improved on a measured fixture, while proposal scanning, fingerprinting, and complete persistence remained material costs. Conventional Boolean algebra and incremental graph methods explain the result; no original learning law or general end-to-end speed advantage is claimed. See the [technical report](Research/V0.1/ConstraintEvolution_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [compatibility audit](Research/V0.1/ConstraintEvolution_2026-12-02/ARCHITECTURE_COMPATIBILITY_AUDIT.md), [controls](Research/V0.1/ConstraintEvolution_2026-12-02/FUNCTIONAL_CONTROLS.csv), and [scaling data](Research/V0.1/ConstraintEvolution_2026-12-02/GRAPH_SCALING.csv).
 
-## Build and reproduce
+## Quick Start
 
 macOS Swift 6, Release configuration:
 
 ```sh
-swift run -c release PHS
-swift run -c release PHS --safety-checks
-swift run -c release PHS --structural
-swift run -c release PHS --adaptive
-swift run -c release PHS --sustained
-swift run -c release PHS --policy
-swift run -c release PHS --memory-checks
-swift run -c release PHS --validation-audit
-swift run -c release PHS --memory-case combined identical 10000
-swift run -c release PHS --memory-case original new_task 10000
-swift run -c release PHS --context-trace
-swift run -c release PHS --context-sequence
-swift run -c release PHS --dynamic-candidate
-swift run -c release PHS --open-experiment
-swift run -c release PHS --open-restart-read Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx
-swift run -c release PHS --open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
-swift run -c release PHS --graph-experiment
-swift run -c release PHS --relational-experiment
-swift run -c release PHS --constraint-experiment
-swift run -c release PHS --adaptive-experiment
-swift run -c release PHS --nv-experiment
-swift run -c release PHS --graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
+swift run -c release PHS --help
+swift run -c release PHS chat
+swift run -c release PHS batch <file>
+swift run -c release PHS safety-checks
+swift run -c release PHS test
+swift run -c release PHS bench
 ```
 
-MLX is optional. On macOS with Xcode and MLX Swift 0.29.1 available:
+Run `swift run -c release PHS research --help` to list all research experiments. Legacy `--*` flags (such as `--chat`, `--cd-batch <file>`, and `--safety-checks`) remain supported as compatibility aliases.
+
+## Build and reproduce
+
+Research experiment suites (all commands below also remain available via legacy `--<name>` flags):
+
+```sh
+swift run -c release PHS research structural
+swift run -c release PHS research adaptive
+swift run -c release PHS research sustained
+swift run -c release PHS research policy
+swift run -c release PHS research memory-checks
+swift run -c release PHS research validation-audit
+swift run -c release PHS research memory-case combined identical 10000
+swift run -c release PHS research memory-case original new_task 10000
+swift run -c release PHS research context-trace
+swift run -c release PHS research context-sequence
+swift run -c release PHS research dynamic-candidate
+swift run -c release PHS research open-experiment
+swift run -c release PHS research open-restart-read Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx
+swift run -c release PHS research open-restart-continue Research/V0.1/OpenEnded_2026-12-02/raw/open.phsx Research/V0.1/OpenEnded_2026-12-02/raw/open.continued.phsx
+swift run -c release PHS research graph-experiment
+swift run -c release PHS research relational-experiment
+swift run -c release PHS research constraint-experiment
+swift run -c release PHS research adaptive-experiment
+swift run -c release PHS research nv-experiment
+swift run -c release PHS research graph-restart-continue Research/V0.1/GraphEvolution_2026-12-02/raw/generation1.phsg Research/V0.1/GraphEvolution_2026-12-02/raw/generation2.phsg
+```
+
+MLX is optional. On macOS with Xcode and MLX Swift 0.29.1 available (`--gpu` can be placed before or after the command):
 
 ```sh
 PHS_MLX=1 xcodebuild -scheme PHS -configuration Release -destination 'platform=macOS' -derivedDataPath .mlx-build build
-.mlx-build/Build/Products/Release/PHS --gpu --structural
-.mlx-build/Build/Products/Release/PHS --policy
+.mlx-build/Build/Products/Release/PHS --gpu research structural
+.mlx-build/Build/Products/Release/PHS research policy
 ```
 
 CPU builds do not need the MLX dependency. No pretrained model, gradient optimizer, external tokenizer or evolutionary learning engine is used. See [reproduction details](Research/V0.1/Contextual_2026-12-02/REPRODUCIBILITY.md), [current technical report](Research/V0.1/Contextual_2026-12-02/PHS_V01_TECHNICAL_REPORT.md), [all 258 candidate scores](Research/V0.1/Contextual_2026-12-02/CANDIDATE_SCORE_TRACE.csv), [research gates](Research/V0.1/Contextual_2026-12-02/RESEARCH_GATES.md), [42-suite ledger](Research/V0.1/Contextual_2026-12-02/EXPERIMENT_RESULTS.json) and [owner decisions](Research/V0.1/Contextual_2026-12-02/OWNER_DECISION_REGISTER.md). Historical iterations remain under `Research/V0.1/`.
