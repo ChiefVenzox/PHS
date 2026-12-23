@@ -395,6 +395,11 @@ final class CLRuntime {
     private(set) var state: CLState
     private var firstIndex: CLFactIndex
     private var secondIndex: CLFactIndex
+    private var indexedFactRevision: UInt64
+    private var indexedResetRevision: UInt64
+    private var indexedFactCount: Int
+    private(set) var indexFullRebuildCount: Int = 0
+    private(set) var indexIncrementalSyncCount: Int = 0
     private var evidenceBuckets: [String: [CLExample]]
     private(set) var lastTrace: CLTrace?
     init() {
@@ -405,6 +410,9 @@ final class CLRuntime {
                         justifiedScore: nil, lastValidationWinner: nil,
                         lastValidationEligible: [])
         firstIndex = CLFactIndex([]); secondIndex = CLFactIndex([]); evidenceBuckets = [:]
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
     }
     init(restoring data: Data) throws {
         guard data.count >= 40, Array(data.prefix(4)) == [80, 72, 67, 76] else { throw CVError.invalid }
@@ -417,6 +425,9 @@ final class CLRuntime {
         state = envelope.structural
         firstIndex = CLFactIndex(conversation.facts)
         secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
         evidenceBuckets = Dictionary(grouping: state.evidence) {
             "\($0.kind.rawValue)|\($0.label.relation)|\($0.cohort ?? 0)"
         }
@@ -673,13 +684,9 @@ final class CLRuntime {
             return missing("ambiguous or unsupported extracted fact")
         }
         let (rule, label, ranThird) = selected
-        let before = conversation.facts.count
         let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                             object: label.last, source: raw,
                                             provenance: "user-observation-via-\(rule.id)")
-        if conversation.facts.count > before, let fact = conversation.facts.last {
-            firstIndex.insert(fact); secondIndex.insert(fact)
-        }
         return CVReply(text: reply.status == "reported" ? "acquired via \(rule.id): \(label.first)|\(label.relation)|\(label.last)" : reply.text,
                        status: reply.status, packed: nil, third: ranThird, prediction: rule.prediction)
     }
@@ -712,10 +719,29 @@ final class CLRuntime {
         }
         return current
     }
-    func answer(_ raw: String) -> CVReply {
-        // Authoritative facts can change through the shared CVEngine without a CL wrapper.
+    private func syncFactIndexes() {
+        if indexedFactRevision == conversation.factRevision { return }
+        if indexedResetRevision == conversation.factResetRevision && indexedFactCount <= conversation.facts.count {
+            if indexedFactCount < conversation.facts.count {
+                for fact in conversation.facts[indexedFactCount...] {
+                    firstIndex.insert(fact)
+                    secondIndex.insert(fact)
+                }
+            }
+            indexedFactRevision = conversation.factRevision
+            indexedFactCount = conversation.facts.count
+            indexIncrementalSyncCount += 1
+            return
+        }
         firstIndex = CLFactIndex(conversation.facts)
         secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
+        indexFullRebuildCount += 1
+    }
+    func answer(_ raw: String) -> CVReply {
+        syncFactIndexes()
         let context = state.continuous?.context
         let applicable = matchedRules(raw, kind: .question)
         let rate = APolicy().rate(mode: conversation.state.development,
@@ -841,8 +867,6 @@ final class CLRuntime {
         }
         guard addEvidence(example) else { return missing("feedback cannot be recorded as evidence") }
         if kind == .fact {
-            firstIndex = CLFactIndex(conversation.facts)
-            secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
             var cc = state.continuous ?? CCState()
             var context = cc.context ?? CDContext(); context.topic = label.first
             cc.context = context; state.continuous = cc
@@ -885,8 +909,6 @@ final class CLRuntime {
             let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                                 object: label.last, source: line,
                                                 provenance: "explicit-user-world-correction", correction: true)
-            firstIndex = CLFactIndex(conversation.facts)
-            secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
             if let pending = cc.pending {
                 ccRecord(pending, response: line, provenance: "explicit-user-world-correction",
                          outcome: reply.status)
@@ -1066,6 +1088,7 @@ final class CLRuntime {
             guard let parsed = PHSCommandRegistry.extractRawFlag(arg, allowRemaining: false) else {
                 return (missing("invalid arguments for /status. Usage: /status [--raw] (type /help status for details)."), false)
             }
+            syncFactIndexes()
             let useRaw = parsed.raw || rawTelemetryDefault
             let text = useRaw ? rawStatusTelemetry() :
                 PHSCommandRegistry.formatStructuralStatusSummary(
@@ -1093,6 +1116,9 @@ final class CLRuntime {
             let restored = try CLRuntime(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
             conversation = restored.conversation; state = restored.state
             firstIndex = restored.firstIndex; secondIndex = restored.secondIndex
+            indexedFactRevision = restored.indexedFactRevision
+            indexedResetRevision = restored.indexedResetRevision
+            indexedFactCount = restored.indexedFactCount
             evidenceBuckets = restored.evidenceBuckets
             lastTrace = nil
             return (CVReply(text: "structural state loaded", status: "loaded", packed: nil, third: false,
@@ -1111,21 +1137,12 @@ final class CLRuntime {
             guard !arg.isEmpty else {
                 return (missing("missing statement for /learn. Usage: /learn <statement> (type /help learn for details)."), false)
             }
-            let before = conversation.facts.count
-            let result = try conversation.handle("/learn \(arg)")
-            if conversation.facts.count != before {
-                firstIndex = CLFactIndex(conversation.facts)
-                secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
-            }
-            return result
+            return try conversation.handle("/learn \(arg)")
         case .feedback:
             guard !arg.isEmpty else {
                 return (missing("missing statement for /feedback. Usage: /feedback <statement> (type /help feedback for details)."), false)
             }
-            let result = try conversation.handle("/feedback \(arg)")
-            firstIndex = CLFactIndex(conversation.facts)
-            secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
-            return result
+            return try conversation.handle("/feedback \(arg)")
         case .ask:
             guard !arg.isEmpty else {
                 return (missing("missing query for /ask. Usage: /ask <entity>|<relation>[|<relation>...] (type /help ask for details)."), false)

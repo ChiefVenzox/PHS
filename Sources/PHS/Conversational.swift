@@ -191,6 +191,8 @@ final class CVEngine {
     private var inverseIndex: [CVPairKey: [Int]] = [:]
     private var objectIndex: [String: [Int]] = [:]
     private var activeFactCount: Int = 0
+    private(set) var factRevision: UInt64 = 0
+    private(set) var factResetRevision: UInt64 = 0
     init() {
         tokenizer = Tokenizer()
         state = CVState(format: "PHS-V0.1-Conversation-1", identity: "G-conversation-1",
@@ -246,18 +248,25 @@ final class CVEngine {
         let index = state.facts.count
         state.facts.append(fact)
         indexFact(at: index)
+        factRevision &+= 1
     }
     private func deactivateForwardBucket(_ pairKey: CVPairKey) {
         guard let indices = forwardIndex.removeValue(forKey: pairKey), !indices.isEmpty else { return }
         var affectedInverse = Set<CVPairKey>()
         var affectedObjects = Set<String>()
+        var deactivatedAny = false
         let deactivated = Set(indices)
         for index in indices where state.facts[index].active {
             state.facts[index].active = false
             activeFactCount -= 1
+            deactivatedAny = true
             let objectKey = cvKey(state.facts[index].object)
             affectedInverse.insert(CVPairKey(first: pairKey.second, second: objectKey))
             affectedObjects.insert(objectKey)
+        }
+        if deactivatedAny {
+            factRevision &+= 1
+            factResetRevision &+= 1
         }
         for inverseKey in affectedInverse {
             if var bucket = inverseIndex[inverseKey] {
@@ -530,6 +539,8 @@ final class CVEngine {
                     let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
                     state = restored.state; tokenizer = restored.tokenizer
                     rebuildIndexes()
+                    factRevision &+= 1
+                    factResetRevision &+= 1
                     return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)
                 case .continuous, .learning, .teach, .induce, .observe, .trace:
                     let spec = PHSCommandRegistry.spec(for: id)

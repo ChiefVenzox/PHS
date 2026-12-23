@@ -67,6 +67,11 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cl-restore-c
     catch { fputs("Conversational structural continuation failed: \(error)\n", stderr); exit(1) }
     exit(0)
 }
+if args.contains("--cl-answer-bench") {
+    do { print(try clAnswerSyncBenchmark()) }
+    catch { fputs("Conversational structural answer benchmark failed: \(error)\n", stderr); exit(1) }
+    exit(0)
+}
 if args.contains("--cc-experiment") {
     let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
         .appendingPathComponent("Research/V0.1/ContinuousConversation_2026-12-03", isDirectory: true)
