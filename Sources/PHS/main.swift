@@ -93,7 +93,14 @@ if CommandLine.arguments.count >= 4, CommandLine.arguments[1] == "--cd-resume" {
 }
 if CommandLine.arguments.count >= 3, CommandLine.arguments[1] == "--cd-batch" {
     do { try contextualDevelopmentBatch(CommandLine.arguments[2]) }
-    catch { fputs("Contextual batch failed: \(error)\n", stderr); exit(1) }
+    catch let batchError as CDBatchError {
+        fputs("Contextual batch failed: \(batchError.description)\n", stderr)
+        exit(1)
+    }
+    catch {
+        fputs("Contextual batch failed: \(cvFormatCLIError(error))\n", stderr)
+        exit(1)
+    }
     exit(0)
 }
 if args.contains("--constraint-experiment") {

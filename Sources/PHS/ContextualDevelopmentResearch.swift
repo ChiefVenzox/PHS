@@ -30,27 +30,44 @@ private func cdMilliseconds(_ start: ContinuousClock.Instant) -> Double {
     let duration = start.duration(to: .now).components
     return Double(duration.seconds) * 1000 + Double(duration.attoseconds) / 1e15
 }
+private func cdProgress(_ message: String) {
+    FileHandle.standardError.write(Data("[cd-scale] \(message)\n".utf8))
+}
 private func cdScale(_ observations: Int) throws -> CDScale {
     let engine = CLRuntime(); _ = try engine.handle("/development on")
+    let totalCohorts = observations / 5
+    let appendStep = max(observations / 4, 1)
+    cdProgress("tier=\(observations): starting append (\(observations) observations)")
     let startAppend = ContinuousClock.now
     for index in 0..<observations {
         let cohort = index / 5, position = index % 5
         let person = "Entity\(cohort)_\(position)", pet = "Value\(cohort)_\(position)"
-        let wording = cohort == observations / 5 - 1 && observations > 100 ? "shelters" : "keeps"
+        let wording = cohort == totalCohorts - 1 && observations > 100 ? "shelters" : "keeps"
         guard engine.addEvidence(cdExample(.fact, position < 3 ? .train : .validation,
                                            "\(person) \(wording) \(pet)", person, "pet", pet)) else {
             throw CVError.invalid
         }
+        let appended = index + 1
+        if appended % appendStep == 0 || appended == observations {
+            cdProgress("tier=\(observations): appended \(appended)/\(observations) observations")
+        }
     }
     let appendMS = cdMilliseconds(startAppend)
+    cdProgress("tier=\(observations): append complete in \(String(format: "%.1f", appendMS)) ms; starting induction (\(totalCohorts) cohorts)")
     let startInduction = ContinuousClock.now
     var rounds = 0, calculations = 0
+    let inductionStep = totalCohorts > 256 ? 4 : 1
     repeat {
         let outcome = engine.induction(kind: .fact, relation: "pet")
         calculations += outcome.2; rounds += 1
-        guard rounds <= observations / 5 + 1 else { throw CVError.invalid }
-    } while (engine.state.continuous?.completedCohorts?["fact|pet"]?.count ?? 0) < observations / 5
+        guard rounds <= totalCohorts + 1 else { throw CVError.invalid }
+        let completed = engine.state.continuous?.completedCohorts?["fact|pet"]?.count ?? 0
+        if rounds == 1 || rounds % inductionStep == 0 || completed >= totalCohorts {
+            cdProgress("tier=\(observations): induction round \(rounds) (\(completed)/\(totalCohorts) cohorts, \(calculations) candidate calculations)")
+        }
+    } while (engine.state.continuous?.completedCohorts?["fact|pet"]?.count ?? 0) < totalCohorts
     let inductionMS = cdMilliseconds(startInduction)
+    cdProgress("tier=\(observations): induction complete in \(String(format: "%.1f", inductionMS)) ms (rounds=\(rounds), rules=\(engine.state.rules.count))")
     let modified = engine.state.continuous?.relationshipHistory?.count ?? 0
     let kept = engine.observe("SealedKeeps keeps SealedValue").text.contains("SealedValue")
     let sheltered = engine.observe("SealedShelters shelters SealedOther").text.contains("SealedOther")
@@ -98,13 +115,38 @@ func contextualDevelopmentResume(_ input: String, output: String) throws -> Stri
     try engine.snapshot().write(to: URL(fileURLWithPath: output), options: .atomic)
     return "resumed G=\(engine.state.identity) generation=\(engine.state.structuralGeneration) completed=\(engine.state.continuous?.completedCohorts?["fact|pet"]?.count ?? 0)"
 }
+struct CDBatchError: Error, CustomStringConvertible {
+    let file: String
+    let lineNumber: Int?
+    let inputLine: String?
+    let underlying: Error
+
+    var description: String {
+        let cause = cvFormatCLIError(underlying)
+        if let lineNumber, let inputLine {
+            return "\(file):\(lineNumber): \(cause) (input: \"\(inputLine)\")"
+        }
+        return "\(file): \(cause)"
+    }
+}
 func contextualDevelopmentBatch(_ file: String) throws {
-    let source = try String(contentsOf: URL(fileURLWithPath: file), encoding: .utf8)
+    let source: String
+    do {
+        source = try String(contentsOf: URL(fileURLWithPath: file), encoding: .utf8)
+    } catch {
+        throw CDBatchError(file: file, lineNumber: nil, inputLine: nil, underlying: error)
+    }
     let engine = CLRuntime()
-    for line in source.split(separator: "\n", omittingEmptySubsequences: false) where !line.isEmpty {
-        let (reply, done) = try engine.handle(String(line), rawTelemetryDefault: true)
-        print("PHS [\(reply.status)]: \(reply.text)")
-        if done { break }
+    for (index, rawLine) in source.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+        let line = rawLine.hasSuffix("\r") ? String(rawLine.dropLast()) : String(rawLine)
+        if line.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
+        do {
+            let (reply, done) = try engine.handle(line, rawTelemetryDefault: true)
+            print("PHS [\(reply.status)]: \(reply.text)")
+            if done { break }
+        } catch {
+            throw CDBatchError(file: file, lineNumber: index + 1, inputLine: line, underlying: error)
+        }
     }
 }
 func contextualDevelopmentExperiment(root: URL) throws -> String {

@@ -407,12 +407,27 @@ final class CLRuntime {
         firstIndex = CLFactIndex([]); secondIndex = CLFactIndex([]); evidenceBuckets = [:]
     }
     init(restoring data: Data) throws {
-        guard data.count >= 40, Array(data.prefix(4)) == [80, 72, 67, 76] else { throw CVError.invalid }
+        guard data.count >= 4 else {
+            throw CVError.truncatedSnapshot(expected: .phcl, actualBytes: data.count, expectedBytes: 40)
+        }
+        let detected = CVSnapshotFormat.detect(from: data)
+        guard detected.known == .phcl else {
+            throw CVError.formatMismatch(expected: .phcl, actual: detected.known, rawHeader: detected.rawHeader)
+        }
+        guard data.count >= 40 else {
+            throw CVError.truncatedSnapshot(expected: .phcl, actualBytes: data.count, expectedBytes: 40)
+        }
         let length = data[4..<8].reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
-        guard Int(length) == data.count - 40 else { throw CVError.invalid }
+        guard Int(length) == data.count - 40 else {
+            throw CVError.truncatedSnapshot(expected: .phcl, actualBytes: data.count, expectedBytes: Int(length) + 40)
+        }
         let payload = Data(data[8..<(8 + Int(length))])
-        guard Data(SHA256.hash(data: payload)) == Data(data.suffix(32)) else { throw CVError.checksum }
-        let envelope = try JSONDecoder().decode(CLEnvelope.self, from: payload)
+        guard Data(SHA256.hash(data: payload)) == Data(data.suffix(32)) else {
+            throw CVError.checksumMismatch(format: .phcl)
+        }
+        let envelope: CLEnvelope
+        do { envelope = try JSONDecoder().decode(CLEnvelope.self, from: payload) }
+        catch { throw CVError.corruptedPayload(format: .phcl, detail: "JSON payload is invalid") }
         conversation = try CVEngine(restoring: envelope.conversational)
         state = envelope.structural
         firstIndex = CLFactIndex(conversation.facts)
@@ -432,7 +447,9 @@ final class CLRuntime {
                   state.continuous!.exploredProposals >= 0 && state.continuous!.evidenceRevision >= 0 &&
                   state.continuous!.capabilityCount >= 0 &&
                   (state.continuous!.evidenceCounts == nil ||
-                   state.continuous!.evidenceCounts!.values.allSatisfy({ $0 >= 0 }))) else { throw CVError.invalid }
+                   state.continuous!.evidenceCounts!.values.allSatisfy({ $0 >= 0 }))) else {
+            throw CVError.invalidState(format: .phcl, detail: "structural state invariants failed")
+        }
     }
     func snapshot() throws -> Data {
         let envelope = CLEnvelope(structural: state, conversational: try conversation.snapshot())
@@ -684,7 +701,7 @@ final class CLRuntime {
                        status: reply.status, packed: nil, third: ranThird, prediction: rule.prediction)
     }
     private func missing(_ reason: String) -> CVReply {
-        CVReply(text: "unresolved: \(reason)", status: "unresolved", packed: nil,
+        CVReply(text: reason, status: "unresolved", packed: nil,
                 third: false, prediction: .from(correct: 0, total: 0))
     }
     private func evaluate(_ label: CLLabel, area: Int) -> String? {
@@ -1043,7 +1060,7 @@ final class CLRuntime {
                 return (missing("induce format: /induce fact|question <relation> (type /help induce for details)."), false)
             }
             let result = induction(kind: kind, relation: fields[1])
-            return (CVReply(text: result.0 ? "admitted structural generation \(state.structuralGeneration)" : "unresolved: insufficient or invalid independent evidence",
+            return (CVReply(text: result.0 ? "admitted structural generation \(state.structuralGeneration)" : "insufficient or invalid independent evidence",
                             status: result.0 ? "structural" : "unresolved", packed: nil,
                             third: false, prediction: .from(correct: 0, total: 0)), false)
         case .observe:
@@ -1179,6 +1196,6 @@ func structuralChatCLI() {
             let (reply, done) = try engine.handle(line)
             print("PHS [\(reply.status)]: \(reply.text)")
             if done { break }
-        } catch { print("PHS [unresolved]: state operation failed (\(error))") }
+        } catch { print("PHS [unresolved]: \(cvFormatCLIError(error))") }
     }
 }
