@@ -102,7 +102,7 @@ func contextualDevelopmentBatch(_ file: String) throws {
     let source = try String(contentsOf: URL(fileURLWithPath: file), encoding: .utf8)
     let engine = CLRuntime()
     for line in source.split(separator: "\n", omittingEmptySubsequences: false) where !line.isEmpty {
-        let (reply, done) = try engine.handle(String(line))
+        let (reply, done) = try engine.handle(String(line), rawTelemetryDefault: true)
         print("PHS [\(reply.status)]: \(reply.text)")
         if done { break }
     }
