@@ -3,7 +3,161 @@ import Foundation
 
 // Isolated V0.1 conversational research. Grammar rules below are explicit
 // finite parsers; they are not a learned language model or original Delta_PHS.
-enum CVError: Error { case invalid, exhausted, checksum }
+enum CVSnapshotFormat: String, Sendable {
+    case phcl = "PHCL"
+    case phcn = "PHCN"
+    case phse = "PHSE"
+
+    var label: String {
+        switch self {
+        case .phcl: return "PHCL (structural chat snapshot)"
+        case .phcn: return "PHCN (conversational snapshot)"
+        case .phse: return "PHSE (whole-engine snapshot)"
+        }
+    }
+
+    static func detect(from data: Data) -> (known: CVSnapshotFormat?, rawHeader: String?) {
+        guard data.count >= 4 else { return (nil, nil) }
+        let bytes = Array(data.prefix(4))
+        switch bytes {
+        case [80, 72, 67, 76]: return (.phcl, "PHCL")
+        case [80, 72, 67, 78]: return (.phcn, "PHCN")
+        case [0x50, 0x48, 0x53, 0x45]: return (.phse, "PHSE")
+        default:
+            let printable = bytes.allSatisfy { (0x20...0x7E).contains($0) }
+            let raw = printable
+                ? String(decoding: bytes, as: UTF8.self)
+                : bytes.map { String(format: "%02X", $0) }.joined(separator: " ")
+            return (nil, raw)
+        }
+    }
+}
+
+enum CVError: Error, CustomStringConvertible {
+    case invalid
+    case exhausted
+    case checksum
+    case formatMismatch(expected: CVSnapshotFormat, actual: CVSnapshotFormat?, rawHeader: String?)
+    case truncatedSnapshot(expected: CVSnapshotFormat, actualBytes: Int, expectedBytes: Int?)
+    case checksumMismatch(format: CVSnapshotFormat)
+    case corruptedPayload(format: CVSnapshotFormat, detail: String)
+    case invalidState(format: CVSnapshotFormat, detail: String)
+
+    var description: String {
+        cvFormatCLIError(self)
+    }
+}
+
+func cvExtractPathArgument(_ line: String, command: String) -> String? {
+    if line == command { return "" }
+    guard line.hasPrefix(command) else { return nil }
+    let rest = line.dropFirst(command.count)
+    guard let first = rest.first, first.isWhitespace else { return nil }
+    return String(rest).trimmingCharacters(in: .whitespacesAndNewlines)
+}
+
+func cvFormatCLIError(_ error: Error) -> String {
+    if let cvError = error as? CVError {
+        switch cvError {
+        case .formatMismatch(let expected, let actual, let rawHeader):
+            if let actual {
+                let consumer = expected == .phcl ? "structural chat" : "conversational engine"
+                return "incompatible snapshot format: detected \(actual.label), but \(consumer) requires a \(expected.rawValue) snapshot. Load a \(expected.rawValue) file or create one with /save <file>."
+            }
+            return "unrecognized snapshot format (header '\(rawHeader ?? "unknown")'); expected \(expected.label). Verify the file path or create a snapshot with /save <file>."
+        case .truncatedSnapshot(let expected, let actualBytes, let expectedBytes):
+            if let expectedBytes {
+                if actualBytes < expectedBytes {
+                    return "truncated \(expected.rawValue) snapshot (\(actualBytes) bytes read, expected \(expectedBytes) bytes). Verify the file finished writing or restore from a backup."
+                }
+                return "malformed \(expected.rawValue) snapshot size (\(actualBytes) bytes read, header declares \(expectedBytes) bytes). Verify the file is an unmodified \(expected.rawValue) snapshot."
+            }
+            return "truncated \(expected.rawValue) snapshot (\(actualBytes) bytes). Verify the file is complete or restore from a backup."
+        case .checksumMismatch(let format):
+            return "checksum mismatch in \(format.rawValue) snapshot: file content is corrupted or modified. Restore from an intact backup or save a fresh snapshot with /save <file>."
+        case .corruptedPayload(let format, let detail):
+            return "corrupted \(format.rawValue) snapshot payload (\(detail)). Restore from an intact backup or save a fresh snapshot with /save <file>."
+        case .invalidState(let format, let detail):
+            return "invalid \(format.rawValue) snapshot state (\(detail)). Ensure the snapshot was created by a compatible PHS version."
+        case .checksum:
+            return "snapshot checksum mismatch: file content is corrupted or modified. Restore from an intact backup or save a fresh snapshot with /save <file>."
+        case .exhausted:
+            return "snapshot or reference capacity exceeded. Start a new session or trim stored state before retrying."
+        case .invalid:
+            return "invalid snapshot or runtime state. Verify the file format and retry."
+        }
+    }
+    if let persistError = error as? EnginePersistenceError {
+        switch persistError {
+        case .malformed:
+            return "malformed engine snapshot file. Verify the snapshot file and retry."
+        case .unsupportedVersion:
+            return "unsupported engine snapshot version. Use a snapshot created by a compatible PHS version."
+        case .checksumMismatch:
+            return "engine snapshot checksum mismatch: file content is corrupted or modified. Restore from an intact backup."
+        case .invalidState:
+            return "invalid engine snapshot state. Ensure the snapshot was created by a compatible PHS version."
+        case .unavailableBackend:
+            return "required compute backend is unavailable on this machine."
+        }
+    }
+    let nsError = error as NSError
+    let path = (nsError.userInfo[NSFilePathErrorKey] as? String)
+        ?? (nsError.userInfo[NSURLErrorKey] as? URL)?.path
+    let pathSuffix = path.map { " '\($0)'" } ?? ""
+    if let posix = (error as? POSIXError) ?? (nsError.userInfo[NSUnderlyingErrorKey] as? POSIXError) {
+        switch posix.code {
+        case .ENOENT:
+            return "file or directory not found\(pathSuffix). Check the path and retry."
+        case .EACCES, .EPERM:
+            return "permission denied\(pathSuffix). Check file or directory permissions and retry."
+        case .EISDIR:
+            return "path\(pathSuffix) is a directory, not a file. Specify a file path such as /save state.phcl or /load state.phcl."
+        case .ENOTDIR:
+            return "a path component\(pathSuffix) is not a directory. Check the path and retry."
+        case .ENOSPC:
+            return "insufficient disk space\(pathSuffix). Free disk space and retry."
+        case .EROFS:
+            return "filesystem is read-only\(pathSuffix). Choose a writable path."
+        default:
+            break
+        }
+    }
+    if let cocoa = error as? CocoaError {
+        switch cocoa.code {
+        case .fileReadNoSuchFile, .fileNoSuchFile:
+            return "file not found\(pathSuffix). Check the path and retry with /load <file>."
+        case .fileReadNoPermission:
+            return "permission denied while reading\(pathSuffix). Check file permissions and retry."
+        case .fileWriteNoPermission:
+            return "permission denied while writing\(pathSuffix). Choose a writable path for /save <file>."
+        case .fileWriteOutOfSpace:
+            return "insufficient disk space while saving\(pathSuffix). Free disk space and retry /save <file>."
+        case .fileWriteInvalidFileName:
+            return "invalid file path\(pathSuffix). Provide a valid path such as /save state.phcl."
+        case .fileReadCorruptFile, .fileReadUnknown:
+            return "could not read file\(pathSuffix). Verify the path points to a readable file (not a directory)."
+        case .fileWriteUnknown:
+            return "could not write file\(pathSuffix). Verify the parent directory exists and is writable."
+        default:
+            return "file operation failed\(pathSuffix): \(cocoa.localizedDescription). Check the path and permissions."
+        }
+    }
+    if error is EncodingError {
+        return "failed to encode snapshot data. Retry or inspect the current session state."
+    }
+    if error is DecodingError {
+        return "corrupted snapshot payload: JSON structure could not be decoded. Restore from an intact backup or save a new snapshot."
+    }
+    return "operation failed: \(error.localizedDescription). Check the command arguments and retry."
+}
+
+enum CVEvaluationOutcome: Equatable, Sendable {
+    case resolved(CVResult)
+    case missingFact(subject: String, predicate: String, inverse: Bool)
+    case conflictingFacts(subject: String, predicate: String, inverse: Bool, values: [String])
+    case cyclicPath(subject: String, predicate: String)
+}
 struct CVFact: Codable, Equatable, Sendable {
     let subject: String
     let predicate: String
@@ -191,18 +345,36 @@ final class CVEngine {
                         verifiedCorrect: 0, verifiedTotal: 0)
     }
     init(restoring data: Data) throws {
-        guard data.count >= 40, Array(data.prefix(4)) == [80, 72, 67, 78] else { throw CVError.invalid }
+        guard data.count >= 4 else {
+            throw CVError.truncatedSnapshot(expected: .phcn, actualBytes: data.count, expectedBytes: 40)
+        }
+        let detected = CVSnapshotFormat.detect(from: data)
+        guard detected.known == .phcn else {
+            throw CVError.formatMismatch(expected: .phcn, actual: detected.known, rawHeader: detected.rawHeader)
+        }
+        guard data.count >= 40 else {
+            throw CVError.truncatedSnapshot(expected: .phcn, actualBytes: data.count, expectedBytes: 40)
+        }
         let length = data[4..<8].reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
-        guard Int(length) == data.count - 40 else { throw CVError.invalid }
+        guard Int(length) == data.count - 40 else {
+            throw CVError.truncatedSnapshot(expected: .phcn, actualBytes: data.count, expectedBytes: Int(length) + 40)
+        }
         let payload = Data(data[8..<(8 + Int(length))])
-        guard Data(SHA256.hash(data: payload)) == Data(data.suffix(32)) else { throw CVError.checksum }
-        let saved = try JSONDecoder().decode(CVState.self, from: payload)
+        guard Data(SHA256.hash(data: payload)) == Data(data.suffix(32)) else {
+            throw CVError.checksumMismatch(format: .phcn)
+        }
+        let saved: CVState
+        do { saved = try JSONDecoder().decode(CVState.self, from: payload) }
+        catch { throw CVError.corruptedPayload(format: .phcn, detail: "JSON payload is invalid") }
         guard saved.format == "PHS-V0.1-Conversation-1", saved.identity == "G-conversation-1",
               saved.generation >= 0, saved.facts.count <= 100_000, saved.arena.valid(),
               saved.arena.entries.values.allSatisfy({ $0.computation <= saved.computation }),
               saved.verifiedTotal >= saved.verifiedCorrect, saved.verifiedCorrect >= 0,
-              saved.failures >= 0, saved.draws >= 0 else { throw CVError.invalid }
-        tokenizer = try Tokenizer(restoring: saved.tokenizer)
+              saved.failures >= 0, saved.draws >= 0 else {
+            throw CVError.invalidState(format: .phcn, detail: "conversational state invariants failed")
+        }
+        do { tokenizer = try Tokenizer(restoring: saved.tokenizer) }
+        catch { throw CVError.invalidState(format: .phcn, detail: "tokenizer state invariants failed") }
         state = saved
     }
     func snapshot() throws -> Data {
@@ -239,7 +411,7 @@ final class CVEngine {
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: "user-contradiction", generation: state.generation, active: true))
             tokenizer = staged
-            return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
+            return CVReply(text: "contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
         }
         if !state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
@@ -276,7 +448,7 @@ final class CVEngine {
             }
         } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
                     cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
-            return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
+            return CVReply(text: "contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
         }
         if !state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
@@ -295,27 +467,38 @@ final class CVEngine {
         if correct { state.verifiedCorrect += 1 }
     }
     private func unresolved(_ reason: String) -> CVReply {
-        CVReply(text: "unresolved: \(reason)", status: "unresolved", packed: nil,
+        CVReply(text: reason, status: "unresolved", packed: nil,
                 third: false, prediction: prediction())
     }
-    private func evaluate(_ query: CVQuery, area: Int) -> CVResult? {
+    private func evaluate(_ query: CVQuery, area: Int) -> CVEvaluationOutcome {
         var current = query.start
         let active = state.facts.filter(\.active)
         if query.inverse {
+            let predicate = query.path[0]
             let matches: [CVFact]
-            if area == 1 { matches = active.filter { cvKey($0.predicate) == cvKey(query.path[0]) && cvKey($0.object) == cvKey(current) } }
-            else if area == 2 { matches = active.reversed().filter { cvKey($0.object) == cvKey(current) && cvKey($0.predicate) == cvKey(query.path[0]) } }
+            if area == 1 { matches = active.filter { cvKey($0.predicate) == cvKey(predicate) && cvKey($0.object) == cvKey(current) } }
+            else if area == 2 { matches = active.reversed().filter { cvKey($0.object) == cvKey(current) && cvKey($0.predicate) == cvKey(predicate) } }
             else {
                 let index = Dictionary(grouping: active) { CVPairKey(first: cvKey($0.predicate), second: cvKey($0.object)) }
-                matches = index[CVPairKey(first: cvKey(query.path[0]), second: cvKey(current))] ?? []
+                matches = index[CVPairKey(first: cvKey(predicate), second: cvKey(current))] ?? []
             }
-            guard Set(matches.map { cvKey($0.subject) }).count == 1, let found = matches.first else { return nil }
-            return CVResult(domain: "text", text: found.subject)
+            let distinctKeys = Set(matches.map { cvKey($0.subject) })
+            if distinctKeys.isEmpty {
+                return .missingFact(subject: current, predicate: predicate, inverse: true)
+            }
+            if distinctKeys.count > 1 {
+                var seen = Set<String>()
+                let values = matches.map(\.subject).filter { seen.insert(cvKey($0)).inserted }.sorted()
+                return .conflictingFacts(subject: current, predicate: predicate, inverse: true, values: values)
+            }
+            return .resolved(CVResult(domain: "text", text: matches[0].subject))
         }
         var visited = Set<CVPairKey>()
         for predicate in query.path {
             let key = CVPairKey(first: cvKey(current), second: cvKey(predicate))
-            guard visited.insert(key).inserted else { return nil }
+            guard visited.insert(key).inserted else {
+                return .cyclicPath(subject: current, predicate: predicate)
+            }
             let matches: [CVFact]
             if area == 1 { matches = active.filter { cvKey($0.subject) == cvKey(current) && cvKey($0.predicate) == cvKey(predicate) } }
             else if area == 2 { matches = active.reversed().filter { cvKey($0.predicate) == cvKey(predicate) && cvKey($0.subject) == cvKey(current) } }
@@ -323,10 +506,18 @@ final class CVEngine {
                 let index = Dictionary(grouping: active) { CVPairKey(first: cvKey($0.subject), second: cvKey($0.predicate)) }
                 matches = index[CVPairKey(first: cvKey(current), second: cvKey(predicate))] ?? []
             }
-            guard Set(matches.map { cvKey($0.object) }).count == 1, let found = matches.first else { return nil }
-            current = found.object
+            let distinctKeys = Set(matches.map { cvKey($0.object) })
+            if distinctKeys.isEmpty {
+                return .missingFact(subject: current, predicate: predicate, inverse: false)
+            }
+            if distinctKeys.count > 1 {
+                var seen = Set<String>()
+                let values = matches.map(\.object).filter { seen.insert(cvKey($0)).inserted }.sorted()
+                return .conflictingFacts(subject: current, predicate: predicate, inverse: false, values: values)
+            }
+            current = matches[0].object
         }
-        return CVResult(domain: "text", text: current)
+        return .resolved(CVResult(domain: "text", text: current))
     }
     func ask(_ input: String, faultySecond: Bool = false,
              unavailableFirst: Bool = false) -> CVReply {
@@ -338,10 +529,22 @@ final class CVEngine {
         guard parsed.query.path.count <= 4 else { return unresolved("computation budget") }
         let parsingMS = cvStageMS(parseStart)
         let resolutionStart = ContinuousClock.now
-        let computedFirst = evaluate(parsed.query, area: 1)
-        let a = unavailableFirst ? nil : computedFirst
-        let computedSecond = evaluate(parsed.query, area: 2)
-        let b = faultySecond && computedSecond != nil ? CVResult(domain: "text", text: "test-fault") : computedSecond
+        let firstOutcome = evaluate(parsed.query, area: 1)
+        let a: CVResult?
+        if unavailableFirst {
+            a = nil
+        } else if case .resolved(let value) = firstOutcome {
+            a = value
+        } else {
+            a = nil
+        }
+        let secondOutcome = evaluate(parsed.query, area: 2)
+        let b: CVResult?
+        if case .resolved(let value) = secondOutcome {
+            b = faultySecond ? CVResult(domain: "text", text: "test-fault") : value
+        } else {
+            b = nil
+        }
         let resolutionMS = cvStageMS(resolutionStart)
         let verificationStart = ContinuousClock.now
         do {
@@ -357,15 +560,36 @@ final class CVEngine {
             guard let pair = cvResolvePair(packed, in: arena) else { return unresolved("reference resolution failed") }
             var thirdID: UInt32?
             var result: CVResult?
+            var thirdOutcome: CVEvaluationOutcome?
             if pair.0.result.domain != "unresolved" && pair.0.result == pair.1.result {
                 result = pair.0.result
+            } else {
+                let outcome3 = evaluate(parsed.query, area: 3)
+                thirdOutcome = outcome3
+                if case .resolved(let c) = outcome3 {
+                    computation += 1
+                    thirdID = try arena.store(c, area: 3, computation: computation)
+                    if c.domain != "unresolved" && (c == pair.0.result || c == pair.1.result) { result = c }
+                }
             }
-            else if let c = evaluate(parsed.query, area: 3) {
-                computation += 1
-                thirdID = try arena.store(c, area: 3, computation: computation)
-                if c.domain != "unresolved" && (c == pair.0.result || c == pair.1.result) { result = c }
+            guard let result else {
+                let outcomes = [unavailableFirst ? nil : firstOutcome, secondOutcome, thirdOutcome].compactMap { $0 }
+                if let conflict = outcomes.first(where: { if case .conflictingFacts = $0 { return true }; return false }),
+                   case .conflictingFacts(let subject, let predicate, let inverse, let values) = conflict {
+                    let relationDesc = inverse ? "inverse '\(predicate)' for '\(subject)'" : "'\(subject)'s \(predicate)'"
+                    return unresolved("conflicting active facts for \(relationDesc) (\(values.joined(separator: ", "))); resolve with /feedback <statement>")
+                }
+                if let cycle = outcomes.first(where: { if case .cyclicPath = $0 { return true }; return false }),
+                   case .cyclicPath(let subject, let predicate) = cycle {
+                    return unresolved("cyclic relationship detected at '\(subject)' via '\(predicate)'; break the loop with /feedback <statement> or inspect with /trace <question>")
+                }
+                if let missing = outcomes.first(where: { if case .missingFact = $0 { return true }; return false }),
+                   case .missingFact(let subject, let predicate, let inverse) = missing {
+                    let relationDesc = inverse ? "inverse '\(predicate)' for '\(subject)'" : "'\(subject)'s \(predicate)'"
+                    return unresolved("no active fact found for \(relationDesc); teach it with /learn <statement> (enable /development on first)")
+                }
+                return unresolved("independent verification disagreement across calculation areas; inspect with /trace <question>")
             }
-            guard let result else { return unresolved("unknown, conflicting, looping, or disagreeing relationship") }
             state.arena = arena
             state.computation = computation
             state.context = result.text
@@ -402,14 +626,13 @@ final class CVEngine {
         }
         if trimmed.hasPrefix("/learn ") { return (learn(String(trimmed.dropFirst(7))), false) }
         if trimmed.hasPrefix("/feedback ") { return (learn(String(trimmed.dropFirst(10)), correction: true), false) }
-        if trimmed.hasPrefix("/save ") {
-            let filename = String(trimmed.dropFirst(6))
-            guard !filename.isEmpty else { return (unresolved("missing save path"), false) }
+        if let filename = cvExtractPathArgument(trimmed, command: "/save") {
+            guard !filename.isEmpty else { return (unresolved("missing save path; usage: /save <file>"), false) }
             try snapshot().write(to: URL(fileURLWithPath: filename), options: .atomic)
             return (CVReply(text: "state saved", status: "saved", packed: nil, third: false, prediction: prediction()), false)
         }
-        if trimmed.hasPrefix("/load ") {
-            let filename = String(trimmed.dropFirst(6))
+        if let filename = cvExtractPathArgument(trimmed, command: "/load") {
+            guard !filename.isEmpty else { return (unresolved("missing load path; usage: /load <file>"), false) }
             let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: filename)))
             state = restored.state; tokenizer = restored.tokenizer
             return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)
@@ -425,6 +648,6 @@ func conversationalCLI() {
             let (reply, done) = try engine.handle(line)
             print("PHS [\(reply.status)]: \(reply.text)")
             if done { break }
-        } catch { print("PHS [unresolved]: state operation failed (\(error))") }
+        } catch { print("PHS [unresolved]: \(cvFormatCLIError(error))") }
     }
 }
