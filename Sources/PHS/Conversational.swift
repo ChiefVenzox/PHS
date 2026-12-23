@@ -187,6 +187,8 @@ final class CVEngine {
     private(set) var state: CVState
     private var tokenizer: Tokenizer
     private(set) var lastProfile = CVProfile.zero
+    private(set) var factRevision: UInt64 = 0
+    private(set) var factResetRevision: UInt64 = 0
     init() {
         tokenizer = Tokenizer()
         state = CVState(format: "PHS-V0.1-Conversation-1", identity: "G-conversation-1",
@@ -235,14 +237,21 @@ final class CVEngine {
             return unresolved("token allocation failed")
         }
         if correction {
+            var deactivated = false
             for index in state.facts.indices where cvKey(state.facts[index].subject) == key &&
                 cvKey(state.facts[index].predicate) == relation && state.facts[index].active {
                 state.facts[index].active = false
+                deactivated = true
+            }
+            if deactivated {
+                factRevision &+= 1
+                factResetRevision &+= 1
             }
         } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
                     cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: "user-contradiction", generation: state.generation, active: true))
+            factRevision &+= 1
             tokenizer = staged
             return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
@@ -253,6 +262,7 @@ final class CVEngine {
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: correction ? "user-correction" : "user-observation",
                                       generation: state.generation, active: true))
+            factRevision &+= 1
         }
         tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
@@ -275,9 +285,15 @@ final class CVEngine {
             return unresolved("token allocation failed")
         }
         if correction {
+            var deactivated = false
             for index in state.facts.indices where state.facts[index].active &&
                 cvKey(state.facts[index].subject) == key && cvKey(state.facts[index].predicate) == relation {
                 state.facts[index].active = false
+                deactivated = true
+            }
+            if deactivated {
+                factRevision &+= 1
+                factResetRevision &+= 1
             }
         } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
                     cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
@@ -289,6 +305,7 @@ final class CVEngine {
             state.generation += 1
             state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
                                       origin: provenance, generation: state.generation, active: true))
+            factRevision &+= 1
         }
         tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
@@ -477,6 +494,8 @@ final class CVEngine {
                     }
                     let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
                     state = restored.state; tokenizer = restored.tokenizer
+                    factRevision &+= 1
+                    factResetRevision &+= 1
                     return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)
                 case .continuous, .learning, .teach, .induce, .observe, .trace:
                     let spec = PHSCommandRegistry.spec(for: id)
