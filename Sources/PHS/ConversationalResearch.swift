@@ -71,8 +71,26 @@ private func cvRows(_ count: Int) -> [CVCorpusRow] {
                                question: index.isMultiple(of: 4) ? "What is \(entity)'s cat?" : "Tell me \(entity)'s cat.",
                                answer: object)
         }
-        return CVCorpusRow(split: split, language: "tr", statement: "\(entity)'nin kedisi \(object).",
-                           question: "\(entity)'nin kedisi nedir?", answer: object)
+        switch (index / 2) % 5 {
+        case 0:
+            return CVCorpusRow(split: split, language: "tr", statement: "\(entity)'nin kedisi \(object).",
+                               question: "\(entity)'nin kedisi nedir?", answer: object)
+        case 1:
+            return CVCorpusRow(split: split, language: "tr", statement: "\(entity)'nin köpeği \(object).",
+                               question: "\(entity)'nin köpeği nedir?", answer: object)
+        case 2:
+            return CVCorpusRow(split: split, language: "tr", statement: "\(entity)'nin rengi \(object).",
+                               question: "\(entity)'nin rengi nedir?", answer: object)
+        case 3:
+            return CVCorpusRow(split: split, language: "tr", statement: "\(entity)'nin evi \(object).",
+                               question: "\(entity)'nin evi nedir?", answer: object)
+        default:
+            let dotted = (index / 10).isMultiple(of: 2)
+            let subject = dotted ? String(format: "İstanbul%05d", index) : String(format: "Irmak%05d", index)
+            let querySubject = dotted ? String(format: "istanbul%05d", index) : String(format: "ırmak%05d", index)
+            return CVCorpusRow(split: split, language: "tr", statement: "\(subject)'ın adı \(object).",
+                               question: "\(querySubject)'ın adı nedir?", answer: object)
+        }
     }
 }
 private func cvProcess(_ args: [String], input: String? = nil) throws -> (Int32, String) {
@@ -291,6 +309,88 @@ func conversationalExperiment(root: URL) throws -> String {
     let protected = try String(contentsOf: root.appendingPathComponent("PROTECTED_SHA256_BEFORE.txt"), encoding: .utf8)
     let protectedCount = protected.split(separator: "\n").count
     record(17, protectedCount >= 40 ? "PASS" : "FAIL", "protected prechange SHA ledger includes \(protectedCount) source/original artifacts; build gates recorded separately")
+
+    let trEngine = CVEngine(); trEngine.setDevelopment(true)
+    _ = trEngine.learn("Ada'nın kedisi Mavi.")
+    _ = trEngine.learn("Ada'nın köpeği Luna.")
+    _ = trEngine.learn("Luna'nın rengi beyaz.")
+    _ = trEngine.learn("Ada'nın evi Ankara.")
+    _ = trEngine.learn("Ada'nın adı Selin.")
+    _ = trEngine.learnTyped(subject: "Ada", predicate: "kitap", object: "Dune",
+                            source: "typed Turkish kitap test", provenance: "user-observation")
+    _ = trEngine.learn("İstanbul'un parkı Gezi.")
+    _ = trEngine.learn("Irmak'ın kedisi Pamuk.")
+    let trCL = CLRuntime()
+    _ = try trCL.handle("/development on")
+    _ = trCL.conversation.learnTyped(subject: "İstanbul", predicate: "park", object: "Gezi",
+                                     source: "CL dotted I test", provenance: "user-observation")
+    _ = trCL.conversation.learnTyped(subject: "Irmak", predicate: "kedi", object: "Pamuk",
+                                     source: "CL dotless I test", provenance: "user-observation")
+    let trCLIndex = CLFactIndex(trCL.conversation.facts)
+    let trConsonantAndCase = trEngine.ask("Ada'nın kedisi nedir?").text == "Mavi" &&
+        trEngine.ask("Ada'nın köpeği nedir?").text == "Luna" &&
+        trEngine.ask("/ask Ada|köpek").text == "Luna" &&
+        trEngine.ask("Luna'nın rengi nedir?").text == "beyaz" &&
+        trEngine.ask("Ada'nın evi nedir?").text == "Ankara" &&
+        trEngine.ask("Ada'nın adı nedir?").text == "Selin" &&
+        trEngine.ask("Ada'nın kitabı nedir?").text == "Dune" &&
+        trEngine.ask("istanbul'un parkı nedir?").text == "Gezi" &&
+        trEngine.ask("ırmak'ın kedisi nedir?").text == "Pamuk" &&
+        trCLIndex.resolve("istanbul", path: ["park"], area: 1) == "Gezi" &&
+        trCLIndex.resolve("ırmak", path: ["kedi"], area: 1) == "Pamuk"
+    record(18, trConsonantAndCase ? "PASS" : "FAIL",
+           "Turkish vowel/consonant-ending possessives, bounded softening (köpeği/kitabı), and tr_TR İ/I folding verified in CVEngine and CLRuntime")
+
+    _ = trEngine.learn("beyaz'ın kodu FFF.")
+    _ = trEngine.learn("FFF'nin tonu açık.")
+    _ = trEngine.learn("açık'ın notu son.")
+    _ = trEngine.learn("Ada Luna'ya sahip.")
+    let trTwoHop = trEngine.ask("Ada'nın köpeğinin rengi nedir?")
+    let trFourHop = trEngine.ask("Ada'nın köpeğinin renginin kodunun tonu nedir?")
+    let trFiveHop = trEngine.ask("Ada'nın köpeğinin renginin kodunun tonunun notu nedir?")
+    _ = trEngine.ask("Ada'nın köpeği nedir?")
+    let trPronoun = trEngine.ask("Onun rengi nedir?")
+    let trInverseGen = trEngine.ask("Luna'nın sahibi kimdir?")
+    let trInverseDat = trEngine.ask("Luna'ya kim sahip?")
+    let trChainsAndInverse = trTwoHop.text == "beyaz" && trFourHop.text == "açık" &&
+        trFiveHop.status == "unresolved" && trPronoun.text == "beyaz" &&
+        trInverseGen.text == "Ada" && trInverseDat.text == "Ada"
+    record(19, trChainsAndInverse ? "PASS" : "FAIL",
+           "Turkish 2-hop/4-hop chains, 5-hop budget bound, Onun pronoun follow-up, and inverse ownership queries verified")
+
+    let trContinuous = CLRuntime()
+    _ = try trContinuous.handle("/development on")
+    _ = try trContinuous.handle("/continuous on")
+    let trFactPairs = [("Ada", "Luna"), ("Nora", "Pico"), ("Iris", "Bear"), ("Mina", "Kit"), ("Omar", "Rex")]
+    for (person, dog) in trFactPairs {
+        _ = try trContinuous.handle("\(person) besliyor \(dog)")
+        _ = try trContinuous.handle("Bu demek ki \(person)'nın köpeği \(dog).")
+    }
+    let trFactAdmitted = trContinuous.state.structuralGeneration == 1
+    for (person, _) in trFactPairs {
+        _ = try trContinuous.handle("Bul \(person) dost")
+        _ = try trContinuous.handle("Bu soruyor \(person)'nın köpeği nedir?")
+    }
+    let trQuestionAdmitted = trContinuous.state.structuralGeneration == 2
+    _ = try trContinuous.handle("Zara besliyor Fox")
+    let trRejectPunct = try trContinuous.handle("hayır.").0
+    let trRejectedClean = !trContinuous.conversation.facts.contains { $0.subject == "Zara" }
+    _ = try trContinuous.handle("Zara besliyor Fox")
+    let trAcceptPunct = try trContinuous.handle("evet.").0
+    let trRecalled = try trContinuous.handle("Bul Zara dost").0
+    let trFeedbackPunct = try trContinuous.handle("evet.").0
+    let trRecalled2 = try trContinuous.handle("Bul Zara dost").0
+    let trFeedbackNegPunct = try trContinuous.handle("hayır.").0
+    let trCorrection = try trContinuous.handle("Aslında Zara'nın köpeği Kurt.").0
+    let trAfterCorrection = try trContinuous.handle("Bul Zara dost").0
+    let trContinuousOK = trFactAdmitted && trQuestionAdmitted &&
+        trRejectPunct.text.contains("not committed") && trRejectedClean &&
+        trAcceptPunct.status == "evidence" && trRecalled.text == "Fox" &&
+        trFeedbackPunct.status == "evidence" && trRecalled2.text == "Fox" &&
+        trFeedbackNegPunct.status == "evidence" && trCorrection.status == "reported" &&
+        trAfterCorrection.text == "Kurt"
+    record(20, trContinuousOK ? "PASS" : "FAIL",
+           "Turkish continuous-learning explanations (Bu demek ki / Bu soruyor), Aslında correction, and punctuated evet./hayır. confirmations verified")
 
     let transcriptEngine = CVEngine()
     let transcript = try cvTranscript(transcriptEngine, ["What is Ali'nin kedisi?", "/development on", "/learn Ali'nin kedisi Mavi.", "Ali'nin kedisi nedir?", "/learn Mavi's color is blue.", "/ask Ali|kedi|color", "/status", "/exit"])

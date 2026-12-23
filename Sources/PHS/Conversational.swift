@@ -69,42 +69,143 @@ enum CVLanguage: String, Codable, Sendable { case en, tr, structured }
 struct CVParsedQuery: Sendable { let query: CVQuery; let language: CVLanguage }
 private struct CVPairKey: Hashable { let first: String; let second: String }
 
+private let cvTurkishLocale = Locale(identifier: "tr_TR")
+private let cvAsciiLocale = Locale(identifier: "en_US_POSIX")
+private let cvTurkishVowels: Set<Character> = ["a", "e", "ı", "i", "o", "ö", "u", "ü"]
+
 private func cvTrim(_ text: String) -> String {
     text.trimmingCharacters(in: .whitespacesAndNewlines)
         .trimmingCharacters(in: CharacterSet(charactersIn: ".?!"))
         .trimmingCharacters(in: .whitespacesAndNewlines)
 }
-private func cvKey(_ text: String) -> String { cvTrim(text).folding(options: [.caseInsensitive], locale: Locale(identifier: "en_US_POSIX")) }
+func cvTurkishLowercased(_ text: String) -> String {
+    text.precomposedStringWithCanonicalMapping.lowercased(with: cvTurkishLocale)
+}
+func cvAsciiLowercased(_ text: String) -> String {
+    text.precomposedStringWithCanonicalMapping.lowercased(with: cvAsciiLocale)
+}
+func cvNormalizeKey(_ text: String) -> String {
+    cvTurkishLowercased(cvTrim(text))
+}
+private func cvKey(_ text: String) -> String { cvNormalizeKey(text) }
+
 private func cvTurkishOwner(_ word: String) -> String? {
-    let lower = word.lowercased()
-    for suffix in ["'nın", "'nin", "'nun", "'nün", "'ın", "'in", "'un", "'ün"] {
-        if lower.hasSuffix(suffix) { return String(word.dropLast(suffix.count)) }
+    let normalized = word.precomposedStringWithCanonicalMapping
+    let lower = normalized.lowercased(with: cvTurkishLocale)
+    for suffix in ["'nın", "'nin", "'nun", "'nün", "'ın", "'in", "'un", "'ün",
+                   "’nın", "’nin", "’nun", "’nün", "’ın", "’in", "’un", "’ün"] {
+        if lower.hasSuffix(suffix), normalized.count > suffix.count {
+            return String(normalized.dropLast(suffix.count))
+        }
     }
     return nil
 }
-private func cvTurkishPossessive(_ word: String) -> String? {
-    let lower = word.lowercased()
+private func cvTurkishDative(_ word: String) -> String? {
+    let normalized = word.precomposedStringWithCanonicalMapping
+    let lower = normalized.lowercased(with: cvTurkishLocale)
+    for suffix in ["'ya", "'ye", "'a", "'e", "’ya", "’ye", "’a", "’e"] {
+        if lower.hasSuffix(suffix), normalized.count > suffix.count {
+            return String(normalized.dropLast(suffix.count))
+        }
+    }
+    return nil
+}
+private func cvTurkishSofteningCandidates(_ stem: String) -> [String] {
+    let normalized = cvNormalizeKey(stem)
+    var candidates = [normalized]
+    guard let last = normalized.last else { return candidates }
+    let prefix = String(normalized.dropLast())
+    switch last {
+    case "ğ":
+        candidates.append(prefix + "k")
+    case "b":
+        candidates.append(prefix + "p")
+    case "c":
+        candidates.append(prefix + "ç")
+    case "d":
+        candidates.append(prefix + "t")
+    case "g" where prefix.hasSuffix("n"):
+        candidates.append(prefix + "k")
+    default:
+        break
+    }
+    return candidates
+}
+private func cvTurkishPossessive(_ word: String, knownPredicates: Set<String> = []) -> String? {
+    let normalized = word.precomposedStringWithCanonicalMapping
+    let lower = normalized.lowercased(with: cvTurkishLocale)
+    var rawStem: String? = nil
     for suffix in ["sı", "si", "su", "sü"] {
-        if lower.hasSuffix(suffix) { return String(word.dropLast(suffix.count)) }
+        if lower.hasSuffix(suffix), normalized.count >= suffix.count + 2 {
+            let candidate = String(normalized.dropLast(suffix.count))
+            if let lastChar = cvTurkishLowercased(candidate).last, cvTurkishVowels.contains(lastChar) {
+                rawStem = candidate
+                break
+            }
+        }
+    }
+    if rawStem == nil {
+        for suffix in ["ı", "i", "u", "ü"] {
+            if lower.hasSuffix(suffix), normalized.count >= suffix.count + 2 {
+                rawStem = String(normalized.dropLast(suffix.count))
+                break
+            }
+        }
+    }
+    guard let stem = rawStem else { return nil }
+    let rawKey = cvNormalizeKey(stem)
+    if knownPredicates.contains(rawKey) { return stem }
+    let candidates = cvTurkishSofteningCandidates(stem)
+    for hardened in candidates.dropFirst() {
+        if knownPredicates.contains(hardened) { return hardened }
+    }
+    if rawKey.hasSuffix("ğ"), let hardened = candidates.dropFirst().first {
+        return hardened
+    }
+    return stem
+}
+private func cvTurkishChainPossessive(_ word: String, knownPredicates: Set<String> = []) -> String? {
+    let normalized = word.precomposedStringWithCanonicalMapping
+    let lower = normalized.lowercased(with: cvTurkishLocale)
+    for suffix in ["'nın", "'nin", "'nun", "'nün", "’nın", "’nin", "’nun", "’nün",
+                   "nın", "nin", "nun", "nün"] {
+        if lower.hasSuffix(suffix), normalized.count > suffix.count {
+            let base = String(normalized.dropLast(suffix.count))
+            if let property = cvTurkishPossessive(base, knownPredicates: knownPredicates) {
+                return property
+            }
+        }
     }
     return nil
 }
-func cvParseFact(_ input: String) -> (String, String, String)? {
+func cvParseFact(_ input: String, knownPredicates: Set<String> = []) -> (String, String, String)? {
     let text = cvTrim(input)
     let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
-    if words.count == 4, words[0].hasSuffix("'s"), words[2].lowercased() == "is" {
+    if words.count == 4, words[0].hasSuffix("'s"), cvAsciiLowercased(words[2]) == "is" {
         return (String(words[0].dropLast(2)), words[1], words[3])
     }
-    if words.count == 3, let owner = cvTurkishOwner(words[0]),
-       let property = cvTurkishPossessive(words[1]) {
-        return (owner, property, words[2])
-    }
-    if words.count == 3, words[1].lowercased() == "owns" {
+    if words.count == 3, cvAsciiLowercased(words[1]) == "owns" {
         return (words[0], "owns", words[2])
+    }
+    if words.count == 3, let object = cvTurkishDative(words[1]),
+       ["sahip", "sahiptir"].contains(cvTurkishLowercased(words[2])) {
+        return (words[0], "owns", object)
+    }
+    if words.count == 3, let object = cvTurkishOwner(words[1]),
+       ["sahibi", "sahibidir"].contains(cvTurkishLowercased(words[2])) {
+        return (words[0], "owns", object)
+    }
+    if words.count == 3, let object = cvTurkishOwner(words[0]),
+       cvTurkishLowercased(words[1]) == "sahibi" {
+        return (words[2], "owns", object)
+    }
+    if words.count == 3, let owner = cvTurkishOwner(words[0]),
+       let property = cvTurkishPossessive(words[1], knownPredicates: knownPredicates) {
+        return (owner, property, words[2])
     }
     return nil
 }
-func cvParseQuestion(_ input: String, context: String?) -> CVParsedQuery? {
+func cvParseQuestion(_ input: String, context: String?, knownPredicates: Set<String> = []) -> CVParsedQuery? {
     let text = cvTrim(input)
     if text.hasPrefix("/ask ") {
         let parts = text.dropFirst(5).split(separator: "|", omittingEmptySubsequences: false).map { cvTrim(String($0)) }
@@ -112,30 +213,75 @@ func cvParseQuestion(_ input: String, context: String?) -> CVParsedQuery? {
         return CVParsedQuery(query: CVQuery(start: parts[0], path: Array(parts.dropFirst()), inverse: false), language: .structured)
     }
     let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
-    if text.lowercased().hasPrefix("tell me ") {
-        let remainder = String(text.dropFirst(8))
+    let asciiText = cvAsciiLowercased(text)
+    if asciiText.hasPrefix("tell me ") {
+        let remainder = String(text.precomposedStringWithCanonicalMapping.dropFirst(8))
         let chunks = remainder.components(separatedBy: "'s ")
         if (2...5).contains(chunks.count), chunks.allSatisfy({ !$0.isEmpty && !$0.contains(" ") }) {
             return CVParsedQuery(query: CVQuery(start: chunks[0], path: Array(chunks.dropFirst()), inverse: false), language: .en)
         }
     }
-    if text.lowercased().hasPrefix("what is ") {
-        let remainder = String(text.dropFirst(8))
+    if asciiText.hasPrefix("what is ") {
+        let remainder = String(text.precomposedStringWithCanonicalMapping.dropFirst(8))
         let chunks = remainder.components(separatedBy: "'s ")
         if (2...5).contains(chunks.count), chunks.allSatisfy({ !$0.isEmpty && !$0.contains(" ") }) {
             return CVParsedQuery(query: CVQuery(start: chunks[0], path: Array(chunks.dropFirst()), inverse: false), language: .en)
         }
-        if words.count == 4, words[2].lowercased() == "its", let context {
+        if words.count == 4, cvAsciiLowercased(words[2]) == "its", let context {
             return CVParsedQuery(query: CVQuery(start: context, path: [words[3]], inverse: false), language: .en)
         }
     }
-    if words.count == 3, words[0].lowercased() == "who", words[1].lowercased() == "owns" {
+    if words.count == 3, cvAsciiLowercased(words[0]) == "who", cvAsciiLowercased(words[1]) == "owns" {
         return CVParsedQuery(query: CVQuery(start: words[2], path: ["owns"], inverse: true), language: .en)
     }
-    if words.count == 3, let owner = cvTurkishOwner(words[0]),
-       let property = cvTurkishPossessive(words[1]),
-       ["ne", "nedir"].contains(words[2].lowercased()) {
-        return CVParsedQuery(query: CVQuery(start: owner, path: [property], inverse: false), language: .tr)
+    if words.count == 3, let object = cvTurkishOwner(words[0]),
+       cvTurkishLowercased(words[1]) == "sahibi",
+       ["kim", "kimdir"].contains(cvTurkishLowercased(words[2])) {
+        return CVParsedQuery(query: CVQuery(start: object, path: ["owns"], inverse: true), language: .tr)
+    }
+    if words.count == 3, let object = cvTurkishDative(words[0]),
+       cvTurkishLowercased(words[1]) == "kim",
+       ["sahip", "sahiptir"].contains(cvTurkishLowercased(words[2])) {
+        return CVParsedQuery(query: CVQuery(start: object, path: ["owns"], inverse: true), language: .tr)
+    }
+    if words.count == 3, cvTurkishLowercased(words[0]) == "kim",
+       let object = cvTurkishDative(words[1]),
+       ["sahip", "sahiptir"].contains(cvTurkishLowercased(words[2])) {
+        return CVParsedQuery(query: CVQuery(start: object, path: ["owns"], inverse: true), language: .tr)
+    }
+    if words.count == 3, cvTurkishLowercased(words[0]) == "kim",
+       let object = cvTurkishOwner(words[1]),
+       ["sahibi", "sahibidir"].contains(cvTurkishLowercased(words[2])) {
+        return CVParsedQuery(query: CVQuery(start: object, path: ["owns"], inverse: true), language: .tr)
+    }
+    if (3...6).contains(words.count),
+       let lastWord = words.last,
+       ["ne", "nedir", "kim", "kimdir"].contains(cvTurkishLowercased(lastWord)) {
+        let body = Array(words.dropLast())
+        let start: String?
+        if let owner = cvTurkishOwner(body[0]) {
+            start = owner
+        } else if cvTurkishLowercased(body[0]) == "onun" {
+            start = context
+        } else {
+            start = nil
+        }
+        if let start {
+            var path: [String] = []
+            var valid = true
+            for middle in body.dropFirst().dropLast() {
+                guard let hop = cvTurkishChainPossessive(middle, knownPredicates: knownPredicates) else {
+                    valid = false
+                    break
+                }
+                path.append(hop)
+            }
+            if valid, let finalWord = body.last,
+               let finalHop = cvTurkishPossessive(finalWord, knownPredicates: knownPredicates) {
+                path.append(finalHop)
+                return CVParsedQuery(query: CVQuery(start: start, path: path, inverse: false), language: .tr)
+            }
+        }
     }
     return nil
 }
@@ -221,9 +367,12 @@ final class CVEngine {
     func decode(_ ids: [UInt32]) -> String { tokenizer.decode(ids) }
     var tokenState: TokenizerPersistentState { tokenizer.persistentState }
     var facts: [CVFact] { state.facts }
+    private var knownPredicates: Set<String> {
+        Set(state.facts.filter(\.active).map { cvKey($0.predicate) })
+    }
     func learn(_ input: String, correction: Bool = false) -> CVReply {
         guard state.development else { return unresolved("development mode is off") }
-        guard let (subject, predicate, object) = cvParseFact(input) else { return unresolved("unsupported statement grammar") }
+        guard let (subject, predicate, object) = cvParseFact(input, knownPredicates: knownPredicates) else { return unresolved("unsupported statement grammar") }
         let key = cvKey(subject), relation = cvKey(predicate)
         var staged = tokenizer
         guard staged.encodeChecked(input, learn: true) != nil else {
@@ -334,7 +483,7 @@ final class CVEngine {
         let parseStart = ContinuousClock.now
         let tokens = tokenizer.encode(input, learn: false)
         guard tokenizer.decode(tokens) == input else { return unresolved("text representation failed") }
-        guard let parsed = cvParseQuestion(input, context: state.context) else { return unresolved("unsupported question grammar") }
+        guard let parsed = cvParseQuestion(input, context: state.context, knownPredicates: knownPredicates) else { return unresolved("unsupported question grammar") }
         guard parsed.query.path.count <= 4 else { return unresolved("computation budget") }
         let parsingMS = cvStageMS(parseStart)
         let resolutionStart = ContinuousClock.now
