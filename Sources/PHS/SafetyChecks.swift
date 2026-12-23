@@ -228,6 +228,105 @@ func safetyChecks() async -> String {
         record("SA-012", false, "continuous failure probe failed: \(error)")
     }
 
+    do {
+        let runtime = CLRuntime()
+        _ = try runtime.handle("/development on")
+        let factRows = [
+            "/teach fact|train|Ada keeps Luna|Ada|pet|Luna",
+            "/teach fact|train|Bea keeps Moth|Bea|pet|Moth",
+            "/teach fact|train|Cora keeps Finch|Cora|pet|Finch",
+            "/teach fact|validation|Dina keeps Wren|Dina|pet|Wren",
+            "/teach fact|validation|Eva keeps Lark|Eva|pet|Lark"
+        ]
+        let questionRows = [
+            "/teach question|train|Find Ada companion|Ada|pet|",
+            "/teach question|train|Find Nora companion|Nora|pet|",
+            "/teach question|train|Find Iris companion|Iris|pet|",
+            "/teach question|validation|Find Mina companion|Mina|pet|",
+            "/teach question|validation|Find Omar companion|Omar|pet|"
+        ]
+        for row in factRows + questionRows { _ = try runtime.handle(row) }
+        _ = try runtime.handle("/induce fact pet")
+        _ = try runtime.handle("/induce question pet")
+
+        // 1. Append via observe(_:) -> incremental sync, 0 full rebuilds
+        let obs = runtime.observe("Ada keeps Luna")
+        let a1 = runtime.answer("Find Ada companion")
+        let incAfterObserve = runtime.indexIncrementalSyncCount
+        let fullAfterObserve = runtime.indexFullRebuildCount
+
+        // 2. Repeated answer(_:) over unchanged facts -> 0 rebuilds, 0 incremental syncs
+        let a1Repeat = runtime.answer("Find Ada companion")
+        let a1Repeat2 = runtime.answer("Find Ada companion")
+        let unchangedOK = a1.text == "Luna" && a1Repeat.text == "Luna" && a1Repeat2.text == "Luna" &&
+            runtime.indexIncrementalSyncCount == incAfterObserve &&
+            runtime.indexFullRebuildCount == fullAfterObserve
+
+        // 3. Append via direct conversation.learn(_:) -> incremental sync, 0 full rebuilds
+        _ = runtime.conversation.learn("Zara's pet is Fox")
+        let a2 = runtime.answer("Find Zara companion")
+        let directLearnOK = a2.text == "Fox" &&
+            runtime.indexIncrementalSyncCount == incAfterObserve + 1 &&
+            runtime.indexFullRebuildCount == fullAfterObserve
+
+        // 4. Append via ccAccept (continuous mode confirmation) -> incremental sync, 0 full rebuilds
+        _ = try runtime.handle("/continuous on")
+        _ = try runtime.handle("Kira keeps Oak")
+        _ = try runtime.handle("yes")
+        let a3 = runtime.answer("Find Kira companion")
+        let ccAcceptOK = a3.text == "Oak" &&
+            runtime.indexIncrementalSyncCount == incAfterObserve + 2 &&
+            runtime.indexFullRebuildCount == fullAfterObserve
+
+        // 5. Contradiction via conversation.learn(_:) -> abstains without full rebuild
+        let contra = runtime.conversation.learn("Zara's pet is Cat")
+        let aContra = runtime.answer("Find Zara companion")
+        let contraOK = contra.status == "contradictory" && aContra.status == "unresolved" &&
+            runtime.indexIncrementalSyncCount == incAfterObserve + 3 &&
+            runtime.indexFullRebuildCount == fullAfterObserve
+
+        // 6. Correction via /feedback -> deactivates old facts and triggers reset rebuild
+        _ = try runtime.handle("/feedback Zara's pet is Wolf")
+        let aFeedback = runtime.answer("Find Zara companion")
+        let feedbackOK = aFeedback.text == "Wolf" &&
+            runtime.indexFullRebuildCount == fullAfterObserve + 1
+
+        // 7. Correction via "Actually ..." -> deactivates old fact and triggers reset rebuild
+        _ = try runtime.handle("Actually Kira's pet is Pine")
+        let aActually = runtime.answer("Find Kira companion")
+        let actuallyOK = aActually.text == "Pine" &&
+            runtime.indexFullRebuildCount == fullAfterObserve + 2
+
+        // 8. /load followed by answer(_:) and /status reflects restored facts
+        let clPath = FileManager.default.temporaryDirectory.appendingPathComponent("phs-sa021.phcl")
+        try runtime.snapshot().write(to: clPath, options: .atomic)
+        let loaded = CLRuntime()
+        _ = try loaded.handle("/load \(clPath.path)")
+        let loadedAnswer = loaded.answer("Find Zara companion")
+        let loadedStatus = try loaded.handle("/status --raw").0.text
+        let loadOK = loadedAnswer.text == "Wolf" && loaded.indexFullRebuildCount == 0 &&
+            loadedStatus.contains("indexed-facts=3")
+
+        // 9. Direct conversation /load triggers reset rebuild on next answer(_:)
+        let cvPath = FileManager.default.temporaryDirectory.appendingPathComponent("phs-sa021.phcn")
+        let altCV = CVEngine()
+        altCV.setDevelopment(true)
+        _ = altCV.learn("Zara's pet is Lynx")
+        try altCV.snapshot().write(to: cvPath, options: .atomic)
+        _ = try loaded.conversation.handle("/load \(cvPath.path)")
+        let directLoadAnswer = loaded.answer("Find Zara companion")
+        let directLoadStatus = try loaded.handle("/status --raw").0.text
+        let directLoadOK = directLoadAnswer.text == "Lynx" && loaded.indexFullRebuildCount == 1 &&
+            directLoadStatus.contains("indexed-facts=1")
+
+        let allOK = obs.status == "reported" && fullAfterObserve == 0 && unchangedOK &&
+            directLearnOK && ccAcceptOK && contraOK && feedbackOK && actuallyOK && loadOK && directLoadOK
+        record("SA-021", allOK,
+               "versioned incremental index sync: unchanged=\(unchangedOK) direct=\(directLearnOK) ccAccept=\(ccAcceptOK) contra=\(contraOK) feedback=\(feedbackOK) actually=\(actuallyOK) load=\(loadOK) directLoad=\(directLoadOK)")
+    } catch {
+        record("SA-021", false, "incremental index sync probe failed: \(error)")
+    }
+
     let failed = rowsFailed(rows)
     return "Safety checks: \(rows.count - failed) PASS, \(failed) FAIL; original Δ_PHS BLOCKED"
 }

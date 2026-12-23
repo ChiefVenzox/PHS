@@ -1,5 +1,10 @@
 import CryptoKit
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 // Reversible text-domain extension of the IR idea. IRGraph/IRController remain
 // bit typed; no eight-bit coercion or claim that this is original Delta_PHS.
@@ -366,6 +371,18 @@ struct CLTrace {
         "alternatives=\(alternatives.joined(separator: ",")) exploration-bp=\(explorationRate.map(String.init) ?? "unknown") " +
         "selection=\(selection) complete-search=\(searchComplete) evaluated=\(evaluatedCandidates) outcome=\(outcome)"
     }
+    func summary() -> String {
+        let matched = applicable.isEmpty ? "none" : applicable.joined(separator: ", ")
+        let search = searchComplete ? "complete" : "truncated"
+        return [
+            "Trace summary (\(identity), structural gen \(generation))",
+            "  Outcome: \(outcome) (selection: \(selection))",
+            "  Matched rules: \(matched)",
+            "  Verification areas: area1=\(area1), area2=\(area2), area3=\(area3)",
+            "  Search: \(search) (\(evaluatedCandidates) candidate\(evaluatedCandidates == 1 ? "" : "s") evaluated)",
+            "  Tip: Use /trace --raw <question> for full telemetry."
+        ].joined(separator: "\n")
+    }
 }
 private struct CCAreaResult: Equatable {
     let interpretation: CLLabel
@@ -378,6 +395,11 @@ final class CLRuntime {
     private(set) var state: CLState
     private var firstIndex: CLFactIndex
     private var secondIndex: CLFactIndex
+    private var indexedFactRevision: UInt64
+    private var indexedResetRevision: UInt64
+    private var indexedFactCount: Int
+    private(set) var indexFullRebuildCount: Int = 0
+    private(set) var indexIncrementalSyncCount: Int = 0
     private var evidenceBuckets: [String: [CLExample]]
     private(set) var lastTrace: CLTrace?
     init() {
@@ -388,6 +410,9 @@ final class CLRuntime {
                         justifiedScore: nil, lastValidationWinner: nil,
                         lastValidationEligible: [])
         firstIndex = CLFactIndex([]); secondIndex = CLFactIndex([]); evidenceBuckets = [:]
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
     }
     init(restoring data: Data) throws {
         guard data.count >= 40, Array(data.prefix(4)) == [80, 72, 67, 76] else { throw CVError.invalid }
@@ -400,6 +425,9 @@ final class CLRuntime {
         state = envelope.structural
         firstIndex = CLFactIndex(conversation.facts)
         secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
         evidenceBuckets = Dictionary(grouping: state.evidence) {
             "\($0.kind.rawValue)|\($0.label.relation)|\($0.cohort ?? 0)"
         }
@@ -656,13 +684,9 @@ final class CLRuntime {
             return missing("ambiguous or unsupported extracted fact")
         }
         let (rule, label, ranThird) = selected
-        let before = conversation.facts.count
         let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                             object: label.last, source: raw,
                                             provenance: "user-observation-via-\(rule.id)")
-        if conversation.facts.count > before, let fact = conversation.facts.last {
-            firstIndex.insert(fact); secondIndex.insert(fact)
-        }
         return CVReply(text: reply.status == "reported" ? "acquired via \(rule.id): \(label.first)|\(label.relation)|\(label.last)" : reply.text,
                        status: reply.status, packed: nil, third: ranThird, prediction: rule.prediction)
     }
@@ -695,10 +719,29 @@ final class CLRuntime {
         }
         return current
     }
-    func answer(_ raw: String) -> CVReply {
-        // Authoritative facts can change through the shared CVEngine without a CL wrapper.
+    private func syncFactIndexes() {
+        if indexedFactRevision == conversation.factRevision { return }
+        if indexedResetRevision == conversation.factResetRevision && indexedFactCount <= conversation.facts.count {
+            if indexedFactCount < conversation.facts.count {
+                for fact in conversation.facts[indexedFactCount...] {
+                    firstIndex.insert(fact)
+                    secondIndex.insert(fact)
+                }
+            }
+            indexedFactRevision = conversation.factRevision
+            indexedFactCount = conversation.facts.count
+            indexIncrementalSyncCount += 1
+            return
+        }
         firstIndex = CLFactIndex(conversation.facts)
         secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        indexedFactRevision = conversation.factRevision
+        indexedResetRevision = conversation.factResetRevision
+        indexedFactCount = conversation.facts.count
+        indexFullRebuildCount += 1
+    }
+    func answer(_ raw: String) -> CVReply {
+        syncFactIndexes()
         let context = state.continuous?.context
         let applicable = matchedRules(raw, kind: .question)
         let rate = APolicy().rate(mode: conversation.state.development,
@@ -824,8 +867,6 @@ final class CLRuntime {
         }
         guard addEvidence(example) else { return missing("feedback cannot be recorded as evidence") }
         if kind == .fact {
-            firstIndex = CLFactIndex(conversation.facts)
-            secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
             var cc = state.continuous ?? CCState()
             var context = cc.context ?? CDContext(); context.topic = label.first
             cc.context = context; state.continuous = cc
@@ -868,8 +909,6 @@ final class CLRuntime {
             let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                                 object: label.last, source: line,
                                                 provenance: "explicit-user-world-correction", correction: true)
-            firstIndex = CLFactIndex(conversation.facts)
-            secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
             if let pending = cc.pending {
                 ccRecord(pending, response: line, provenance: "explicit-user-world-correction",
                          outcome: reply.status)
@@ -933,105 +972,203 @@ final class CLRuntime {
         state.continuous = cc
         return missing("meaning unknown; explain with 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'")
     }
-    func handle(_ input: String) throws -> (CVReply, Bool) {
-        let line = input.trimmingCharacters(in: .whitespacesAndNewlines)
-        if line == "/context reset" {
-            var cc = state.continuous ?? CCState(); cc.context = CDContext(); cc.pending = nil
+    private func rawLearningTelemetry() -> String {
+        let cc = state.continuous ?? CCState()
+        let stats = cc.induction
+        let coverage = stats?.winnerCoverage
+        return "G=\(state.identity) structural=\(state.structuralGeneration) fact-revision=\(conversation.state.generation) " +
+            "evidence-revision=\(cc.evidenceRevision) tokenizer-clock=\(conversation.tokenState.clock) " +
+            "tokenizer-compositions=\(conversation.tokenState.compositions.count) capabilities=\(cc.capabilityCount) " +
+            "mode=\(cc.enabled) interactions=\(cc.interactions.count) pending=\(cc.pending != nil) " +
+            "explored-proposals=\(cc.exploredProposals) proposals=\(stats?.proposals ?? 0) " +
+            "coverage=\(coverage?.coverageBasisPoints.map(String.init) ?? "unknown") " +
+            "conditional-accuracy=\(coverage?.conditionalBasisPoints.map(String.init) ?? "unknown") " +
+            "full-accuracy=\(coverage?.fullBasisPoints.map(String.init) ?? "unknown") " +
+            "cross-cohort-conflict=\(coverage?.crossCohortConflict ?? false) " +
+            "eligible=\(stats?.eligible.joined(separator: ",") ?? "") " +
+            "incomplete-induction=\(stats?.truncated ?? false) " +
+            "relationship-versions=\((cc.relationshipHistory ?? []).count) " +
+            "completed-cohorts=\((cc.completedCohorts ?? [:]).values.reduce(0) { $0 + $1.count }) " +
+            "context-topic=\(cc.context?.topic ?? "unknown") previous-answer=\(cc.context?.previousAnswer ?? "unknown") " +
+            "candidate-feedback=\((cc.candidateSuccess ?? [:]).count)"
+    }
+    private func rawStatusTelemetry() -> String {
+        "G=\(state.identity) structural-generation=\(state.structuralGeneration) fact-revision=\(conversation.state.generation) rules=\(state.rules.count) indexed-facts=\(firstIndex.count) temporary-references=0 continuous=\(state.continuous?.enabled ?? false)"
+    }
+    private func handleCommand(_ id: PHSCommandID, arg: String, rawTelemetryDefault: Bool) throws -> (CVReply, Bool) {
+        switch id {
+        case .help:
+            if arg.isEmpty {
+                return (CVReply(text: PHSCommandRegistry.renderHelp(includeStructural: true),
+                                status: "help", packed: nil, third: false,
+                                prediction: .from(correct: 0, total: 0)), false)
+            }
+            guard let spec = PHSCommandRegistry.find(arg, includeStructural: true) else {
+                return (missing("unknown command '\(arg)'. Type /help to see available commands."), false)
+            }
+            return (CVReply(text: PHSCommandRegistry.renderCommandHelp(spec),
+                            status: "help", packed: nil, third: false,
+                            prediction: .from(correct: 0, total: 0)), false)
+        case .contextReset:
+            guard arg.isEmpty else {
+                return (missing("/reset-context takes no arguments (type /help context reset for details)."), false)
+            }
+            var cc = state.continuous ?? CCState()
+            cc.context = CDContext()
+            cc.pending = nil
             state.continuous = cc
-            return (ccReply("context reset"), false)
-        }
-        if line == "/continuous on" || line == "/continuous off" {
-            guard conversation.state.development || line == "/continuous off" else {
+            conversation.resetContext()
+            return (ccReply("context reset; cleared topic, pending confirmation, and pronoun context", "control"), false)
+        case .continuous:
+            let mode = arg.lowercased()
+            guard mode == "on" || mode == "off" else {
+                return (missing("missing or invalid argument for /continuous. Usage: /continuous on|off (type /help continuous for details)."), false)
+            }
+            guard conversation.state.development || mode == "off" else {
                 return (missing("development mode is off"), false)
             }
             var cc = state.continuous ?? CCState()
-            cc.enabled = line == "/continuous on"
+            cc.enabled = mode == "on"
             if !cc.enabled { cc.pending = nil }
             state.continuous = cc
             return (ccReply(cc.enabled ? "continuous learning enabled; interpretations require user feedback" :
                             "continuous learning disabled"), false)
-        }
-        if line == "/learning" {
-            let cc = state.continuous ?? CCState()
-            let stats = cc.induction
-            let coverage = stats?.winnerCoverage
-            return (ccReply("G=\(state.identity) structural=\(state.structuralGeneration) fact-revision=\(conversation.state.generation) " +
-                            "evidence-revision=\(cc.evidenceRevision) tokenizer-clock=\(conversation.tokenState.clock) " +
-                            "tokenizer-compositions=\(conversation.tokenState.compositions.count) capabilities=\(cc.capabilityCount) " +
-                            "mode=\(cc.enabled) interactions=\(cc.interactions.count) pending=\(cc.pending != nil) " +
-                            "explored-proposals=\(cc.exploredProposals) proposals=\(stats?.proposals ?? 0) " +
-                            "coverage=\(coverage?.coverageBasisPoints.map(String.init) ?? "unknown") " +
-                            "conditional-accuracy=\(coverage?.conditionalBasisPoints.map(String.init) ?? "unknown") " +
-                            "full-accuracy=\(coverage?.fullBasisPoints.map(String.init) ?? "unknown") " +
-                            "cross-cohort-conflict=\(coverage?.crossCohortConflict ?? false) " +
-                            "eligible=\(stats?.eligible.joined(separator: ",") ?? "") " +
-                            "incomplete-induction=\(stats?.truncated ?? false) " +
-                            "relationship-versions=\((cc.relationshipHistory ?? []).count) " +
-                            "completed-cohorts=\((cc.completedCohorts ?? [:]).values.reduce(0) { $0 + $1.count }) " +
-                            "context-topic=\(cc.context?.topic ?? "unknown") previous-answer=\(cc.context?.previousAnswer ?? "unknown") " +
-                            "candidate-feedback=\((cc.candidateSuccess ?? [:]).count)", "learning"), false)
-        }
-        if line.hasPrefix("/teach ") {
-            let fields = String(line.dropFirst(7)).split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        case .learning:
+            guard let parsed = PHSCommandRegistry.extractRawFlag(arg, allowRemaining: false) else {
+                return (missing("invalid arguments for /learning. Usage: /learning [--raw] (type /help learning for details)."), false)
+            }
+            let useRaw = parsed.raw || rawTelemetryDefault
+            let text = useRaw ? rawLearningTelemetry() :
+                PHSCommandRegistry.formatLearningSummary(
+                    identity: state.identity,
+                    structuralGeneration: state.structuralGeneration,
+                    factRevision: conversation.state.generation,
+                    cc: state.continuous ?? CCState()
+                )
+            return (ccReply(text, "learning"), false)
+        case .teach:
+            guard !arg.isEmpty else {
+                return (missing("missing arguments for /teach. Usage: /teach fact|train|raw|subject|predicate|object (type /help teach for details)."), false)
+            }
+            let fields = arg.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
             guard fields.count == 6, let kind = CLKind(rawValue: fields[0]),
                   let split = CLSplit(rawValue: fields[1]),
                   addEvidence(CLExample(kind: kind, split: split, raw: fields[2],
                                         label: CLLabel(first: fields[3], relation: fields[4], last: fields[5]))) else {
-                return (missing("teach format: kind|train/validation|raw|first|relation|last"), false)
+                return (missing("teach format: kind|train/validation|raw|first|relation|last (type /help teach for details)."), false)
             }
             return (CVReply(text: "recorded supervised \(kind.rawValue) example", status: "evidence",
                             packed: nil, third: false, prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line.hasPrefix("/induce ") {
-            let fields = String(line.dropFirst(8)).split(separator: " ", maxSplits: 1).map(String.init)
-            guard fields.count == 2, let kind = CLKind(rawValue: fields[0]) else { return (missing("induce format: kind relation"), false) }
+        case .induce:
+            let fields = arg.split(separator: " ", maxSplits: 1).map(String.init)
+            guard fields.count == 2, let kind = CLKind(rawValue: fields[0]), !fields[1].isEmpty else {
+                return (missing("induce format: /induce fact|question <relation> (type /help induce for details)."), false)
+            }
             let result = induction(kind: kind, relation: fields[1])
             return (CVReply(text: result.0 ? "admitted structural generation \(state.structuralGeneration)" : "unresolved: insufficient or invalid independent evidence",
                             status: result.0 ? "structural" : "unresolved", packed: nil,
                             third: false, prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line.hasPrefix("/observe ") { return (observe(String(line.dropFirst(9))), false) }
-        if line.hasPrefix("/trace ") {
-            _ = answer(String(line.dropFirst(7)))
-            let trace = lastTrace?.display() ?? "unresolved: no trace"
+        case .observe:
+            guard !arg.isEmpty else {
+                return (missing("missing statement for /observe. Usage: /observe <raw statement> (type /help observe for details)."), false)
+            }
+            return (observe(arg), false)
+        case .trace:
+            guard let parsed = PHSCommandRegistry.extractRawFlag(arg, allowRemaining: true),
+                  !parsed.remaining.isEmpty else {
+                return (missing("missing question for /trace. Usage: /trace <question> [--raw] (type /help trace for details)."), false)
+            }
+            _ = answer(parsed.remaining)
+            let useRaw = parsed.raw || rawTelemetryDefault
+            let trace = useRaw ? (lastTrace?.display() ?? "unresolved: no trace") :
+                (lastTrace?.summary() ?? "unresolved: no trace")
             return (CVReply(text: trace, status: "trace", packed: nil, third: false,
                             prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line == "/status" {
-            return (CVReply(text: "G=\(state.identity) structural-generation=\(state.structuralGeneration) fact-revision=\(conversation.state.generation) rules=\(state.rules.count) indexed-facts=\(firstIndex.count) temporary-references=0 continuous=\(state.continuous?.enabled ?? false)",
-                            status: "status", packed: nil, third: false,
+        case .status:
+            guard let parsed = PHSCommandRegistry.extractRawFlag(arg, allowRemaining: false) else {
+                return (missing("invalid arguments for /status. Usage: /status [--raw] (type /help status for details)."), false)
+            }
+            syncFactIndexes()
+            let useRaw = parsed.raw || rawTelemetryDefault
+            let text = useRaw ? rawStatusTelemetry() :
+                PHSCommandRegistry.formatStructuralStatusSummary(
+                    identity: state.identity,
+                    development: conversation.state.development,
+                    continuous: state.continuous?.enabled ?? false,
+                    rulesCount: state.rules.count,
+                    structuralGeneration: state.structuralGeneration,
+                    indexedFacts: firstIndex.count,
+                    factRevision: conversation.state.generation
+                )
+            return (CVReply(text: text, status: "status", packed: nil, third: false,
                             prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line == "/help" {
-            return (CVReply(text: "/continuous on|off; /learning; ordinary text then 'That means Ada's pet is Luna.' or 'That asks what is Ada's pet?'; yes/no for proposed meanings; /teach fact|train|raw|subject|predicate|object; /teach question|validation|raw|start|path|; /induce fact predicate; /induce question path; /observe raw; /trace question; historical /learn, /feedback, /save, /load, /development on|off, /exit",
-                            status: "help", packed: nil, third: false,
-                            prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line.hasPrefix("/save ") {
-            try snapshot().write(to: URL(fileURLWithPath: String(line.dropFirst(6))), options: .atomic)
+        case .save:
+            guard !arg.isEmpty else {
+                return (missing("missing file path for /save. Usage: /save <file> (type /help save for details)."), false)
+            }
+            try snapshot().write(to: URL(fileURLWithPath: arg), options: .atomic)
             return (CVReply(text: "structural state saved", status: "saved", packed: nil, third: false,
                             prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line.hasPrefix("/load ") {
-            let restored = try CLRuntime(restoring: Data(contentsOf: URL(fileURLWithPath: String(line.dropFirst(6)))))
+        case .load:
+            guard !arg.isEmpty else {
+                return (missing("missing file path for /load. Usage: /load <file> (type /help load for details)."), false)
+            }
+            let restored = try CLRuntime(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
             conversation = restored.conversation; state = restored.state
             firstIndex = restored.firstIndex; secondIndex = restored.secondIndex
+            indexedFactRevision = restored.indexedFactRevision
+            indexedResetRevision = restored.indexedResetRevision
+            indexedFactCount = restored.indexedFactCount
             evidenceBuckets = restored.evidenceBuckets
             lastTrace = nil
             return (CVReply(text: "structural state loaded", status: "loaded", packed: nil, third: false,
                             prediction: .from(correct: 0, total: 0)), false)
-        }
-        if line.hasPrefix("/") {
-            let before = conversation.facts.count
-            let result = try conversation.handle(line)
-            if conversation.facts.count != before || line.hasPrefix("/feedback ") || line.hasPrefix("/load ") {
-                firstIndex = CLFactIndex(conversation.facts)
-                secondIndex = CLFactIndex(Array(conversation.facts.reversed()))
+        case .development:
+            let mode = arg.lowercased()
+            guard mode == "on" || mode == "off" else {
+                return (missing("missing or invalid argument for /development. Usage: /development on|off (type /help development for details)."), false)
             }
-            if line == "/development off" {
+            let result = try conversation.handle("/development \(mode)")
+            if mode == "off" {
                 var cc = state.continuous ?? CCState(); cc.enabled = false; cc.pending = nil; state.continuous = cc
             }
             return result
+        case .learn:
+            guard !arg.isEmpty else {
+                return (missing("missing statement for /learn. Usage: /learn <statement> (type /help learn for details)."), false)
+            }
+            return try conversation.handle("/learn \(arg)")
+        case .feedback:
+            guard !arg.isEmpty else {
+                return (missing("missing statement for /feedback. Usage: /feedback <statement> (type /help feedback for details)."), false)
+            }
+            return try conversation.handle("/feedback \(arg)")
+        case .ask:
+            guard !arg.isEmpty else {
+                return (missing("missing query for /ask. Usage: /ask <entity>|<relation>[|<relation>...] (type /help ask for details)."), false)
+            }
+            let segments = arg.split(separator: "|", omittingEmptySubsequences: false)
+                .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+            guard (2...5).contains(segments.count), segments.allSatisfy({ !$0.isEmpty }) else {
+                return (missing("invalid /ask syntax. Usage: /ask <entity>|<relation>[|<relation>...] (type /help ask for details)."), false)
+            }
+            return try conversation.handle("/ask \(arg)")
+        case .exit:
+            guard arg.isEmpty else {
+                return (missing("/exit takes no arguments (type /help exit for details)."), false)
+            }
+            return try conversation.handle("/exit")
+        }
+    }
+    func handle(_ input: String, rawTelemetryDefault: Bool = false) throws -> (CVReply, Bool) {
+        let line = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if line.hasPrefix("/") {
+            switch PHSCommandRegistry.parse(line) {
+            case .command(let id, let arg):
+                return try handleCommand(id, arg: arg, rawTelemetryDefault: rawTelemetryDefault)
+            case .error(let message):
+                return (missing(message), false)
+            }
         }
         if state.continuous?.enabled == true && conversation.state.development {
             return (ccHandleOrdinary(line), false)
@@ -1042,8 +1179,19 @@ final class CLRuntime {
 }
 func structuralChatCLI() {
     let engine = CLRuntime()
-    print("PHS V0.1 experimental text relationships. /help for supervised pattern commands; unsupported inputs remain unresolved.")
-    while let line = readLine() {
+    let interactive = isatty(STDIN_FILENO) != 0
+    if interactive {
+        print("PHS V0.1 experimental text relationships.")
+        print("Try: /development on, then /learn Ada's pet is Luna., then What is Ada's pet?")
+        print("Type /help for commands or /exit to quit.")
+    } else {
+        print("PHS V0.1 experimental text relationships. /help for supervised pattern commands; unsupported inputs remain unresolved.")
+    }
+    while true {
+        if interactive {
+            FileHandle.standardOutput.write(Data(" >  ".utf8))
+        }
+        guard let line = readLine() else { break }
         do {
             let (reply, done) = try engine.handle(line)
             print("PHS [\(reply.status)]: \(reply.text)")

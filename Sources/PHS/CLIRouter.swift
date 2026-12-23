@@ -23,6 +23,7 @@ enum CLICommand: Equatable, Sendable {
     case irExperiment
     case chatExperiment
     case clExperiment
+    case clAnswerBench
     case ccExperiment
     case cdExperiment
     case constraintExperiment
@@ -135,7 +136,7 @@ enum CLIRouter {
 
     private static let publicResearchNames: [String] = [
         "adaptive-experiment", "nv-experiment", "ir-experiment",
-        "chat-experiment", "cl-experiment", "cc-experiment", "cd-experiment",
+        "chat-experiment", "cl-experiment", "cl-answer-bench", "cc-experiment", "cd-experiment",
         "constraint-experiment", "relational-experiment", "graph-experiment",
         "graph-restart-continue", "open-experiment", "open-restart-read",
         "open-restart-continue", "dynamic-candidate", "context-trace",
@@ -147,7 +148,7 @@ enum CLIRouter {
     private static let publicLegacyFlags: [String] = [
         "--chat", "--cd-batch", "--bench", "--safety-checks", "--gpu",
         "--adaptive-experiment", "--nv-experiment", "--ir-experiment",
-        "--chat-experiment", "--cl-experiment", "--cc-experiment", "--cd-experiment",
+        "--chat-experiment", "--cl-experiment", "--cl-answer-bench", "--cc-experiment", "--cd-experiment",
         "--constraint-experiment", "--relational-experiment", "--graph-experiment",
         "--graph-restart-continue", "--open-experiment", "--open-restart-read",
         "--open-restart-continue", "--dynamic-candidate", "--context-trace",
@@ -261,6 +262,8 @@ enum CLIRouter {
             return requireZeroArgs(command: display, args: args, hint: hint).map { ParsedCLI(gpu: gpu, command: .chatExperiment) }
         case "cl-experiment":
             return requireZeroArgs(command: display, args: args, hint: hint).map { ParsedCLI(gpu: gpu, command: .clExperiment) }
+        case "cl-answer-bench":
+            return requireZeroArgs(command: display, args: args, hint: hint).map { ParsedCLI(gpu: gpu, command: .clAnswerBench) }
         case "cc-experiment":
             return requireZeroArgs(command: display, args: args, hint: hint).map { ParsedCLI(gpu: gpu, command: .ccExperiment) }
         case "cd-experiment":
@@ -407,6 +410,8 @@ enum CLIRouter {
             return requireZeroArgs(command: flag, args: args, hint: researchHint).map { ParsedCLI(gpu: gpu, command: .chatExperiment) }
         case "--cl-experiment":
             return requireZeroArgs(command: flag, args: args, hint: researchHint).map { ParsedCLI(gpu: gpu, command: .clExperiment) }
+        case "--cl-answer-bench":
+            return requireZeroArgs(command: flag, args: args, hint: researchHint).map { ParsedCLI(gpu: gpu, command: .clAnswerBench) }
         case "--cc-experiment":
             return requireZeroArgs(command: flag, args: args, hint: researchHint).map { ParsedCLI(gpu: gpu, command: .ccExperiment) }
         case "--cd-experiment":
@@ -631,6 +636,7 @@ enum CLIRouter {
             CONVERSATIONAL & CONTEXTUAL:
               chat-experiment                       Run CHAT-01..17 conversational suite
               cl-experiment                         Run CL01..12 structural learning suite
+              cl-answer-bench                       Run conversational structural answer sync benchmark
               cc-experiment                         Run CC01..14 continuous conversation suite
               cd-experiment                         Run CD01..15 contextual development suite
               context-trace                         Run contextual failure trace

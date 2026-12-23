@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 struct CLCase: Codable { let id: String; let status: String; let evidence: String }
@@ -272,4 +273,90 @@ func structuralExperiment(root: URL) throws -> String {
     let pass = cases.filter { $0.status == "PASS" }.count
     let partial = cases.filter { $0.status == "PARTIAL" }.count
     return "Conversational structural V0.1: \(pass) PASS, \(partial) PARTIAL, \(cases.count - pass - partial) FAIL; original Delta_PHS BLOCKED"
+}
+private struct CLAnswerBenchEnvelope: Codable {
+    let structural: CLState
+    let conversational: Data
+}
+func clAnswerSyncBenchmark(queries: Int = 200) throws -> String {
+    func median(_ values: [Double]) -> Double {
+        let sorted = values.sorted()
+        guard !sorted.isEmpty else { return 0 }
+        return sorted.count % 2 == 1 ? sorted[sorted.count / 2] :
+            (sorted[sorted.count / 2 - 1] + sorted[sorted.count / 2]) / 2
+    }
+    func makeSeededRuntime(facts size: Int) throws -> CLRuntime {
+        let runtime = CLRuntime()
+        _ = try runtime.handle("/development on")
+        try clTeach(runtime, [
+            clExample(.question, .train, "Find Ada companion", "Ada", "pet"),
+            clExample(.question, .train, "Find Nora companion", "Nora", "pet"),
+            clExample(.question, .train, "Find Iris companion", "Iris", "pet"),
+            clExample(.question, .validation, "Find Mina companion", "Mina", "pet"),
+            clExample(.question, .validation, "Find Omar companion", "Omar", "pet")
+        ])
+        guard runtime.induction(kind: .question, relation: "pet").0 else { throw CVError.invalid }
+        var cvState = runtime.conversation.state
+        cvState.facts = (0..<size).map { i in
+            CVFact(subject: "Entity\(i)", predicate: "pet", object: "Value\(i)",
+                   origin: "synthetic-control", generation: i + 1, active: true)
+        }
+        cvState.generation = size
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.sortedKeys]
+        let cvPayload = try encoder.encode(cvState)
+        var phcn = Data([80, 72, 67, 78])
+        guard let cvLen = UInt32(exactly: cvPayload.count) else { throw CVError.exhausted }
+        appendEngineInteger(cvLen, to: &phcn)
+        phcn.append(cvPayload); phcn.append(contentsOf: SHA256.hash(data: cvPayload))
+        let envelope = CLAnswerBenchEnvelope(structural: runtime.state, conversational: phcn)
+        let clPayload = try encoder.encode(envelope)
+        var phcl = Data([80, 72, 67, 76])
+        guard let clLen = UInt32(exactly: clPayload.count) else { throw CVError.exhausted }
+        appendEngineInteger(clLen, to: &phcl)
+        phcl.append(clPayload); phcl.append(contentsOf: SHA256.hash(data: clPayload))
+        return try CLRuntime(restoring: phcl)
+    }
+    var lines = ["mode,facts,queries,hits,median_ms,full_rebuilds,incremental_syncs"]
+    for size in [100, 1_000, 10_000] {
+        let unchanged = try makeSeededRuntime(facts: size)
+        _ = unchanged.answer("Find Entity0 companion")
+        var unchangedTimes: [Double] = []
+        unchangedTimes.reserveCapacity(queries)
+        var unchangedHits = 0
+        for i in 0..<queries {
+            let target = i * size / queries
+            let start = ContinuousClock.now
+            let reply = unchanged.answer("Find Entity\(target) companion")
+            unchangedTimes.append(clMS(start))
+            if reply.text == "Value\(target)" { unchangedHits += 1 }
+        }
+        guard unchangedHits == queries, unchanged.indexFullRebuildCount == 0,
+              unchanged.indexIncrementalSyncCount == 0 else { throw CVError.invalid }
+        lines.append(String(format: "unchanged,%d,%d,%d,%.6f,%d,%d",
+                            size, queries, unchangedHits, median(unchangedTimes),
+                            unchanged.indexFullRebuildCount, unchanged.indexIncrementalSyncCount))
+
+        let interleaved = try makeSeededRuntime(facts: size)
+        _ = interleaved.answer("Find Entity0 companion")
+        var appendTimes: [Double] = []
+        appendTimes.reserveCapacity(queries)
+        var appendHits = 0
+        for i in 0..<queries {
+            let idx = size + i
+            _ = interleaved.conversation.learnTyped(subject: "Entity\(idx)", predicate: "pet",
+                                                    object: "Value\(idx)",
+                                                    source: "Entity\(idx)'s pet is Value\(idx)",
+                                                    provenance: "synthetic-control")
+            let start = ContinuousClock.now
+            let reply = interleaved.answer("Find Entity\(idx) companion")
+            appendTimes.append(clMS(start))
+            if reply.text == "Value\(idx)" { appendHits += 1 }
+        }
+        guard appendHits == queries, interleaved.indexFullRebuildCount == 0,
+              interleaved.indexIncrementalSyncCount == queries else { throw CVError.invalid }
+        lines.append(String(format: "interleaved_append,%d,%d,%d,%.6f,%d,%d",
+                            size, queries, appendHits, median(appendTimes),
+                            interleaved.indexFullRebuildCount, interleaved.indexIncrementalSyncCount))
+    }
+    return lines.joined(separator: "\n")
 }

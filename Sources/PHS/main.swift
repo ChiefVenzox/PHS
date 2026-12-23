@@ -81,6 +81,10 @@ case .clExperiment:
     do { print(try structuralExperiment(root: researchRoot("ConversationalStructuralLearning_2026-12-03"))) }
     catch { writeStderr("Conversational structural experiment failed: \(error)\n"); exit(1) }
     exit(0)
+case .clAnswerBench:
+    do { print(try clAnswerSyncBenchmark()) }
+    catch { writeStderr("Conversational structural answer benchmark failed: \(error)\n"); exit(1) }
+    exit(0)
 case .ccExperiment:
     do { print(try continuousExperiment(root: researchRoot("ContinuousConversation_2026-12-03"))) }
     catch { writeStderr("Continuous conversation experiment failed: \(error)\n"); exit(1) }
