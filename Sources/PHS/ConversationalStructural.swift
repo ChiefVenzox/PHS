@@ -133,10 +133,7 @@ struct CDSuccess: Codable {
 }
 private struct CLEnvelope: Codable { let structural: CLState; let conversational: Data }
 struct CLKey: Hashable { let subject: String; let predicate: String }
-private func clKey(_ text: String) -> String {
-    text.trimmingCharacters(in: .whitespacesAndNewlines)
-        .folding(options: [.caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
-}
+private func clKey(_ text: String) -> String { cvNormalizeKey(text) }
 private func clTrim(_ word: String) -> String {
     word.trimmingCharacters(in: CharacterSet(charactersIn: ".?!,;"))
 }
@@ -219,28 +216,66 @@ private func clApplySpanSecond(_ rule: CLRule, raw: String, span: CLSpanPattern)
     let last = pieces[1].trimmingCharacters(in: .whitespacesAndNewlines)
     return first.isEmpty || last.isEmpty ? nil : CLLabel(first: first, relation: rule.relation, last: last)
 }
-private func ccExplainedFact(_ text: String) -> CLLabel? {
+private enum CCConfirmation { case positive, negative }
+private func ccConfirmation(_ line: String) -> CCConfirmation? {
+    let token = cvNormalizeKey(line)
+    if ["yes", "correct", "evet", "doğru"].contains(token) { return .positive }
+    if ["no", "hayır", "yanlış"].contains(token) { return .negative }
+    return nil
+}
+private func ccStripPrefix(_ line: String, asciiPrefixes: [String], turkishPrefixes: [String]) -> String? {
+    let normalized = line.precomposedStringWithCanonicalMapping
+    func extract(lower: String, prefixes: [String]) -> String? {
+        for prefix in prefixes where lower.hasPrefix(prefix) {
+            let tail = normalized.dropFirst(prefix.count)
+            guard let boundary = tail.first, boundary.isWhitespace || boundary == ":" || boundary == "," else { continue }
+            let remainder = String(tail)
+                .trimmingCharacters(in: CharacterSet(charactersIn: ":, ").union(.whitespaces))
+            if !remainder.isEmpty { return remainder }
+        }
+        return nil
+    }
+    if let match = extract(lower: cvAsciiLowercased(normalized), prefixes: asciiPrefixes) { return match }
+    return extract(lower: cvTurkishLowercased(normalized), prefixes: turkishPrefixes)
+}
+private func ccExplainedFact(_ text: String, knownPredicates: Set<String> = []) -> CLLabel? {
     let sentence = text.trimmingCharacters(in: .whitespacesAndNewlines)
         .trimmingCharacters(in: CharacterSet(charactersIn: ".?!"))
-    guard let owner = sentence.range(of: "'s "),
-          let isRange = sentence.range(of: " is ", range: owner.upperBound..<sentence.endIndex) else { return nil }
-    let first = String(sentence[..<owner.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
-    let relation = String(sentence[owner.upperBound..<isRange.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
-    let last = String(sentence[isRange.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !first.isEmpty, !relation.isEmpty, !relation.contains(" "), !last.isEmpty else { return nil }
-    return CLLabel(first: first, relation: relation, last: last)
+    if let owner = sentence.range(of: "'s "),
+       let isRange = sentence.range(of: " is ", range: owner.upperBound..<sentence.endIndex) {
+        let first = String(sentence[..<owner.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let relation = String(sentence[owner.upperBound..<isRange.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let last = String(sentence[isRange.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !first.isEmpty, !relation.isEmpty, !relation.contains(" "), !last.isEmpty {
+            return CLLabel(first: first, relation: relation, last: last)
+        }
+    }
+    if let (subject, predicate, object) = cvParseFact(text, knownPredicates: knownPredicates) {
+        return CLLabel(first: subject, relation: predicate, last: object)
+    }
+    return nil
 }
-private func ccExplainedQuestion(_ text: String) -> CLLabel? {
-    var sentence = text.trimmingCharacters(in: .whitespacesAndNewlines)
+private func ccExplainedQuestion(_ text: String, context: String? = nil, knownPredicates: Set<String> = []) -> CLLabel? {
+    let sentence = text.trimmingCharacters(in: .whitespacesAndNewlines)
         .trimmingCharacters(in: CharacterSet(charactersIn: ".?!"))
-    if sentence.lowercased().hasPrefix("what is ") { sentence = String(sentence.dropFirst(8)) }
-    else if sentence.lowercased().hasPrefix("for ") { sentence = String(sentence.dropFirst(4)) }
-    else { return nil }
-    guard let split = sentence.range(of: "'s ") else { return nil }
-    let first = String(sentence[..<split.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
-    let relation = String(sentence[split.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !first.isEmpty, !relation.isEmpty, relation.split(separator: ">").count <= 4 else { return nil }
-    return CLLabel(first: first, relation: relation, last: "")
+    let normalized = sentence.precomposedStringWithCanonicalMapping
+    let asciiLower = cvAsciiLowercased(normalized)
+    var remainder: String? = nil
+    if asciiLower.hasPrefix("what is ") { remainder = String(normalized.dropFirst(8)) }
+    else if asciiLower.hasPrefix("for ") { remainder = String(normalized.dropFirst(4)) }
+    if let remainder, let split = remainder.range(of: "'s ") {
+        let first = String(remainder[..<split.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        let relation = String(remainder[split.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
+        if !first.isEmpty, !relation.isEmpty, relation.split(separator: ">").count <= 4 {
+            return CLLabel(first: first, relation: relation, last: "")
+        }
+    }
+    if let parsed = cvParseQuestion(text, context: context, knownPredicates: knownPredicates),
+       (1...4).contains(parsed.query.path.count) {
+        let relation = parsed.query.inverse ? "^\(parsed.query.path[0])" : parsed.query.path.joined(separator: ">")
+        return CLLabel(first: parsed.query.start, relation: relation, last: "")
+    }
+    return nil
 }
 func clApply(_ rule: CLRule, raw: String, area: Int, context: CDContext? = nil) -> CLLabel? {
     if let source = rule.contextSource {
@@ -850,9 +885,11 @@ final class CLRuntime {
     }
     private func ccHandleOrdinary(_ line: String) -> CVReply {
         var cc = state.continuous ?? CCState()
+        let knownPredicates = Set(conversation.facts.filter(\.active).map { clKey($0.predicate) })
+        let activeContext = conversation.state.context ?? cc.context?.previousAnswer ?? cc.context?.topic
         if cc.pending == nil, let id = cc.lastAnswerID,
-           ["yes", "yes.", "correct", "correct.", "no", "no.", "evet", "hayır"].contains(line.lowercased()) {
-            let positive = ["yes", "yes.", "correct", "correct.", "evet"].contains(line.lowercased())
+           let confirmation = ccConfirmation(line) {
+            let positive = confirmation == .positive
             var summaries = cc.candidateSuccess ?? [:]
             var summary = summaries[id] ?? CDSuccess()
             summary.answerTotal += 1
@@ -863,8 +900,8 @@ final class CLRuntime {
             state.justifiedScore = summary.answerCorrect * 10_000 / summary.answerTotal
             return ccReply("recorded user answer feedback for \(id); task score=\(state.justifiedScore ?? 0) basis points; external truth unknown", "evidence")
         }
-        if line.lowercased().hasPrefix("actually "),
-           let label = ccExplainedFact(String(line.dropFirst(9))) {
+        if let correctionText = ccStripPrefix(line, asciiPrefixes: ["actually"], turkishPrefixes: ["aslında"]),
+           let label = ccExplainedFact(correctionText, knownPredicates: knownPredicates) {
             let reply = conversation.learnTyped(subject: label.first, predicate: label.relation,
                                                 object: label.last, source: line,
                                                 provenance: "explicit-user-world-correction", correction: true)
@@ -884,26 +921,27 @@ final class CLRuntime {
             return ccReply(reply.text, reply.status)
         }
         if let pending = cc.pending {
-            let lower = line.lowercased()
-            if ["yes", "yes.", "correct", "correct.", "evet", "evet."].contains(lower) {
-                guard let proposed = pending.proposed, let kind = pending.kind else {
-                    return missing("no justified interpretation to confirm; explain its meaning")
+            if let confirmation = ccConfirmation(line) {
+                if confirmation == .positive {
+                    guard let proposed = pending.proposed, let kind = pending.kind else {
+                        return missing("no justified interpretation to confirm; explain its meaning")
+                    }
+                    return ccAccept(pending, label: proposed, kind: kind, response: line, correction: false)
                 }
-                return ccAccept(pending, label: proposed, kind: kind, response: line, correction: false)
-            }
-            if ["no", "no.", "hayır", "hayır."].contains(lower) {
                 ccRecord(pending, response: line, provenance: "explicit-user-rejection", outcome: "rejected")
                 return ccReply("interpretation rejected; the observation was not committed")
             }
-            if lower.hasPrefix("that means ") || lower.hasPrefix("i meant ") || lower.hasPrefix("that asks ") {
-                let prefix = lower.hasPrefix("that means ") ? 11 : lower.hasPrefix("i meant ") ? 8 :
-                    10
-                let explanation = String(line.dropFirst(prefix))
-                let question = lower.hasPrefix("that asks ")
-                let label = question ? ccExplainedQuestion(explanation) : ccExplainedFact(explanation)
+            if let explanation = ccStripPrefix(line, asciiPrefixes: ["that asks"],
+                                               turkishPrefixes: ["bu şunu soruyor", "bu soruyor"]) {
+                let label = ccExplainedQuestion(explanation, context: activeContext, knownPredicates: knownPredicates)
                 guard let label else { return missing("meaning unclear; use a statement such as Ada's pet is Luna, or a question such as what is Ada's pet") }
-                return ccAccept(pending, label: label, kind: question ? .question : .fact,
-                                response: line, correction: false)
+                return ccAccept(pending, label: label, kind: .question, response: line, correction: false)
+            }
+            if let explanation = ccStripPrefix(line, asciiPrefixes: ["that means", "i meant"],
+                                               turkishPrefixes: ["bu demek ki", "demek istediğim", "yani"]) {
+                let label = ccExplainedFact(explanation, knownPredicates: knownPredicates)
+                guard let label else { return missing("meaning unclear; use a statement such as Ada's pet is Luna, or a question such as what is Ada's pet") }
+                return ccAccept(pending, label: label, kind: .fact, response: line, correction: false)
             }
             ccRecord(pending, response: nil, provenance: "no-user-feedback", outcome: "superseded")
             cc = state.continuous ?? CCState()
