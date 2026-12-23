@@ -187,6 +187,10 @@ final class CVEngine {
     private(set) var state: CVState
     private var tokenizer: Tokenizer
     private(set) var lastProfile = CVProfile.zero
+    private var forwardIndex: [CVPairKey: [Int]] = [:]
+    private var inverseIndex: [CVPairKey: [Int]] = [:]
+    private var objectIndex: [String: [Int]] = [:]
+    private var activeFactCount: Int = 0
     private(set) var factRevision: UInt64 = 0
     private(set) var factResetRevision: UInt64 = 0
     init() {
@@ -211,6 +215,7 @@ final class CVEngine {
               saved.failures >= 0, saved.draws >= 0 else { throw CVError.invalid }
         tokenizer = try Tokenizer(restoring: saved.tokenizer)
         state = saved
+        rebuildIndexes()
     }
     func snapshot() throws -> Data {
         var saved = state; saved.tokenizer = tokenizer.persistentState
@@ -228,41 +233,89 @@ final class CVEngine {
     func decode(_ ids: [UInt32]) -> String { tokenizer.decode(ids) }
     var tokenState: TokenizerPersistentState { tokenizer.persistentState }
     var facts: [CVFact] { state.facts }
+    private func indexFact(at index: Int) {
+        let fact = state.facts[index]
+        guard fact.active else { return }
+        let subjectKey = cvKey(fact.subject)
+        let predicateKey = cvKey(fact.predicate)
+        let objectKey = cvKey(fact.object)
+        forwardIndex[CVPairKey(first: subjectKey, second: predicateKey), default: []].append(index)
+        inverseIndex[CVPairKey(first: predicateKey, second: objectKey), default: []].append(index)
+        objectIndex[objectKey, default: []].append(index)
+        activeFactCount += 1
+    }
+    private func appendActiveFact(_ fact: CVFact) {
+        let index = state.facts.count
+        state.facts.append(fact)
+        indexFact(at: index)
+        factRevision &+= 1
+    }
+    private func deactivateForwardBucket(_ pairKey: CVPairKey) {
+        guard let indices = forwardIndex.removeValue(forKey: pairKey), !indices.isEmpty else { return }
+        var affectedInverse = Set<CVPairKey>()
+        var affectedObjects = Set<String>()
+        var deactivatedAny = false
+        let deactivated = Set(indices)
+        for index in indices where state.facts[index].active {
+            state.facts[index].active = false
+            activeFactCount -= 1
+            deactivatedAny = true
+            let objectKey = cvKey(state.facts[index].object)
+            affectedInverse.insert(CVPairKey(first: pairKey.second, second: objectKey))
+            affectedObjects.insert(objectKey)
+        }
+        if deactivatedAny {
+            factRevision &+= 1
+            factResetRevision &+= 1
+        }
+        for inverseKey in affectedInverse {
+            if var bucket = inverseIndex[inverseKey] {
+                bucket.removeAll { deactivated.contains($0) }
+                if bucket.isEmpty { inverseIndex.removeValue(forKey: inverseKey) }
+                else { inverseIndex[inverseKey] = bucket }
+            }
+        }
+        for objectKey in affectedObjects {
+            if var bucket = objectIndex[objectKey] {
+                bucket.removeAll { deactivated.contains($0) }
+                if bucket.isEmpty { objectIndex.removeValue(forKey: objectKey) }
+                else { objectIndex[objectKey] = bucket }
+            }
+        }
+    }
+    private func rebuildIndexes() {
+        forwardIndex.removeAll(keepingCapacity: true)
+        inverseIndex.removeAll(keepingCapacity: true)
+        objectIndex.removeAll(keepingCapacity: true)
+        activeFactCount = 0
+        for index in state.facts.indices where state.facts[index].active {
+            indexFact(at: index)
+        }
+    }
     func learn(_ input: String, correction: Bool = false) -> CVReply {
         guard state.development else { return unresolved("development mode is off") }
         guard let (subject, predicate, object) = cvParseFact(input) else { return unresolved("unsupported statement grammar") }
-        let key = cvKey(subject), relation = cvKey(predicate)
+        let key = cvKey(subject), relation = cvKey(predicate), objectKey = cvKey(object)
+        let pairKey = CVPairKey(first: key, second: relation)
         var staged = tokenizer
         guard staged.encodeChecked(input, learn: true) != nil else {
             return unresolved("token allocation failed")
         }
         if correction {
-            var deactivated = false
-            for index in state.facts.indices where cvKey(state.facts[index].subject) == key &&
-                cvKey(state.facts[index].predicate) == relation && state.facts[index].active {
-                state.facts[index].active = false
-                deactivated = true
-            }
-            if deactivated {
-                factRevision &+= 1
-                factResetRevision &+= 1
-            }
-        } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
-                    cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
-            state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
-                                      origin: "user-contradiction", generation: state.generation, active: true))
-            factRevision &+= 1
+            deactivateForwardBucket(pairKey)
+        } else if let existing = forwardIndex[pairKey],
+                  existing.contains(where: { cvKey(state.facts[$0].object) != objectKey }) {
+            appendActiveFact(CVFact(subject: subject, predicate: predicate, object: object,
+                                    origin: "user-contradiction", generation: state.generation, active: true))
             tokenizer = staged
             return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
         }
-        if !state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
-            cvKey($0.predicate) == relation && cvKey($0.object) == cvKey(object) }) {
+        if !(forwardIndex[pairKey]?.contains(where: { cvKey(state.facts[$0].object) == objectKey }) ?? false) {
             state.generation += 1
-            state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
-                                      origin: correction ? "user-correction" : "user-observation",
-                                      generation: state.generation, active: true))
-            factRevision &+= 1
+            appendActiveFact(CVFact(subject: subject, predicate: predicate, object: object,
+                                    origin: correction ? "user-correction" : "user-observation",
+                                    generation: state.generation, active: true))
         }
         tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
@@ -279,33 +332,23 @@ final class CVEngine {
               subject.count <= 256, predicate.count <= 128, object.count <= 256 else {
             return unresolved("invalid typed relationship")
         }
-        let key = cvKey(subject), relation = cvKey(predicate)
+        let key = cvKey(subject), relation = cvKey(predicate), objectKey = cvKey(object)
+        let pairKey = CVPairKey(first: key, second: relation)
         var staged = tokenizer
         guard staged.encodeChecked(source, learn: true) != nil else {
             return unresolved("token allocation failed")
         }
         if correction {
-            var deactivated = false
-            for index in state.facts.indices where state.facts[index].active &&
-                cvKey(state.facts[index].subject) == key && cvKey(state.facts[index].predicate) == relation {
-                state.facts[index].active = false
-                deactivated = true
-            }
-            if deactivated {
-                factRevision &+= 1
-                factResetRevision &+= 1
-            }
-        } else if state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
-                    cvKey($0.predicate) == relation && cvKey($0.object) != cvKey(object) }) {
+            deactivateForwardBucket(pairKey)
+        } else if let existing = forwardIndex[pairKey],
+                  existing.contains(where: { cvKey(state.facts[$0].object) != objectKey }) {
             return CVReply(text: "unresolved: contradictory user observations", status: "contradictory",
                            packed: nil, third: false, prediction: prediction())
         }
-        if !state.facts.contains(where: { $0.active && cvKey($0.subject) == key &&
-            cvKey($0.predicate) == relation && cvKey($0.object) == cvKey(object) }) {
+        if !(forwardIndex[pairKey]?.contains(where: { cvKey(state.facts[$0].object) == objectKey }) ?? false) {
             state.generation += 1
-            state.facts.append(CVFact(subject: subject, predicate: predicate, object: object,
-                                      origin: provenance, generation: state.generation, active: true))
-            factRevision &+= 1
+            appendActiveFact(CVFact(subject: subject, predicate: predicate, object: object,
+                                    origin: provenance, generation: state.generation, active: true))
         }
         tokenizer = staged
         return CVReply(text: correction ? "recorded user correction" : "recorded user observation",
@@ -322,31 +365,32 @@ final class CVEngine {
     }
     private func evaluate(_ query: CVQuery, area: Int) -> CVResult? {
         var current = query.start
-        let active = state.facts.filter(\.active)
         if query.inverse {
-            let matches: [CVFact]
-            if area == 1 { matches = active.filter { cvKey($0.predicate) == cvKey(query.path[0]) && cvKey($0.object) == cvKey(current) } }
-            else if area == 2 { matches = active.reversed().filter { cvKey($0.object) == cvKey(current) && cvKey($0.predicate) == cvKey(query.path[0]) } }
-            else {
-                let index = Dictionary(grouping: active) { CVPairKey(first: cvKey($0.predicate), second: cvKey($0.object)) }
-                matches = index[CVPairKey(first: cvKey(query.path[0]), second: cvKey(current))] ?? []
+            guard let predicate = query.path.first else { return nil }
+            let key = CVPairKey(first: cvKey(predicate), second: cvKey(current))
+            guard let indices = inverseIndex[key], let firstIndex = indices.first else { return nil }
+            if indices.count > 1 {
+                let expectedKey = cvKey(state.facts[firstIndex].subject)
+                for index in indices.dropFirst() {
+                    if cvKey(state.facts[index].subject) != expectedKey { return nil }
+                }
             }
-            guard Set(matches.map { cvKey($0.subject) }).count == 1, let found = matches.first else { return nil }
-            return CVResult(domain: "text", text: found.subject)
+            let chosenIndex = area == 2 ? indices.last! : firstIndex
+            return CVResult(domain: "text", text: state.facts[chosenIndex].subject)
         }
         var visited = Set<CVPairKey>()
         for predicate in query.path {
             let key = CVPairKey(first: cvKey(current), second: cvKey(predicate))
             guard visited.insert(key).inserted else { return nil }
-            let matches: [CVFact]
-            if area == 1 { matches = active.filter { cvKey($0.subject) == cvKey(current) && cvKey($0.predicate) == cvKey(predicate) } }
-            else if area == 2 { matches = active.reversed().filter { cvKey($0.predicate) == cvKey(predicate) && cvKey($0.subject) == cvKey(current) } }
-            else {
-                let index = Dictionary(grouping: active) { CVPairKey(first: cvKey($0.subject), second: cvKey($0.predicate)) }
-                matches = index[CVPairKey(first: cvKey(current), second: cvKey(predicate))] ?? []
+            guard let indices = forwardIndex[key], let firstIndex = indices.first else { return nil }
+            if indices.count > 1 {
+                let expectedKey = cvKey(state.facts[firstIndex].object)
+                for index in indices.dropFirst() {
+                    if cvKey(state.facts[index].object) != expectedKey { return nil }
+                }
             }
-            guard Set(matches.map { cvKey($0.object) }).count == 1, let found = matches.first else { return nil }
-            current = found.object
+            let chosenIndex = area == 2 ? indices.last! : firstIndex
+            current = state.facts[chosenIndex].object
         }
         return CVResult(domain: "text", text: current)
     }
@@ -391,8 +435,8 @@ final class CVEngine {
             state.arena = arena
             state.computation = computation
             state.context = result.text
-            let origin = state.facts.filter { $0.active && cvKey($0.object) == cvKey(result.text) }
-                .map(\.origin).sorted().first ?? "user-observation"
+            let origin = (objectIndex[cvKey(result.text)] ?? [])
+                .map { state.facts[$0].origin }.sorted().first ?? "user-observation"
             let verificationMS = cvStageMS(verificationStart)
             let predictionStart = ContinuousClock.now
             let estimate = prediction()
@@ -452,11 +496,11 @@ final class CVEngine {
                     } ?? "unknown"
                     let useRaw = parsed.raw || rawTelemetryDefault
                     let text = useRaw ?
-                        "G=\(state.identity) fact-revision=\(state.generation) active-facts=\(state.facts.filter(\.active).count) references=\(state.arena.entries.count) development=\(state.development) predicted-success=\(interval)" :
+                        "G=\(state.identity) fact-revision=\(state.generation) active-facts=\(activeFactCount) references=\(state.arena.entries.count) development=\(state.development) predicted-success=\(interval)" :
                         PHSCommandRegistry.formatConversationalStatusSummary(
                             identity: state.identity,
                             development: state.development,
-                            activeFacts: state.facts.filter(\.active).count,
+                            activeFacts: activeFactCount,
                             factRevision: state.generation,
                             references: state.arena.entries.count,
                             predictedSuccess: interval
@@ -494,6 +538,7 @@ final class CVEngine {
                     }
                     let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
                     state = restored.state; tokenizer = restored.tokenizer
+                    rebuildIndexes()
                     factRevision &+= 1
                     factResetRevision &+= 1
                     return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)

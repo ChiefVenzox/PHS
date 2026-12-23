@@ -327,6 +327,121 @@ func safetyChecks() async -> String {
         record("SA-021", false, "incremental index sync probe failed: \(error)")
     }
 
+    do {
+        let engine = CVEngine()
+        engine.setDevelopment(true)
+        let first = engine.learn("Ada's cat is Luna.")
+        let genAfterFirst = engine.state.generation
+        let factsAfterFirst = engine.facts.count
+        let dupCase = engine.learn("ADA's CAT is luna.")
+        let dupOK = first.status == "reported" && dupCase.status == "reported" &&
+            engine.state.generation == genAfterFirst && engine.facts.count == factsAfterFirst &&
+            engine.ask("What is ada's cat?").text == "Luna"
+
+        let own1 = engine.learn("Ada owns Luna.")
+        let ownDup = engine.learn("ada owns luna!")
+        let invDirect = engine.ask("Who owns luna?")
+        let ownConflict = engine.learn("Bea owns Luna.")
+        let invConflict = engine.ask("Who owns Luna?")
+        let invRetract = try engine.handle("/feedback Bea owns Moth.")
+        let invAfterRetract = engine.ask("Who owns Luna?")
+        let invNew = engine.ask("Who owns Moth?")
+        let inverseOK = own1.status == "reported" && ownDup.status == "reported" &&
+            invDirect.text == "Ada" && ownConflict.status == "reported" &&
+            invConflict.status == "unresolved" && invRetract.0.status == "reported" &&
+            invAfterRetract.text == "Ada" && invNew.text == "Bea"
+
+        let tokenEncoder = JSONEncoder(); tokenEncoder.outputFormatting = [.sortedKeys]
+        let tokenBeforeTyped = try tokenEncoder.encode(engine.tokenState)
+        let factsBeforeTyped = engine.facts.count
+        let genBeforeTyped = engine.state.generation
+        let typedContra = engine.learnTyped(subject: "Ada", predicate: "cat", object: "Miko",
+                                            source: "Ada keeps unique_typed_token Miko",
+                                            provenance: "typed-probe")
+        let tokenAfterTyped = try tokenEncoder.encode(engine.tokenState)
+        let typedContraOK = typedContra.status == "contradictory" &&
+            engine.facts.count == factsBeforeTyped &&
+            engine.state.generation == genBeforeTyped &&
+            tokenAfterTyped == tokenBeforeTyped
+
+        let learnContra = engine.learn("Ada's cat is Miko.")
+        let tokenAfterLearn = try tokenEncoder.encode(engine.tokenState)
+        let learnContraOK = learnContra.status == "contradictory" &&
+            engine.facts.count == factsBeforeTyped + 1 &&
+            engine.facts.last?.origin == "user-contradiction" &&
+            engine.facts.last?.active == true &&
+            engine.state.generation == genBeforeTyped &&
+            tokenAfterLearn != tokenBeforeTyped &&
+            engine.ask("What is Ada's cat?").status == "unresolved"
+
+        let feedbackReply = try engine.handle("/feedback Ada's cat is Shadow.")
+        let afterFeedback = engine.ask("What is Ada's cat?")
+        let rawStatus = try engine.handle("/status --raw")
+        let expectedActive = engine.facts.filter(\.active).count
+        let feedbackOK = feedbackReply.0.status == "reported" &&
+            afterFeedback.text == "Shadow" &&
+            afterFeedback.status == "reported-from-user-correction" &&
+            engine.facts.contains(where: { !$0.active && $0.object == "Luna" && $0.predicate == "cat" }) &&
+            engine.facts.contains(where: { !$0.active && $0.object == "Miko" && $0.origin == "user-contradiction" }) &&
+            rawStatus.0.text.contains("active-facts=\(expectedActive)")
+
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent("phs-cv-index-probe.phcn")
+        let savedReply = try engine.handle("/save \(path.path)")
+        let savedBytes = try Data(contentsOf: path)
+        let reloaded = CVEngine()
+        let loadedReply = try reloaded.handle("/load \(path.path)")
+        let restoredDirect = try CVEngine(restoring: savedBytes)
+        let reloadedBytes = try reloaded.snapshot()
+        let reloadedStatus = try reloaded.handle("/status --raw")
+        let reloadOK = savedReply.0.status == "saved" && loadedReply.0.status == "loaded" &&
+            reloadedBytes.count == savedBytes.count &&
+            reloaded.state.facts == engine.state.facts &&
+            reloaded.state.arena.entries == engine.state.arena.entries &&
+            restoredDirect.state.facts == engine.state.facts &&
+            restoredDirect.ask("What is Ada's cat?").text == "Shadow" &&
+            reloaded.ask("What is Ada's cat?").text == "Shadow" &&
+            reloaded.ask("Who owns Luna?").text == "Ada" &&
+            reloaded.ask("What is Ada's cat?", faultySecond: true).text == "Shadow" &&
+            reloadedStatus.0.text.contains("active-facts=\(expectedActive)")
+
+        record("SA-022", dupOK && inverseOK && typedContraOK && learnContraOK && feedbackOK && reloadOK,
+               "CVEngine hash indexes preserve duplicates=\(dupOK) inverse=\(inverseOK) learnTypedContra=\(typedContraOK) learnContra=\(learnContraOK) feedback=\(feedbackOK) reload=\(reloadOK)")
+    } catch {
+        record("SA-022", false, "CVEngine index regression probe failed: \(error)")
+    }
+
+    do {
+        func measureScale(_ count: Int) -> (resolutionMS: Double, verificationMS: Double) {
+            let engine = CVEngine()
+            engine.setDevelopment(true)
+            for i in 0..<count {
+                _ = engine.learn(String(format: "Item%05d's tag is Tag%05d.", i, i))
+            }
+            for i in 0..<10 {
+                _ = engine.ask(String(format: "What is Item%05d's tag?", i))
+            }
+            var res: [Double] = [], ver: [Double] = []
+            for i in 0..<100 {
+                let idx = (i * 7) % count
+                let reply = engine.ask(String(format: "What is Item%05d's tag?", idx))
+                if reply.text == String(format: "Tag%05d", idx) {
+                    res.append(engine.lastProfile.relationshipResolutionMS)
+                    ver.append(engine.lastProfile.independentVerificationMS)
+                }
+            }
+            res.sort(); ver.sort()
+            return (res.isEmpty ? .infinity : res[res.count / 2],
+                    ver.isEmpty ? .infinity : ver[ver.count / 2])
+        }
+        let small = measureScale(100)
+        let large = measureScale(1_000)
+        let resRatio = large.resolutionMS / max(small.resolutionMS, 0.0001)
+        let verRatio = large.verificationMS / max(small.verificationMS, 0.0001)
+        record("SA-023", resRatio < 3.0 && verRatio < 3.0,
+               String(format: "CVEngine 1000/100 scaling ratio resolution=%.2fx (%.4f/%.4fms) verification=%.2fx (%.4f/%.4fms)",
+                      resRatio, large.resolutionMS, small.resolutionMS, verRatio, large.verificationMS, small.verificationMS))
+    }
+
     let failed = rowsFailed(rows)
     return "Safety checks: \(rows.count - failed) PASS, \(failed) FAIL; original Δ_PHS BLOCKED"
 }
