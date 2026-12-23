@@ -134,12 +134,35 @@ struct Route: Sendable, Codable { let time: UInt64; let id: UInt32 }
 enum PHSArchiveError: Error { case malformed, unsupportedVersion }
 struct RestoredPHSArchive { let text: String; let trainingByteCount: UInt64; var tokenizer: Tokenizer }
 struct Tokenizer {
+    static let maxExpandedTokenBytes = 1_048_576
+    static let maxDecodedBytes = 16_777_216
     private var pairs: [Pair: UInt32] = [:]
     private var children: [UInt32: Pair] = [:]
     private var times: [UInt32: UInt64] = [:]
     private var routes: [UInt64: UInt32] = [:]
     private var clock: UInt64 = 0
     init() { }
+    private static func expandedByteLength(left: UInt32, right: UInt32, composedLengths: [Int]) -> Int? {
+        let leftLength: Int
+        if left < 256 {
+            leftLength = 1
+        } else {
+            let idx = Int(left - 256)
+            guard idx < composedLengths.count else { return nil }
+            leftLength = composedLengths[idx]
+        }
+        let rightLength: Int
+        if right < 256 {
+            rightLength = 1
+        } else {
+            let idx = Int(right - 256)
+            guard idx < composedLengths.count else { return nil }
+            rightLength = composedLengths[idx]
+        }
+        let (sum, overflow) = leftLength.addingReportingOverflow(rightLength)
+        guard !overflow, sum <= maxExpandedTokenBytes else { return nil }
+        return sum
+    }
     var compositionRecords: [(id: UInt32, left: UInt32, right: UInt32)] {
         children.map { (id: $0.key, left: $0.value.left, right: $0.value.right) }.sorted { $0.id < $1.id }
     }
@@ -155,17 +178,22 @@ struct Tokenizer {
     init(restoring state: TokenizerPersistentState) throws {
         guard state.clock <= UInt64(UInt32.max) else { throw EnginePersistenceError.invalidState }
         self.init()
+        var composedLengths: [Int] = []
+        composedLengths.reserveCapacity(state.compositions.count)
         for (index, record) in state.compositions.enumerated() {
-            guard let expected = UInt32(exactly: index), record.id == 256 &+ expected,
+            guard let expected = UInt32(exactly: index), expected <= UInt32.max - 256,
+                  record.id == 256 + expected,
                   record.left < record.id, record.right < record.id,
                   (record.left < 256 || children[record.left] != nil),
-                  (record.right < 256 || children[record.right] != nil) else {
+                  (record.right < 256 || children[record.right] != nil),
+                  let expandedLength = Self.expandedByteLength(left: record.left, right: record.right, composedLengths: composedLengths) else {
                 throw EnginePersistenceError.invalidState
             }
             let pair = Pair(left: record.left, right: record.right)
             guard pairs[pair] == nil else { throw EnginePersistenceError.invalidState }
             pairs[pair] = record.id
             children[record.id] = pair
+            composedLengths.append(expandedLength)
         }
         for record in state.temporalRoutes {
             guard record.time > 0, record.time <= state.clock,
@@ -225,12 +253,17 @@ struct Tokenizer {
         }
         return ids
     }
-    func expandChecked(_ id: UInt32) -> [UInt8]? {
+    func expandChecked(_ id: UInt32, maxBytes: Int = Tokenizer.maxExpandedTokenBytes) -> [UInt8]? {
+        guard maxBytes > 0 else { return nil }
         var stack = [id], out: [UInt8] = []
         while let n = stack.popLast() {
-            if n < 256 { out.append(UInt8(n)) }
-            else {
+            if n < 256 {
+                out.append(UInt8(n))
+            } else {
                 guard let p = children[n] else { return nil }
+                // Every remaining stack entry emits at least one byte, so out.count + stack.count
+                // bounds both stack depth and total output bytes without integer overflow.
+                guard maxBytes - out.count >= 2, stack.count <= maxBytes - out.count - 2 else { return nil }
                 stack.append(p.right); stack.append(p.left)
             }
         }
@@ -240,10 +273,12 @@ struct Tokenizer {
         guard let bytes = expandChecked(id) else { preconditionFailure("Unknown token ID") }
         return bytes
     }
-    func decodeChecked(_ ids: [UInt32]) -> String? {
+    func decodeChecked(_ ids: [UInt32], maxBytes: Int = Tokenizer.maxDecodedBytes) -> String? {
+        guard maxBytes >= 0 else { return nil }
         var bytes: [UInt8] = []
         for id in ids {
-            guard let part = expandChecked(id) else { return nil }
+            let remainingBudget = maxBytes - bytes.count
+            guard let part = expandChecked(id, maxBytes: min(remainingBudget, Tokenizer.maxExpandedTokenBytes)) else { return nil }
             bytes.append(contentsOf: part)
         }
         return String(bytes: bytes, encoding: .utf8)
@@ -331,19 +366,25 @@ struct Tokenizer {
               let symbolCount: UInt16 = read(UInt16.self),
               let reserved: UInt32 = read(UInt32.self), reserved == 0,
               let rawLengthInt = Int(exactly: rawLength),
+              rawLengthInt <= maxDecodedBytes,
               let tokenCountInt = Int(exactly: tokenCount) else { throw PHSArchiveError.malformed }
         guard UInt64(definitionCount) <= UInt64((data.count - offset) / 12) else { throw PHSArchiveError.malformed }
         var tokenizer = Tokenizer()
+        var composedLengths: [Int] = []
+        composedLengths.reserveCapacity(Int(definitionCount))
         for i in 0..<Int(definitionCount) {
             guard let id: UInt32 = read(UInt32.self), let left: UInt32 = read(UInt32.self), let right: UInt32 = read(UInt32.self),
-                  let expectedIndex = UInt32(exactly: i), id == 256 &+ expectedIndex,
+                  let expectedIndex = UInt32(exactly: i), expectedIndex <= UInt32.max - 256,
+                  id == 256 + expectedIndex,
                   left < id, right < id,
                   (left < 256 || tokenizer.children[left] != nil),
-                  (right < 256 || tokenizer.children[right] != nil) else { throw PHSArchiveError.malformed }
+                  (right < 256 || tokenizer.children[right] != nil),
+                  let expandedLength = expandedByteLength(left: left, right: right, composedLengths: composedLengths) else { throw PHSArchiveError.malformed }
             let pair = Pair(left: left, right: right)
             guard tokenizer.pairs[pair] == nil else { throw PHSArchiveError.malformed }
             tokenizer.pairs[pair] = id
             tokenizer.children[id] = pair
+            composedLengths.append(expandedLength)
         }
         guard UInt64(routeCount) <= UInt64((data.count - offset) / 12) else { throw PHSArchiveError.malformed }
         for _ in 0..<Int(routeCount) {
@@ -361,13 +402,19 @@ struct Tokenizer {
                   Frame(length: length, bits: bits) == expected,
                   PHS.decode(Frame(length: length, bits: bits)) != nil else { throw PHSArchiveError.malformed }
         }
+        guard UInt64(tokenCountInt) <= UInt64((data.count - offset) / 8),
+              tokenCountInt <= rawLengthInt else { throw PHSArchiveError.malformed }
         var output: [UInt8] = []
         for _ in 0..<tokenCountInt {
             guard let packed: UInt64 = read(UInt64.self) else { throw PHSArchiveError.malformed }
             let id = UInt32(truncatingIfNeeded: packed)
             let time = UInt64(UInt32(truncatingIfNeeded: packed >> 32))
             guard tokenizer.routes[time] == id else { throw PHSArchiveError.malformed }
-            output.append(contentsOf: tokenizer.expand(id))
+            let remainingBudget = rawLengthInt - output.count
+            guard let part = tokenizer.expandChecked(id, maxBytes: min(remainingBudget, Tokenizer.maxExpandedTokenBytes)) else {
+                throw PHSArchiveError.malformed
+            }
+            output.append(contentsOf: part)
         }
         guard offset == data.count, output.count == rawLengthInt,
               let text = String(bytes: output, encoding: .utf8) else { throw PHSArchiveError.malformed }
