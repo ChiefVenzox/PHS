@@ -1,5 +1,10 @@
 import CryptoKit
 import Foundation
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 // Isolated V0.1 conversational research. Grammar rules below are explicit
 // finite parsers; they are not a learned language model or original Delta_PHS.
@@ -384,43 +389,119 @@ final class CVEngine {
                            third: thirdID != nil, prediction: estimate)
         } catch { return unresolved("reference address exhausted") }
     }
-    func handle(_ line: String) throws -> (CVReply, Bool) {
+    func handle(_ line: String, rawTelemetryDefault: Bool = false) throws -> (CVReply, Bool) {
         let trimmed = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed == "/exit" { return (CVReply(text: "session ended", status: "exit", packed: nil, third: false, prediction: prediction()), true) }
-        if trimmed == "/help" { return (CVReply(text: "commands: /development on|off, /learn <statement>, /feedback <statement>, /ask entity|relation[|relation], /status, /save <file>, /load <file>, /reset-context, /exit", status: "help", packed: nil, third: false, prediction: prediction()), false) }
-        if trimmed == "/development on" || trimmed == "/development off" {
-            state.development = trimmed.hasSuffix("on")
-            return (CVReply(text: "development \(state.development ? "on" : "off")", status: "control", packed: nil, third: false, prediction: prediction()), false)
-        }
-        if trimmed == "/reset-context" { resetContext(); return (CVReply(text: "context reset", status: "control", packed: nil, third: false, prediction: prediction()), false) }
-        if trimmed == "/status" {
-            let estimate = prediction()
-            let interval = estimate.basisPoints.map { point in
-                "\(cvStagePercent(point))% [\(cvStagePercent(estimate.lower ?? 0)),\(cvStagePercent(estimate.upper ?? 10000))] support=\(estimate.supportCount)"
-            } ?? "unknown"
-            return (CVReply(text: "G=\(state.identity) fact-revision=\(state.generation) active-facts=\(state.facts.filter(\.active).count) references=\(state.arena.entries.count) development=\(state.development) predicted-success=\(interval)", status: "status", packed: nil, third: false, prediction: estimate), false)
-        }
-        if trimmed.hasPrefix("/learn ") { return (learn(String(trimmed.dropFirst(7))), false) }
-        if trimmed.hasPrefix("/feedback ") { return (learn(String(trimmed.dropFirst(10)), correction: true), false) }
-        if trimmed.hasPrefix("/save ") {
-            let filename = String(trimmed.dropFirst(6))
-            guard !filename.isEmpty else { return (unresolved("missing save path"), false) }
-            try snapshot().write(to: URL(fileURLWithPath: filename), options: .atomic)
-            return (CVReply(text: "state saved", status: "saved", packed: nil, third: false, prediction: prediction()), false)
-        }
-        if trimmed.hasPrefix("/load ") {
-            let filename = String(trimmed.dropFirst(6))
-            let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: filename)))
-            state = restored.state; tokenizer = restored.tokenizer
-            return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)
+        if trimmed.hasPrefix("/") {
+            switch PHSCommandRegistry.parse(trimmed) {
+            case .error(let message):
+                return (unresolved(message), false)
+            case .command(let id, let arg):
+                switch id {
+                case .exit:
+                    guard arg.isEmpty else {
+                        return (unresolved("/exit takes no arguments (type /help exit for details)."), false)
+                    }
+                    return (CVReply(text: "session ended", status: "exit", packed: nil, third: false, prediction: prediction()), true)
+                case .help:
+                    if arg.isEmpty {
+                        return (CVReply(text: PHSCommandRegistry.renderHelp(includeStructural: false),
+                                        status: "help", packed: nil, third: false, prediction: prediction()), false)
+                    }
+                    guard let spec = PHSCommandRegistry.find(arg, includeStructural: false) else {
+                        return (unresolved("unknown command '\(arg)'. Type /help to see available commands."), false)
+                    }
+                    return (CVReply(text: PHSCommandRegistry.renderCommandHelp(spec),
+                                    status: "help", packed: nil, third: false, prediction: prediction()), false)
+                case .development:
+                    let mode = arg.lowercased()
+                    guard mode == "on" || mode == "off" else {
+                        return (unresolved("missing or invalid argument for /development. Usage: /development on|off (type /help development for details)."), false)
+                    }
+                    state.development = mode == "on"
+                    return (CVReply(text: "development \(state.development ? "on" : "off")", status: "control", packed: nil, third: false, prediction: prediction()), false)
+                case .contextReset:
+                    guard arg.isEmpty else {
+                        return (unresolved("/reset-context takes no arguments (type /help context reset for details)."), false)
+                    }
+                    resetContext()
+                    return (CVReply(text: "context reset", status: "control", packed: nil, third: false, prediction: prediction()), false)
+                case .status:
+                    guard let parsed = PHSCommandRegistry.extractRawFlag(arg, allowRemaining: false) else {
+                        return (unresolved("invalid arguments for /status. Usage: /status [--raw] (type /help status for details)."), false)
+                    }
+                    let estimate = prediction()
+                    let interval = estimate.basisPoints.map { point in
+                        "\(cvStagePercent(point))% [\(cvStagePercent(estimate.lower ?? 0)),\(cvStagePercent(estimate.upper ?? 10000))] support=\(estimate.supportCount)"
+                    } ?? "unknown"
+                    let useRaw = parsed.raw || rawTelemetryDefault
+                    let text = useRaw ?
+                        "G=\(state.identity) fact-revision=\(state.generation) active-facts=\(state.facts.filter(\.active).count) references=\(state.arena.entries.count) development=\(state.development) predicted-success=\(interval)" :
+                        PHSCommandRegistry.formatConversationalStatusSummary(
+                            identity: state.identity,
+                            development: state.development,
+                            activeFacts: state.facts.filter(\.active).count,
+                            factRevision: state.generation,
+                            references: state.arena.entries.count,
+                            predictedSuccess: interval
+                        )
+                    return (CVReply(text: text, status: "status", packed: nil, third: false, prediction: estimate), false)
+                case .learn:
+                    guard !arg.isEmpty else {
+                        return (unresolved("missing statement for /learn. Usage: /learn <statement> (type /help learn for details)."), false)
+                    }
+                    return (learn(arg), false)
+                case .feedback:
+                    guard !arg.isEmpty else {
+                        return (unresolved("missing statement for /feedback. Usage: /feedback <statement> (type /help feedback for details)."), false)
+                    }
+                    return (learn(arg, correction: true), false)
+                case .ask:
+                    guard !arg.isEmpty else {
+                        return (unresolved("missing query for /ask. Usage: /ask <entity>|<relation>[|<relation>...] (type /help ask for details)."), false)
+                    }
+                    let segments = arg.split(separator: "|", omittingEmptySubsequences: false)
+                        .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+                    guard (2...5).contains(segments.count), segments.allSatisfy({ !$0.isEmpty }) else {
+                        return (unresolved("invalid /ask syntax. Usage: /ask <entity>|<relation>[|<relation>...] (type /help ask for details)."), false)
+                    }
+                    return (ask("/ask \(arg)"), false)
+                case .save:
+                    guard !arg.isEmpty else {
+                        return (unresolved("missing file path for /save. Usage: /save <file> (type /help save for details)."), false)
+                    }
+                    try snapshot().write(to: URL(fileURLWithPath: arg), options: .atomic)
+                    return (CVReply(text: "state saved", status: "saved", packed: nil, third: false, prediction: prediction()), false)
+                case .load:
+                    guard !arg.isEmpty else {
+                        return (unresolved("missing file path for /load. Usage: /load <file> (type /help load for details)."), false)
+                    }
+                    let restored = try CVEngine(restoring: Data(contentsOf: URL(fileURLWithPath: arg)))
+                    state = restored.state; tokenizer = restored.tokenizer
+                    return (CVReply(text: "state loaded", status: "loaded", packed: nil, third: false, prediction: prediction()), false)
+                case .continuous, .learning, .teach, .induce, .observe, .trace:
+                    let spec = PHSCommandRegistry.spec(for: id)
+                    return (unresolved("command '\(spec.name)' is only available in structural chat mode. Type /help to see available commands."), false)
+                }
+            }
         }
         return (ask(trimmed), false)
     }
 }
 func conversationalCLI() {
     let engine = CVEngine()
-    print("PHS V0.1 experimental text interface. /help for commands; responses are reported or unresolved, not independently established truth.")
-    while let line = readLine() {
+    let interactive = isatty(STDIN_FILENO) != 0
+    if interactive {
+        print("PHS V0.1 experimental text interface.")
+        print("Try: /development on, then /learn Ada's pet is Luna., then What is Ada's pet?")
+        print("Type /help for commands or /exit to quit.")
+    } else {
+        print("PHS V0.1 experimental text interface. /help for commands; responses are reported or unresolved, not independently established truth.")
+    }
+    while true {
+        if interactive {
+            FileHandle.standardOutput.write(Data(" >  ".utf8))
+        }
+        guard let line = readLine() else { break }
         do {
             let (reply, done) = try engine.handle(line)
             print("PHS [\(reply.status)]: \(reply.text)")
